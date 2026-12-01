@@ -2968,3 +2968,16 @@ describe('eventos em cadeia', () => {
     for (const e of ['found', 'spar', 'tracked', 'nest', 'treasure', 'bigTreasure', 'champion', 'stopped', 'left']) expect(ends.has(e)).toBe(true)
   })
 })
+
+const STYLE_NAMES = ['aggressive', 'aggressive', 'switcher', 'switcher', 'tactical', 'tactical', 'switcher']
+describe('personalidade dos chefes', () => {
+  it('sempre a mesma para o mesmo nome (igual ao app)', async () => {
+    const F = await import('./factoryRun')
+    expect(['Brock', 'Misty', 'Lance', 'Cynthia', 'Giovanni', 'Gary', 'Élite'].map(F.bossStyleOf)).toEqual(STYLE_NAMES)
+    expect(F.bossStyle({ encounter: { kind: 'wild' } })).toBe('')
+    expect(F.bossStyle({ encounter: { kind: 'boss', boss: { name: 'Brock' } } })).toBe(STYLE_NAMES[0])
+    const bags = F.bagsFor({ ...F.startRun(F.emptyFactory(), data, 1, 42), floor: 12, encounter: { kind: 'boss', boss: { name: 'Brock' } } })
+    expect(bags[1]['x-attack']).toBe(1)
+    expect(bags[1]['x-sp-atk']).toBe(1)
+  })
+})

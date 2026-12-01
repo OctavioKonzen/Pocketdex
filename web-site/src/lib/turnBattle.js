@@ -453,6 +453,9 @@ export function cpuMove(battle, hit) {
     const move = me.moves[i]
     const first = faster || move.priority > 0
     let value = move.category === 'status' ? statusValue(battle, me, foe, move, threat) : expected(battle, hit, me, foe, move)
+    // A personalidade do chefe: o agressivo só ataca; o estrategista gosta de preparar (status, clima, bônus). Igual ao app.
+    if (move.category === 'status' && battle.style === 'aggressive' && !move.rules?.h) value = 0
+    if (move.category === 'status' && battle.style === 'tactical') value *= 1.6
     // Nocaute: vale o dobro (e mais se acerta antes do seu).
     if (move.category !== 'status' && value > 0 && averageDamage(battle, hit, me, foe, move) >= foe.hp) value += foe.hp * (first ? 2 : 1) * accuracyFactor(move)
     if (doomed && move.priority <= 0) value *= 0.3
@@ -794,7 +797,9 @@ export function cpuPlan(battle, hit) {
   const outgoing = bestDamage(battle, hit, me, foe)
   const incoming = bestDamage(battle, hit, foe, me)
   const canFinish = outgoing >= foe.hp && (speedOf(me, battle.weather) >= speedOf(foe, battle.weather) || (index >= 0 && me.moves[index].priority > 0)) && !['slp', 'frz'].includes(me.status)
-  if (!canFinish && !me.dmax && !me.trapped && !battle.simulator?.state.sides[1].request?.maybeTrapped && battle.turn - battle.cpuSwitchTurn >= 2) {
+  // O chefe agressivo nunca troca; o que gosta de trocar troca mais cedo e por menos. Igual ao app.
+  const switcher = battle.style === 'switcher'
+  if (!canFinish && battle.style !== 'aggressive' && !me.dmax && !me.trapped && !battle.simulator?.state.sides[1].request?.maybeTrapped && battle.turn - battle.cpuSwitchTurn >= (switcher ? 1 : 2)) {
     let best = battle.sides[1].active
     const currentScore = matchupScore(battle, hit, me, foe)
     let score = currentScore
@@ -803,7 +808,13 @@ export function cpuPlan(battle, hit) {
       const value = matchupScore(battle, hit, mon, foe)
       if (value > score) { best = i; score = value }
     })
-    if (best !== battle.sides[1].active && score > currentScore + 0.35 && (incoming >= me.maxHp / 3 || outgoing === 0)) return { kind: 'switch', index: best }
+    if (best !== battle.sides[1].active && score > currentScore + (switcher ? 0.15 : 0.35) && (incoming >= me.maxHp / (switcher ? 4 : 3) || outgoing === 0)) return { kind: 'switch', index: best }
+  }
+  // Os itens X do chefe (como nos jogos): com folga (HP alto, sem bônus ainda), sobe o ataque do golpe que ele vai usar.
+  if (!canFinish && index >= 0 && me.hp * 10 >= me.maxHp * 7 && incoming * 2 < me.hp) {
+    const x = me.moves[index]?.category === 'special' ? 'x-sp-atk' : 'x-attack'
+    const stat = x === 'x-sp-atk' ? 'spa' : 'atk'
+    if (battle.bags[1][x] > 0 && (me.boosts?.[stat] ?? 0) === 0) return { kind: 'item', item: x, target: battle.sides[1].active }
   }
   if (!canFinish) {
     const missing = me.maxHp - me.hp

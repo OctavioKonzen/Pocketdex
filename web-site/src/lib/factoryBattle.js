@@ -5,7 +5,7 @@
 import { battleMons } from './battleSetup'
 import { t } from './i18n'
 import { getFactoryData, getMoves, getPokemonById, getSpecies } from './data'
-import { bagsFor, battleOrder, ROAM_TURNS, bossScene, captureFor, clockOf, fieldOf, isDoubleBattle, weatherOf, benchShare, expAt, expFactor, expProgress, expShares, foeMember, memberOf, movesAt, nuzRule, levelCapOf, RAID_ALLY_NAMES, itemSlug } from './factoryRun'
+import { bagsFor, battleOrder, ROAM_TURNS, bossScene, captureFor, clockOf, fieldOf, isDoubleBattle, weatherOf, benchShare, expAt, expFactor, expProgress, expShares, foeMember, memberOf, movesAt, nuzRule, levelCapOf, RAID_ALLY_NAMES, itemSlug, bossStyle } from './factoryRun'
 import { seededRandom } from './league'
 import { newBattle } from './turnBattle'
 
@@ -67,6 +67,9 @@ export async function factoryBattle(run) {
   if (run.encounter.foes[0]?.roam) battle.fleeAfter = ROAM_TURNS
   // O Battle Palace: seus Pokémon agem sozinhos (escolhem o golpe por conta própria).
   if (run.encounter.frontier === 'palace') battle.palace = true
+  // A personalidade do chefe (agressivo, estrategista ou o que troca muito).
+  const style = bossStyle(run)
+  if (style) battle.style = style
   // O selvagem com Emergency Exit ou Wimp Out (Golisopod, Wimpod): caindo abaixo da metade do HP, foge (como nos jogos).
   if ((run.encounter.kind === 'wild' || run.encounter.kind === 'wildboss') && !doubles && !run.encounter.raid) battle.wildExit = true
   return battle

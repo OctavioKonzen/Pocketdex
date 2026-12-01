@@ -346,6 +346,20 @@ describe('computador usa vantagem, trocas e bolsa', () => {
     expect(events.some((e) => e.t === 'switch' && e.side === 1)).toBe(true)
     expect(cpuPlan(b, hit).kind).not.toBe('switch')
   })
+  it('a personalidade do chefe: o agressivo não troca, o que troca muito troca; os itens X com folga (igual ao app)', () => {
+    const aggressive = newBattle([member(1, 'water')], [member(2, 'fire'), member(3, 'grass')], () => 0.9)
+    aggressive.style = 'aggressive'
+    expect(cpuPlan(aggressive, hit).kind).toBe('move')
+    const switcher = newBattle([member(1, 'water')], [member(2, 'fire'), member(3, 'grass')], () => 0.9)
+    switcher.style = 'switcher'
+    expect(cpuPlan(switcher, hit)).toEqual({ kind: 'switch', index: 1 })
+    // Com o X Attack na Bolsa e o HP cheio: usa antes de atacar (uma vez só: depois, o bônus já está lá).
+    const x = newBattle([member(1, 'normal', 60)], [member(2, 'normal')], () => 0.9)
+    x.bags[1]['x-attack'] = 1
+    expect(cpuPlan(x, hit)).toEqual({ kind: 'item', item: 'x-attack', target: 0 })
+    active(x, 1).boosts.atk = 2
+    expect(cpuPlan(x, hit).kind).toBe('move')
+  })
   it('no Fácil não troca nem usa a Bolsa (golpe ao acaso ou o melhor)', () => {
     let n = 0
     const rolls = [0.1, 0.99, 0.5, 0.2, 0.9, 0.3]

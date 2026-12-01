@@ -213,6 +213,9 @@ Future<(TurnBattle, List<int>)> factoryBattle(Json run) async {
   if ((kind == 'wild' || kind == 'wildboss') && !doubles && run['encounter']?['raid'] == null) battle.wildExit = true;
   // O Battle Palace: seus Pokémon agem sozinhos (escolhem o golpe por conta própria).
   if (run['encounter']?['frontier'] == 'palace') battle.palace = true;
+  // A personalidade do chefe (agressivo, estrategista ou o que troca muito).
+  final style = FactoryRun.bossStyle(run);
+  if (style.isNotEmpty) battle.style = style;
   return (battle, order);
 }
 
@@ -2449,6 +2452,9 @@ const _upgradeNames = {
 };
 
 /// Cada ponto do mapa: símbolo, nome e o que tem nele.
+/// A personalidade do chefe (como ele luta). Igual ao site.
+const _bossStyleLabel = {'aggressive': '🔥 Agressivo: só ataca', 'tactical': '🧠 Estrategista: prepara a luta', 'switcher': '🔄 Troca muito'};
+
 /// As raridades dos eventos do andar: o nome, a cor e o brilho (comum, raro, épico, lendário). Igual ao site.
 const _rarityInfo = <String, (String, Color, double)>{
   'common': ('Comum', Color(0xFFCBD5E1), 0),
@@ -6701,7 +6707,7 @@ class _FactoryScreenState extends State<FactoryScreen> {
                   sub: noSurf
                       ? _hmHint(run, node)
                       : isBoss
-                          ? '${_bossKind(boss['kind'])}${ambush ? '' : ' · ${cities.to}'}'
+                          ? '${_bossKind(boss['kind'])}${ambush ? '' : ' · ${cities.to}'} · ${tr(_bossStyleLabel[FactoryRun.bossStyleOf(boss['name'])] ?? '')}'
                           : node['kind'] == 'dboss'
                               ? dungeon != null
                                   ? tr('O chefe do lugar: vencendo, volta para {0}.').replaceAll('{0}', backTo)

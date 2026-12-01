@@ -7401,13 +7401,32 @@ class FactoryRun {
     return chosen.isEmpty ? ['tackle'] : chosen;
   }
 
+  /// A personalidade de cada chefe (líder, Elite, Campeão, vilão, rival), sempre a mesma para o mesmo nome: o agressivo
+  /// só ataca e nunca troca; o estrategista prepara a luta (status, clima, bônus); o que troca muito busca a vantagem.
+  /// Igual ao site.
+  static const bossStyles = ['aggressive', 'tactical', 'switcher'];
+  static String bossStyleOf(Object? name) {
+    var h = 2166136261;
+    for (final ch in '$name'.codeUnits) {
+      h = ((h ^ ch) * 16777619) & 0xFFFFFFFF;
+    }
+    return bossStyles[h % bossStyles.length];
+  }
+
+  static String bossStyle(Json run) {
+    final kind = run['encounter']?['kind'];
+    if (kind != 'boss' && kind != 'rival' && kind != 'rematch') return '';
+    return bossStyleOf(run['encounter']['boss']?['name'] ?? run['encounter']['rival']?['name'] ?? kind);
+  }
+
   /// A Bolsa de cada lado: a sua é a da corrida; só os chefes da história usam itens. Igual ao site.
   static List<Map<String, int>?> bagsFor(Json run) {
     final floor = _int(run['floor']);
     final kind = run['encounter']?['kind'];
     final none = {for (final id in bagItems) id: 0};
     final foe = kind == 'boss'
-        ? {...none, 'hyper-potion': 1 + floor ~/ 40, 'max-potion': floor >= 60 ? 1 : 0, 'revive': floor >= 100 ? 1 : 0}
+        // Os itens X do chefe (como nos jogos): um de cada, a partir do andar 10.
+        ? {...none, 'hyper-potion': 1 + floor ~/ 40, 'max-potion': floor >= 60 ? 1 : 0, 'revive': floor >= 100 ? 1 : 0, 'x-attack': floor >= 10 ? 1 : 0, 'x-sp-atk': floor >= 10 ? 1 : 0}
         : none;
     final mine = {...none, ...bagOf(run)};
     // Nuzlocke sem itens na batalha: só as Poké Balls entram (as poções ficam para fora dela).

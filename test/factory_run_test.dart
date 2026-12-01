@@ -491,6 +491,15 @@ void main() {
     expect((FactoryRun.routeOptions({...base, 'floor': 10 + FactoryRun.dungeonLength - 1}, data, League.seededRandom(1))['options'] as List).length, 1);
   });
 
+  test('personalidade dos chefes: sempre a mesma para o mesmo nome (igual ao site)', () {
+    expect(['Brock', 'Misty', 'Lance', 'Cynthia', 'Giovanni', 'Gary', 'Élite'].map(FactoryRun.bossStyleOf).toList(),
+        ['aggressive', 'aggressive', 'switcher', 'switcher', 'tactical', 'tactical', 'switcher']);
+    expect(FactoryRun.bossStyle({'encounter': {'kind': 'wild'}}), '');
+    final bags = FactoryRun.bagsFor({...FactoryRun.startRun(FactoryRun.empty(), data, 1, 42)!, 'floor': 12, 'encounter': {'kind': 'boss', 'boss': {'name': 'Brock'}}});
+    expect(bags[1]!['x-attack'], 1);
+    expect(bags[1]!['x-sp-atk'], 1);
+  });
+
   test('rodada 18 igual ao site (test/fixtures/round18.json): os eventos em cadeia, até acabar', () {
     final expected = jsonDecode(File('test/fixtures/round18.json').readAsStringSync()) as List;
     Object? norm(Object? v) => jsonDecode(jsonEncode(v));

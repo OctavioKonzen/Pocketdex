@@ -244,6 +244,17 @@ void main() {
     expect(switching.active(1).id, 3);
     expect(switching.active(0).hp, 100);
     expect(switching.cpuPlan(hit).kind, isNot('switch'));
+    // A personalidade do chefe: o agressivo não troca, o que troca muito troca; os itens X com folga. Igual ao site.
+    final aggressive = TurnBattle([member(1, 'water')], [member(2, 'fire'), member(3, 'grass')], () => 0.9)..style = 'aggressive';
+    expect(aggressive.cpuPlan(hit).kind, 'move');
+    final switcher = TurnBattle([member(1, 'water')], [member(2, 'fire'), member(3, 'grass')], () => 0.9)..style = 'switcher';
+    expect(switcher.cpuPlan(hit).kind, 'switch');
+    expect(switcher.cpuPlan(hit).index, 1);
+    final xItem = TurnBattle([member(1, 'normal', 60)], [member(2, 'normal')], () => 0.9);
+    xItem.bags[1]['x-attack'] = 1;
+    expect(xItem.cpuPlan(hit).item, 'x-attack');
+    xItem.active(1).boosts['atk'] = 2;
+    expect(xItem.cpuPlan(hit).kind, 'move');
     // No Fácil: nem troca nem usa a Bolsa (golpe ao acaso ou o melhor), igual ao site.
     var n = 0;
     const rolls = [0.1, 0.99, 0.5, 0.2, 0.9, 0.3];

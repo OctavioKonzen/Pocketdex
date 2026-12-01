@@ -5812,12 +5812,29 @@ export function movesAt(formMoves, level, types, moves) {
 }
 
 /** A Bolsa de cada lado: a sua é a da corrida; só os chefes da história usam itens (mais nos andares altos). */
+/**
+ * A personalidade de cada chefe (líder, Elite, Campeão, vilão, rival), sempre a mesma para o mesmo nome: o agressivo
+ * só ataca e nunca troca; o estrategista prepara a luta (status, clima, bônus); o que troca muito busca a vantagem.
+ * Igual ao app.
+ */
+export const BOSS_STYLES = ['aggressive', 'tactical', 'switcher']
+export function bossStyleOf(name) {
+  let h = 2166136261
+  for (const ch of String(name)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0
+  return BOSS_STYLES[h % BOSS_STYLES.length]
+}
+export function bossStyle(run) {
+  const kind = run.encounter?.kind
+  if (kind !== 'boss' && kind !== 'rival' && kind !== 'rematch') return ''
+  return bossStyleOf(run.encounter.boss?.name ?? run.encounter.rival?.name ?? kind)
+}
 export function bagsFor(run) {
   const floor = run.floor
   const kind = run.encounter?.kind
   const none = { ...Object.fromEntries(BALL_IDS.map((id) => [id, 0])), potion: 0, 'super-potion': 0, 'hyper-potion': 0, 'max-potion': 0, revive: 0 }
   const foe = kind === 'boss'
-    ? { ...none, 'hyper-potion': 1 + Math.floor(floor / 40), 'max-potion': floor >= 60 ? 1 : 0, revive: floor >= 100 ? 1 : 0 }
+    // Os itens X do chefe (como nos jogos): um de cada, a partir do andar 10.
+    ? { ...none, 'hyper-potion': 1 + Math.floor(floor / 40), 'max-potion': floor >= 60 ? 1 : 0, revive: floor >= 100 ? 1 : 0, 'x-attack': floor >= 10 ? 1 : 0, 'x-sp-atk': floor >= 10 ? 1 : 0 }
     : none
   const mine = { ...none, ...run.bag }
   // Nuzlocke sem itens na batalha: só as Poké Balls entram (as poções ficam para fora dela).

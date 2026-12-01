@@ -806,6 +806,10 @@ class TurnBattle {
 
   /// O Battle Palace (Battle Frontier): seus Pokémon escolhem o golpe sozinhos. Igual ao site.
   bool palace = false;
+
+  /// A personalidade do chefe: 'aggressive' (só ataca, nunca troca), 'tactical' (prepara a luta) ou 'switcher' (troca muito).
+  /// Igual ao site.
+  String style = '';
   static const wildExitAbilities = ['emergencyexit', 'wimpout'];
   bool needSwitch = false; // seu Pokémon desmaiou: escolha outro
 
@@ -1090,6 +1094,9 @@ class TurnBattle {
       final move = me.moves[i];
       final first = faster || move.priority > 0;
       var value = move.category == 'status' ? _statusValue(me, foe, move, threat) : _expected(hit, me, foe, move, weather);
+      // A personalidade do chefe: o agressivo só ataca; o estrategista gosta de preparar (status, clima, bônus). Igual ao site.
+      if (move.category == 'status' && style == 'aggressive' && (move.rules ?? const {})['h'] == null) value = 0;
+      if (move.category == 'status' && style == 'tactical') value *= 1.6;
       // Nocaute: vale o dobro (e mais se acerta antes do seu).
       if (move.category != 'status' && value > 0 && _averageDamage(hit, me, foe, move) >= foe.hp) {
         value += foe.hp * (first ? 2 : 1) * (move.accuracy == null ? 1 : move.accuracy! / 100);
@@ -1486,7 +1493,9 @@ class TurnBattle {
     final outgoing = _bestDamage(hit, me, foe), incoming = _bestDamage(hit, foe, me);
     final canFinish = outgoing >= foe.hp && (speedOf(me, weather) >= speedOf(foe, weather) || (index >= 0 && me.moves[index].priority > 0)) && !['slp', 'frz'].contains(me.status);
     final possibleTrap = (_simState?['sides'][1]['request'] as Map?)?['maybeTrapped'] == true;
-    if (!canFinish && me.dmax == 0 && !me.trapped && !possibleTrap && turn - cpuSwitchTurn >= 2) {
+    // O chefe agressivo nunca troca; o que gosta de trocar troca mais cedo e por menos. Igual ao site.
+    final switcher = style == 'switcher';
+    if (!canFinish && style != 'aggressive' && me.dmax == 0 && !me.trapped && !possibleTrap && turn - cpuSwitchTurn >= (switcher ? 1 : 2)) {
       var best = activeIndex[1];
       final currentScore = _matchupScore(hit, me, foe);
       var score = currentScore;
@@ -1496,9 +1505,15 @@ class TurnBattle {
         final value = _matchupScore(hit, mon, foe);
         if (value > score) { best = i; score = value; }
       }
-      if (best != activeIndex[1] && score > currentScore + 0.35 && (incoming >= me.maxHp / 3 || outgoing == 0)) {
+      if (best != activeIndex[1] && score > currentScore + (switcher ? 0.15 : 0.35) && (incoming >= me.maxHp / (switcher ? 4 : 3) || outgoing == 0)) {
         return (kind: 'switch', index: best, item: null, target: null);
       }
+    }
+    // Os itens X do chefe (como nos jogos): com folga (HP alto, sem bônus ainda), sobe o ataque do golpe que ele vai usar.
+    if (!canFinish && index >= 0 && me.hp * 10 >= me.maxHp * 7 && incoming * 2 < me.hp) {
+      final x = me.moves[index].category == 'special' ? 'x-sp-atk' : 'x-attack';
+      final stat = x == 'x-sp-atk' ? 'spa' : 'atk';
+      if ((bags[1][x] ?? 0) > 0 && (me.boosts[stat] ?? 0) == 0) return (kind: 'item', index: -1, item: x, target: activeIndex[1]);
     }
     if (!canFinish) {
       final missing = me.maxHp - me.hp;

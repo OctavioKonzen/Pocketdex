@@ -16135,5 +16135,23 @@
   "fr": "SUIVRE",
   "es": "SEGUIR",
   "pt": "IR ATRÁS"
+ },
+ "🔥 Agressivo: só ataca": {
+  "en": "🔥 Aggressive: only attacks",
+  "fr": "🔥 Agressif : n'attaque que",
+  "es": "🔥 Agresivo: solo ataca",
+  "pt": "🔥 Agressivo: só ataca"
+ },
+ "🧠 Estrategista: prepara a luta": {
+  "en": "🧠 Strategist: sets up the battle",
+  "fr": "🧠 Stratège : prépare le combat",
+  "es": "🧠 Estratega: prepara el combate",
+  "pt": "🧠 Estrategista: prepara a luta"
+ },
+ "🔄 Troca muito": {
+  "en": "🔄 Switches a lot",
+  "fr": "🔄 Change souvent",
+  "es": "🔄 Cambia mucho",
+  "pt": "🔄 Troca muito"
  }
 }
