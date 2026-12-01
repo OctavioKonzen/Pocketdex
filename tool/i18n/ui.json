@@ -599,7 +599,8 @@
  "AJUDAR": {
   "en": "HELP",
   "fr": "AIDER",
-  "es": "AYUDAR"
+  "es": "AYUDAR",
+  "pt": "AJUDAR"
  },
  "APELIDO": {
   "en": "NICKNAME",
@@ -1719,7 +1720,8 @@
  "BATALHAR": {
   "en": "BATTLE",
   "fr": "COMBATTRE",
-  "es": "COMBATIR"
+  "es": "COMBATIR",
+  "pt": "BATALHAR"
  },
  "BOLA": {
   "en": "BALL",
@@ -2413,7 +2415,8 @@
  "Centro Pokémon": {
   "en": "Pokémon Center",
   "fr": "Centre Pokémon",
-  "es": "Centro Pokémon"
+  "es": "Centro Pokémon",
+  "pt": "Centro Pokémon"
  },
  "Centro Pokémon: o seu time foi curado!": {
   "en": "Pokémon Center: your team was healed!",
@@ -3328,7 +3331,8 @@
  "Creche": {
   "en": "Day Care",
   "fr": "Pension",
-  "es": "Guardería"
+  "es": "Guardería",
+  "pt": "Creche"
  },
  "Creche: quem fica? Ganha um nível por andar e, depois de {0} andares, aparece um ovo.": {
   "en": "Day Care: who stays? Gains a level per floor and, after {0} floors, an egg appears.",
@@ -3438,7 +3442,8 @@
  "DEIXAR": {
   "en": "LEAVE IT",
   "fr": "LAISSER",
-  "es": "DEJARLO"
+  "es": "DEJAR",
+  "pt": "DEIXAR"
  },
  "DESAFIO DO GINÁSIO": {
   "en": "GYM CHALLENGE",
@@ -4105,7 +4110,8 @@
  "ENTRAR": {
   "en": "ENTER",
   "fr": "ENTRER",
-  "es": "ENTRAR"
+  "es": "ENTRAR",
+  "pt": "ENTRAR"
  },
  "ENVIAR": {
   "en": "SEND",
@@ -6342,7 +6348,8 @@
  "Lendário": {
   "en": "Legendary",
   "fr": "Légendaire",
-  "es": "Legendario"
+  "es": "Legendario",
+  "pt": "Lendário"
  },
  "Lendário que foge": {
   "en": "Roaming legendary",
@@ -8918,7 +8925,8 @@
  "PARAR": {
   "en": "STOP",
   "fr": "ARRÊTER",
-  "es": "DETENER"
+  "es": "DETENER",
+  "pt": "PARAR"
  },
  "PASSAR MEL": {
   "en": "SPREAD HONEY",
@@ -10399,7 +10407,8 @@
  "SEGUIR": {
   "en": "GO ON",
   "fr": "AVANCER",
-  "es": "SEGUIR"
+  "es": "SEGUIR",
+  "pt": "SEGUIR"
  },
  "SEGUIR EM FRENTE": {
   "en": "KEEP GOING",
@@ -15928,5 +15937,203 @@
   "fr": "Il fait noir : impossible de voir ce qu'il y a (Flash éclaire)",
   "es": "Está oscuro: no se ve qué hay (Destello lo ilumina)",
   "pt": "Está escuro: não dá para ver o que tem lá (o Flash ilumina)"
+ },
+ "Comum": {
+  "en": "Common",
+  "fr": "Commun",
+  "es": "Común",
+  "pt": "Comum"
+ },
+ "Raro": {
+  "en": "Rare",
+  "fr": "Rare",
+  "es": "Raro",
+  "pt": "Raro"
+ },
+ "Épico": {
+  "en": "Epic",
+  "fr": "Épique",
+  "es": "Épico",
+  "pt": "Épico"
+ },
+ "A loja da cidade (sem batalha, sem XP).": {
+  "en": "The city's shop (no battle, no XP).",
+  "fr": "La boutique de la ville (sans combat, sans Exp.).",
+  "es": "La tienda de la ciudad (sin combate, sin experiencia).",
+  "pt": "A loja da cidade (sem batalha, sem XP)."
+ },
+ "Cura o time todo, até quem desmaiou, e tem o PC (sem batalha).": {
+  "en": "Heals your whole team, even fainted Pokémon, and has the PC (no battle).",
+  "fr": "Soigne toute l'équipe, même les Pokémon K.O., et a le PC (sans combat).",
+  "es": "Cura a todo el equipo, incluso a los debilitados, y tiene el PC (sin combate).",
+  "pt": "Cura o time todo, até quem desmaiou, e tem o PC (sem batalha)."
+ },
+ "Comerciante viajante": {
+  "en": "Traveling merchant",
+  "fr": "Marchand itinérant",
+  "es": "Comerciante ambulante",
+  "pt": "Comerciante viajante"
+ },
+ "Pouca coisa, mas sempre um item raro na mochila (sem batalha).": {
+  "en": "Not much, but always a rare item in the bag (no battle).",
+  "fr": "Peu de choses, mais toujours un objet rare dans le sac (sans combat).",
+  "es": "Poca cosa, pero siempre un objeto raro en la mochila (sin combate).",
+  "pt": "Pouca coisa, mas sempre um item raro na mochila (sem batalha)."
+ },
+ "Deixe um Pokémon (ganha um nível por andar e, depois de um tempo, aparece um ovo) ou busque o que está lá.": {
+  "en": "Leave a Pokémon (it gains a level per floor and, after a while, an Egg shows up) or pick up the one there.",
+  "fr": "Laissez un Pokémon (il gagne un niveau par étage et, après un moment, un Œuf apparaît) ou récupérez celui qui y est.",
+  "es": "Deja un Pokémon (gana un nivel por piso y, después de un tiempo, aparece un huevo) o recoge el que está allí.",
+  "pt": "Deixe um Pokémon (ganha um nível por andar e, depois de um tempo, aparece um ovo) ou busque o que está lá."
+ },
+ "Você chegou à Creche: dá para deixar um Pokémon aqui ou buscar o que está com eles.": {
+  "en": "You reached the Day Care: you can leave a Pokémon here or pick up the one they have.",
+  "fr": "Vous êtes à la Pension : vous pouvez y laisser un Pokémon ou récupérer celui qu'ils gardent.",
+  "es": "Llegaste a la Guardería: puedes dejar un Pokémon aquí o recoger el que tienen.",
+  "pt": "Você chegou à Creche: dá para deixar um Pokémon aqui ou buscar o que está com eles."
+ },
+ "Um comerciante viajante! Tenho pouca coisa, mas olhe o que trouxe na mochila...": {
+  "en": "A traveling merchant! I don't have much, but look what I brought in my bag...",
+  "fr": "Un marchand itinérant ! Je n'ai pas grand-chose, mais regardez ce que j'ai dans mon sac...",
+  "es": "¡Un comerciante ambulante! No tengo mucho, pero mira lo que traje en la mochila...",
+  "pt": "Um comerciante viajante! Tenho pouca coisa, mas olhe o que trouxe na mochila..."
+ },
+ "Que sorte! Alguém que passava curou o seu time todo.": {
+  "en": "Lucky! Someone passing by healed your whole team.",
+  "fr": "Quelle chance ! Un passant a soigné toute votre équipe.",
+  "es": "¡Qué suerte! Alguien que pasaba curó a todo tu equipo.",
+  "pt": "Que sorte! Alguém que passava curou o seu time todo."
+ },
+ "Bem-vindo a {0}! O Poké Mart, o Centro Pokémon e a Creche aparecem pelos caminhos da cidade; o líder espera no último andar.": {
+  "en": "Welcome to {0}! The Poké Mart, the Pokémon Center and the Day Care show up along the city's paths; the leader waits on the last floor.",
+  "fr": "Bienvenue à {0} ! La Boutique Pokémon, le Centre Pokémon et la Pension apparaissent sur les chemins de la ville ; le champion attend au dernier étage.",
+  "es": "¡Bienvenido a {0}! La Tienda Pokémon, el Centro Pokémon y la Guardería aparecen por los caminos de la ciudad; el líder espera en el último piso.",
+  "pt": "Bem-vindo a {0}! O Poké Mart, o Centro Pokémon e a Creche aparecem pelos caminhos da cidade; o líder espera no último andar."
+ },
+ "Bem-vindo a {0}! O Poké Mart e o Centro Pokémon aparecem pelos caminhos da cidade; o líder espera no último andar.": {
+  "en": "Welcome to {0}! The Poké Mart and the Pokémon Center show up along the city's paths; the leader waits on the last floor.",
+  "fr": "Bienvenue à {0} ! La Boutique Pokémon et le Centre Pokémon apparaissent sur les chemins de la ville ; le champion attend au dernier étage.",
+  "es": "¡Bienvenido a {0}! La Tienda Pokémon y el Centro Pokémon aparecen por los caminos de la ciudad; el líder espera en el último piso.",
+  "pt": "Bem-vindo a {0}! O Poké Mart e o Centro Pokémon aparecem pelos caminhos da cidade; o líder espera no último andar."
+ },
+ "Um treinador desesperado: o Pokémon dele fugiu para o mato! Ajudar a procurar?": {
+  "en": "A desperate Trainer: their Pokémon ran off into the grass! Help look for it?",
+  "fr": "Un Dresseur désespéré : son Pokémon s'est enfui dans les hautes herbes ! L'aider à le chercher ?",
+  "es": "Un Entrenador desesperado: ¡su Pokémon huyó a la hierba! ¿Ayudar a buscarlo?",
+  "pt": "Um treinador desesperado: o Pokémon dele fugiu para o mato! Ajudar a procurar?"
+ },
+ "Ele agradece com {item}... e quer uma batalha amistosa para ver se você é bom mesmo!": {
+  "en": "They thank you with {item}... and want a friendly battle to see how good you really are!",
+  "fr": "Il vous remercie avec {item}... et veut un combat amical pour voir si vous êtes vraiment fort !",
+  "es": "Te agradece con {item}... ¡y quiere un combate amistoso para ver si eres bueno de verdad!",
+  "pt": "Ele agradece com {item}... e quer uma batalha amistosa para ver se você é bom mesmo!"
+ },
+ "Pegadas estranhas no chão, de um Pokémon que você nunca viu. Seguir?": {
+  "en": "Strange footprints on the ground, from a Pokémon you've never seen. Follow them?",
+  "fr": "D'étranges empreintes au sol, d'un Pokémon jamais vu. Les suivre ?",
+  "es": "Huellas extrañas en el suelo, de un Pokémon que nunca viste. ¿Seguirlas?",
+  "pt": "Pegadas estranhas no chão, de um Pokémon que você nunca viu. Seguir?"
+ },
+ "As pegadas entram numa toca escura. Entrar?": {
+  "en": "The footprints lead into a dark den. Go in?",
+  "fr": "Les empreintes mènent à un terrier sombre. Entrer ?",
+  "es": "Las huellas entran en una madriguera oscura. ¿Entrar?",
+  "pt": "As pegadas entram numa toca escura. Entrar?"
+ },
+ "Um mapa do tesouro velho e rasgado, preso num galho! Seguir o mapa?": {
+  "en": "An old, torn treasure map caught on a branch! Follow the map?",
+  "fr": "Une vieille carte au trésor déchirée, accrochée à une branche ! Suivre la carte ?",
+  "es": "¡Un mapa del tesoro viejo y roto, enganchado en una rama! ¿Seguir el mapa?",
+  "pt": "Um mapa do tesouro velho e rasgado, preso num galho! Seguir o mapa?"
+ },
+ "O X do mapa fica perto de uma pedra grande. Cavar?": {
+  "en": "The map's X is next to a big rock. Dig?",
+  "fr": "Le X de la carte est près d'un gros rocher. Creuser ?",
+  "es": "La X del mapa está junto a una roca grande. ¿Cavar?",
+  "pt": "O X do mapa fica perto de uma pedra grande. Cavar?"
+ },
+ "Só outro pedaço do mapa... mas ele aponta para mais fundo! Cavar de novo?": {
+  "en": "Just another piece of the map... but it points deeper! Dig again?",
+  "fr": "Juste un autre morceau de carte... mais il indique plus profond ! Creuser encore ?",
+  "es": "Solo otro trozo del mapa... ¡pero apunta más abajo! ¿Cavar otra vez?",
+  "pt": "Só outro pedaço do mapa... mas ele aponta para mais fundo! Cavar de novo?"
+ },
+ "Um torneio relâmpago na praça! Até {0} lutas seguidas, sem curar, e o prêmio cresce. Entrar?": {
+  "en": "A lightning tournament in the square! Up to {0} battles in a row, no healing, and the prize grows. Join?",
+  "fr": "Un tournoi éclair sur la place ! Jusqu'à {0} combats d'affilée, sans soin, et le prix augmente. Participer ?",
+  "es": "¡Un torneo relámpago en la plaza! Hasta {0} combates seguidos, sin curar, y el premio crece. ¿Entrar?",
+  "pt": "Um torneio relâmpago na praça! Até {0} lutas seguidas, sem curar, e o prêmio cresce. Entrar?"
+ },
+ "Rodada {round} vencida: +💰{money}! Continuar (o próximo é mais forte) ou parar?": {
+  "en": "Round {round} won: +💰{money}! Keep going (the next one is stronger) or stop?",
+  "fr": "Manche {round} gagnée : +💰{money} ! Continuer (le suivant est plus fort) ou arrêter ?",
+  "es": "¡Ronda {round} ganada: +💰{money}! ¿Continuar (el siguiente es más fuerte) o parar?",
+  "pt": "Rodada {round} vencida: +💰{money}! Continuar (o próximo é mais forte) ou parar?"
+ },
+ "CAVAR": {
+  "en": "DIG",
+  "fr": "CREUSER",
+  "es": "CAVAR",
+  "pt": "CAVAR"
+ },
+ "Você parou e levou o prêmio.": {
+  "en": "You stopped and took the prize.",
+  "fr": "Vous vous êtes arrêté et avez pris le prix.",
+  "es": "Paraste y te llevaste el premio.",
+  "pt": "Você parou e levou o prêmio."
+ },
+ "Você achou o Pokémon fugido! O treinador agradeceu com {item}.": {
+  "en": "You found the runaway Pokémon! The Trainer thanked you with {item}.",
+  "fr": "Vous avez trouvé le Pokémon fugueur ! Le Dresseur vous a remercié avec {item}.",
+  "es": "¡Encontraste al Pokémon fugado! El Entrenador te agradeció con {item}.",
+  "pt": "Você achou o Pokémon fugido! O treinador agradeceu com {item}."
+ },
+ "Boa batalha! O treinador te deu 💰{money}.": {
+  "en": "Good battle! The Trainer gave you 💰{money}.",
+  "fr": "Beau combat ! Le Dresseur vous a donné 💰{money}.",
+  "es": "¡Buen combate! El Entrenador te dio 💰{money}.",
+  "pt": "Boa batalha! O treinador te deu 💰{money}."
+ },
+ "Era ele quem deixava as pegadas!": {
+  "en": "It was the one leaving the footprints!",
+  "fr": "C'était lui qui laissait les empreintes !",
+  "es": "¡Era él quien dejaba las huellas!",
+  "pt": "Era ele quem deixava as pegadas!"
+ },
+ "Um ninho escondido na toca! Você achou {egg}.": {
+  "en": "A hidden nest in the den! You found {egg}.",
+  "fr": "Un nid caché dans le terrier ! Vous avez trouvé {egg}.",
+  "es": "¡Un nido escondido en la madriguera! Encontraste {egg}.",
+  "pt": "Um ninho escondido na toca! Você achou {egg}."
+ },
+ "um ovo": {
+  "en": "an Egg",
+  "fr": "un Œuf",
+  "es": "un huevo",
+  "pt": "um ovo"
+ },
+ "Você cavou e achou o tesouro: {item}!": {
+  "en": "You dug and found the treasure: {item}!",
+  "fr": "Vous avez creusé et trouvé le trésor : {item} !",
+  "es": "¡Cavaste y encontraste el tesoro: {item}!",
+  "pt": "Você cavou e achou o tesouro: {item}!"
+ },
+ "Um baú enterrado! Dentro dele: {item}!": {
+  "en": "A buried chest! Inside it: {item}!",
+  "fr": "Un coffre enterré ! Dedans : {item} !",
+  "es": "¡Un cofre enterrado! Dentro: {item}!",
+  "pt": "Um baú enterrado! Dentro dele: {item}!"
+ },
+ "Campeão do torneio relâmpago! +💰{money} e {item}!": {
+  "en": "Lightning tournament champion! +💰{money} and {item}!",
+  "fr": "Champion du tournoi éclair ! +💰{money} et {item} !",
+  "es": "¡Campeón del torneo relámpago! +💰{money} y {item}!",
+  "pt": "Campeão do torneio relâmpago! +💰{money} e {item}!"
+ },
+ "IR ATRÁS": {
+  "en": "FOLLOW",
+  "fr": "SUIVRE",
+  "es": "SEGUIR",
+  "pt": "IR ATRÁS"
  }
 }

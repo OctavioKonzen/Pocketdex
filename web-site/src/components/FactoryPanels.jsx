@@ -1620,7 +1620,7 @@ const CHAIN_TEXT = {
   'tourney.round': 'Rodada {round} vencida: +💰{money}! Continuar (o próximo é mais forte) ou parar?',
 }
 const CHAIN_BUTTONS = {
-  help: 'AJUDAR', leave: 'DEIXAR', follow: 'SEGUIR', enter: 'ENTRAR', dig: 'CAVAR', spar: 'BATALHAR', continue: 'CONTINUAR', stop: 'PARAR',
+  help: 'AJUDAR', leave: 'DEIXAR', follow: 'IR ATRÁS', enter: 'ENTRAR', dig: 'CAVAR', spar: 'BATALHAR', continue: 'CONTINUAR', stop: 'PARAR',
 }
 const CHAIN_END = {
   left: 'Você seguiu o seu caminho.',

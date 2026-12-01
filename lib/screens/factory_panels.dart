@@ -2449,11 +2449,52 @@ const _upgradeNames = {
 };
 
 /// Cada ponto do mapa: símbolo, nome e o que tem nele.
+/// As raridades dos eventos do andar: o nome, a cor e o brilho (comum, raro, épico, lendário). Igual ao site.
+const _rarityInfo = <String, (String, Color, double)>{
+  'common': ('Comum', Color(0xFFCBD5E1), 0),
+  'rare': ('Raro', Color(0xFF60A5FA), 6),
+  'epic': ('Épico', Color(0xFFC084FC), 10),
+  'legendary': ('Lendário', Color(0xFFFBBF24), 14),
+};
+
+/// Os eventos em cadeia: o texto de cada passo, os botões e como cada um acaba. Igual ao site.
+const _chainText = {
+  'lost.ask': 'Um treinador desesperado: o Pokémon dele fugiu para o mato! Ajudar a procurar?',
+  'lost.thanks': 'Ele agradece com {item}... e quer uma batalha amistosa para ver se você é bom mesmo!',
+  'tracks.ask': 'Pegadas estranhas no chão, de um Pokémon que você nunca viu. Seguir?',
+  'tracks.den': 'As pegadas entram numa toca escura. Entrar?',
+  'treasure.ask': 'Um mapa do tesouro velho e rasgado, preso num galho! Seguir o mapa?',
+  'treasure.dig': 'O X do mapa fica perto de uma pedra grande. Cavar?',
+  'treasure.deeper': 'Só outro pedaço do mapa... mas ele aponta para mais fundo! Cavar de novo?',
+  'tourney.ask': 'Um torneio relâmpago na praça! Até {0} lutas seguidas, sem curar, e o prêmio cresce. Entrar?',
+  'tourney.round': 'Rodada {round} vencida: +💰{money}! Continuar (o próximo é mais forte) ou parar?',
+};
+const _chainButtons = {
+  'help': 'AJUDAR', 'leave': 'DEIXAR', 'follow': 'IR ATRÁS', 'enter': 'ENTRAR', 'dig': 'CAVAR', 'spar': 'BATALHAR', 'continue': 'CONTINUAR', 'stop': 'PARAR',
+};
+const _chainEnd = {
+  'left': 'Você seguiu o seu caminho.',
+  'stopped': 'Você parou e levou o prêmio.',
+  'found': 'Você achou o Pokémon fugido! O treinador agradeceu com {item}.',
+  'spar': 'Boa batalha! O treinador te deu 💰{money}.',
+  'tracked': 'Era ele quem deixava as pegadas!',
+  'nest': 'Um ninho escondido na toca! Você achou {egg}.',
+  'treasure': 'Você cavou e achou o tesouro: {item}!',
+  'bigTreasure': 'Um baú enterrado! Dentro dele: {item}!',
+  'champion': 'Campeão do torneio relâmpago! +💰{money} e {item}!',
+};
+
 const _nodeInfo = <String, (String, String, String)>{
   'wild': ('🌿', 'Pokémon selvagem', 'Dá para capturar: jogue a bola antes de ele desmaiar.'),
   'trainer': ('🧢', 'Treinador', 'Dinheiro em dobro.'),
   'ace': ('💪', 'Treinador forte', 'Um Pokémon a mais e mais forte; sempre deixa um item.'),
   'mart': ('🎒', 'Vendedor ambulante', 'Vende o mesmo que o Poké Mart (sem batalha, sem XP).'),
+  // Na cidade, o Poké Mart e o Centro Pokémon também são eventos (aparecem bastante, mas não sempre). Igual ao site.
+  'townMart': ('🛒', 'Poké Mart', 'A loja da cidade (sem batalha, sem XP).'),
+  'townCenter': ('🏥', 'Centro Pokémon', 'Cura o time todo, até quem desmaiou, e tem o PC (sem batalha).'),
+  'merchant': ('🧳', 'Comerciante viajante', 'Pouca coisa, mas sempre um item raro na mochila (sem batalha).'),
+  'daycare': ('🏡', 'Creche', 'Deixe um Pokémon (ganha um nível por andar e, depois de um tempo, aparece um ovo) ou busque o que está lá.'),
+  'chain': ('✨', 'Evento', ''),
   'center': ('⛺', 'Parada para descanso', 'Alguém do caminho cura o time todo, até quem desmaiou (sem batalha).'),
   'event': ('❓', 'Evento', 'Itens, dinheiro, frutas ou uma ficha de Move Tutor (sem batalha).'),
   'trade': ('🔁', 'Troca', 'Alguém da rota troca um Pokémon com você: o que vem chega 3 níveis acima (com o item de quem foi) e ganha mais XP.'),
@@ -2720,11 +2761,12 @@ const _eventText = {
   'injuredJoined': 'Você usou {0} e o Pokémon ferido quis ir com você!',
   'noPotion': 'Sem nenhuma poção na Bolsa, não deu para curar o Pokémon ferido.',
   'pikeHeal': 'Atrás da porta, uma enfermeira curou o seu time!',
+  'daycare': 'Você chegou à Creche: dá para deixar um Pokémon aqui ou buscar o que está com eles.',
   'pikeItem': 'Atrás da porta havia um item: {0}!',
 };
 const _eventIcon = {
   'grotto': '🕳️', 'clue': '🔍', 'bike': '🚲', 'money': '💰', 'berries': '🍒', 'tutor': '📀', 'declined': '👣', 'helped': '🤝', 'secretFound': '💎', 'secretEmpty': '🕳️', //
-  'bought': '🧳', 'betWon': '🎰', 'betLost': '🎰', 'injuredJoined': '💚', 'noPotion': '🩹', 'pike': '🐍',
+  'bought': '🧳', 'betWon': '🎰', 'betLost': '🎰', 'injuredJoined': '💚', 'noPotion': '🩹', 'pike': '🐍', 'daycare': '🏡',
 };
 
 /// As escolhas da rota: o ícone, o texto e os botões. Igual ao site.
@@ -2856,6 +2898,10 @@ String _bossKind(Object? kind) =>
     {'gym': tr('Líder de ginásio'), 'rival': tr('Rival'), 'villain': tr('Vilão'), 'elite': tr('Elite dos Quatro'), 'champion': tr('Campeão')}[kind] ?? '';
 
 /// O passo da tela depois do andar: o que ainda falta ver ou escolher (ou nada: o mapa). Igual ao site.
+/// Como a cadeia acabou (o prêmio). Igual ao site.
+String _chainEndText(Map info) =>
+    '${FactoryRun.chains['${info['id']}']?.icon ?? ''} ${tr(_chainEnd[info['end']] ?? _chainEnd['left']!).replaceAll('{item}', _itemName('${info['item'] ?? ''}')).replaceAll('{money}', '${info['money'] ?? ''}').replaceAll('{egg}', tr('um ovo'))}';
+
 /// O objetivo da missão da Funfest (com o tipo traduzido). Igual ao site.
 String _funfestGoal(Map f) {
   final type = '${f['type'] ?? ''}'.isEmpty ? '' : tr(_typePt['${f['type']}'] ?? '${f['type']}');
@@ -2872,6 +2918,7 @@ String? _stepOf(Map? p) {
   if (p['pike'] != null) return 'pike';
   if (p['seen'] != true && (p['exp'] != null || p['center'] == true || p['event'] != null)) return 'result';
   if (p['capture'] != null) return 'capture';
+  if (p['chain'] != null) return 'chain';
   if (p['cards'] != null) return 'cards';
   if (p['safari'] != null) return 'safari';
   if (p['puzzle'] != null) return 'puzzle';
@@ -4430,7 +4477,7 @@ class _FactoryScreenState extends State<FactoryScreen> {
             : step == 'shop' && _panel == 'buy'
                 ? _shopBag(run, p!, data, close)
                 // A Creche: um lugar da cidade (separado do Poké Mart).
-                : p == null && _panel == 'daycare'
+                : (p == null || FactoryRun.atDaycare(run)) && _panel == 'daycare'
                     ? _daycarePanel(run, data, close)
                     : step == 'puzzle'
                     ? _puzzlePanel(run, data)
@@ -4505,6 +4552,8 @@ class _FactoryScreenState extends State<FactoryScreen> {
       frame = _resultFrame(run, p!, lead);
     } else if (step == 'choice') {
       frame = _choiceFrame(run, p!, lead, data);
+    } else if (step == 'chain') {
+      frame = _chainFrame(run, p!, lead, data);
     } else if (step == 'pike') {
       frame = _pikeFrame(run, lead, data);
     } else if (step == 'capture') {
@@ -4568,7 +4617,7 @@ class _FactoryScreenState extends State<FactoryScreen> {
           Text('🃏 ${tr((p!['cards'] as List).any((c) => FactoryRun.relics.containsKey('$c')) ? 'Escolha uma carta de bônus (ou a relíquia: muda a regra da corrida)' : 'Escolha uma carta de bônus')}')
         ],
       );
-    } else if (step == 'shop' && p!['mart'] == true) {
+    } else if (step == 'shop' && p!['mart'] == true && p['town'] != true) {
       // Na rota: o vendedor ambulante (vende o mesmo que o Poké Mart), no próprio lugar: o cenário não muda e não tem
       // as bases da batalha. Igual ao site.
       final scene = '${run['scene'] ?? 'grass'}';
@@ -4576,7 +4625,8 @@ class _FactoryScreenState extends State<FactoryScreen> {
       frame = _frame(
         run: run,
         field: _field(scene, key: const ValueKey('factory-shop'), (w, h) => [
-              _far(_farPerson('sd-backpacker', w), w, h, plain: true),
+              // O comerciante viajante (o Collector, com o saco de mercadorias) ou o vendedor ambulante (o mochileiro).
+              _far(_farPerson(p['merchant'] == true ? 'sd-collector' : 'sd-backpacker', w), w, h, plain: true),
               // Acima da caixa de texto (que fica dentro do campo, como na batalha).
               if (me != null) Positioned(left: w * 0.06, bottom: h * 0.23, child: TrainerSprite(me, height: nearPerson(w))),
               Positioned(
@@ -4585,11 +4635,11 @@ class _FactoryScreenState extends State<FactoryScreen> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.85), borderRadius: BorderRadius.circular(8)),
-                  child: Text('🎒 ${tr('Vendedor ambulante')}', style: const TextStyle(fontWeight: FontWeight.w900, color: _ink, fontSize: 13)),
+                  child: Text(p['merchant'] == true ? '🧳 ${tr('Comerciante viajante')}' : '🎒 ${tr('Vendedor ambulante')}', style: const TextStyle(fontWeight: FontWeight.w900, color: _ink, fontSize: 13)),
                 ),
               ),
             ]),
-        text: [Text('${tr('Um vendedor ambulante! Tenho o mesmo que o Poké Mart. Do que você precisa?')} 💰${run['money']}')],
+        text: [Text('${tr(p['merchant'] == true ? 'Um comerciante viajante! Tenho pouca coisa, mas olhe o que trouxe na mochila...' : 'Um vendedor ambulante! Tenho o mesmo que o Poké Mart. Do que você precisa?')} 💰${run['money']}')],
         menu: _menuGrid([
           _menuButton(tr('COMPRAR'), () => setState(() => _panel = _panel == 'buy' ? null : 'buy'), active: _panel == 'buy', key: const ValueKey('factory-menu-buy')),
           _menuButton(tr('CONTINUAR'), () {
@@ -4869,6 +4919,11 @@ class _FactoryScreenState extends State<FactoryScreen> {
         if (p['blackCity'] == true)
           Text('🏙️ ${tr('Black City: os treinadores daqui pagam muito mais!')}',
               key: const ValueKey('factory-black-city'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+        if (p['chainEnd'] case final Map end)
+          Text(_chainEndText(end), key: const ValueKey('factory-chain-end'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFFFDE68A))),
+        if (p['lucky'] == true)
+          Text('💖 ${tr('Que sorte! Alguém que passava curou o seu time todo.')}',
+              key: const ValueKey('factory-lucky'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFFF9A8D4))),
         if (p['totem'] == true)
           Text('👑 ${tr('Você venceu o Pokémon Dominante!')}',
               key: const ValueKey('factory-totem'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFFFCD34D))),
@@ -4913,7 +4968,7 @@ class _FactoryScreenState extends State<FactoryScreen> {
               key: const ValueKey('factory-event'))
         else if (event != null)
           Text(
-              tr(_eventText[event['kind'] == 'pike' ? (event['door'] == 'heal' ? 'pikeHeal' : 'pikeItem') : '${event['kind']}'] ?? '')
+              event['kind'] == 'chain' ? _chainEndText(event) : tr(_eventText[event['kind'] == 'pike' ? (event['door'] == 'heal' ? 'pikeHeal' : 'pikeItem') : '${event['kind']}'] ?? '')
                   .replaceAll('{0}', const ['money', 'betWon', 'betLost'].contains(event['kind']) ? '${event['money']}' : _itemName('${event['item'] ?? ''}'))
                   .replaceAll('{1}', '${event['kind'] == 'secretFound' ? event['money'] : event['count'] ?? ''}'),
               key: const ValueKey('factory-event'))
@@ -4995,6 +5050,15 @@ class _FactoryScreenState extends State<FactoryScreen> {
                     _afterResult(run, p);
                   }, key: const ValueKey('factory-continue')),
                 ])
+              : FactoryRun.atDaycare(run)
+                  // A Creche (o evento do andar): deixar ou buscar o Pokémon. Igual ao site.
+                  ? _menuGrid([
+                      _menuButton('🏡 ${tr('CRECHE')}', () => setState(() => _panel = _panel == 'daycare' ? null : 'daycare'), active: _panel == 'daycare', key: const ValueKey('factory-daycare-open')),
+                      _menuButton(tr('CONTINUAR'), () {
+                        setState(() => _panel = null);
+                        _afterResult(run, p);
+                      }, key: const ValueKey('factory-continue')),
+                    ])
               : FactoryRun.photoNow(run) != null
                   ? _menuGrid([_menuButton(tr('CONTINUAR'), () => _afterResult(run, p), key: const ValueKey('factory-continue')), _photoButton(run)])
                   : _menuButton(tr('CONTINUAR'), () => _afterResult(run, p), key: const ValueKey('factory-continue')),
@@ -5553,6 +5617,44 @@ class _FactoryScreenState extends State<FactoryScreen> {
   }
 
   /// O Battle Pike (Battle Frontier): três portas; atrás delas, uma cura, um item e uma luta mais forte. Igual ao site.
+  /// O evento em cadeia: o passo de agora e as escolhas (uma batalha, outro passo ou o fim). Igual ao site.
+  Widget _chainFrame(Json run, Json p, Map? lead, FactoryData data) {
+    final c = p['chain'] as Map;
+    final id = '${c['id']}';
+    final icon = FactoryRun.chains[id]?.icon ?? '✨';
+    final scene = '${run['scene'] ?? 'grass'}';
+    void pick(int k) {
+      final next = FactoryRun.resolveChain(run, data, k);
+      if (next == null) return;
+      if (next['encounter'] != null) {
+        setState(() => saveFactory({...currentFactory(), 'run': next}));
+        widget.onBattle(next);
+      } else {
+        _save(next);
+      }
+    }
+
+    final options = (c['options'] as List).map((o) => '$o').toList();
+    final down = FactoryRun.teamDown(run);
+    return _frame(
+      run: run,
+      field: _field(scene, key: const ValueKey('factory-chain'), (w, h) => [
+            _far(Text(icon, style: TextStyle(fontSize: w * 0.12)), w, h),
+            if (lead != null) _fieldMon(lead, w, h, back: true),
+          ]),
+      text: [
+        Text(
+            '$icon ${tr(_chainText['$id.${c['step']}'] ?? '').replaceAll('{0}', '${FactoryRun.tourneyRounds}').replaceAll('{item}', _itemName('${c['item'] ?? ''}')).replaceAll('{round}', '${c['round'] ?? ''}').replaceAll('{money}', '${c['money'] ?? ''}')}',
+            key: ValueKey('factory-chain-$id-${c['step']}')),
+      ],
+      menu: _menuGrid([
+        for (var k = 0; k < options.length; k++)
+          _menuButton(tr(_chainButtons[options[k]] ?? options[k]), widget.busy || (const ['help', 'spar', 'continue', 'enter'].contains(options[k]) && down) ? null : () => pick(k),
+              key: ValueKey('chain-${options[k]}')),
+      ]),
+    );
+  }
+
   Widget _pikeFrame(Json run, Map? lead, FactoryData data) {
     final scene = '${run['scene'] ?? 'grass'}';
     void door(int i) {
@@ -6436,8 +6538,10 @@ class _FactoryScreenState extends State<FactoryScreen> {
     // Os caminhos viram cartas no campo (na rota); na cidade, os botões de sempre. Igual ao site.
     // Em todo lugar (rota, cidade, rival), os caminhos são cartas; só a conversa (meeting) fica nos botões.
     final asCards = !meeting;
-    Widget btn(String label, VoidCallback? onTap, {String? sub, required Key key, String? kind, bool hidden = false}) =>
-        asCards ? _PathCard(label: label, sub: sub, onTap: onTap, kind: kind, hidden: hidden, key: key) : _menuButton(label, onTap, sub: sub, key: key);
+    Widget btn(String label, VoidCallback? onTap, {String? sub, required Key key, String? kind, bool hidden = false, String? rarity}) => asCards
+        ? _PathCard(label: label, sub: sub, onTap: onTap, kind: kind, hidden: hidden, rarity: rarity, key: key)
+        // Na lista de botões, a raridade vem na frente do nome. Igual ao site.
+        : _menuButton('${rarity != null && _rarityInfo[rarity] != null ? '[${tr(_rarityInfo[rarity]!.$1).toUpperCase()}] ' : ''}$label', onTap, sub: sub, key: key);
     // A entrada de um lugar: a base vilã (na cidade), os lugares da cidade, o lugar no caminho ou o próximo da água.
     Widget placeButton(int k) {
       final node = options[k];
@@ -6523,7 +6627,7 @@ class _FactoryScreenState extends State<FactoryScreen> {
       if (options.length == 1 && options.first['mythic'] == true) '✨ ${tr('Uma presença misteriosa... um Pokémon mítico está aqui!')}',
       if (town && boss['kind'] == 'villain') '💬 ${tr('A {0} tomou conta da cidade! O líder do ginásio só volta quando ela for embora.').replaceAll('{0}', teamName)}',
       if (town && pos == FactoryRun.routeLength && boss['kind'] != 'villain')
-        tr(FactoryRun.daycareHere(data, run) ? 'Bem-vindo a {0}! O Poké Mart, o Centro Pokémon e a Creche ficam aqui; o líder espera no último andar da cidade.' : 'Bem-vindo a {0}! O Poké Mart e o Centro Pokémon ficam aqui; o líder espera no último andar da cidade.').replaceAll('{0}', cities.to),
+        tr(FactoryRun.daycareHere(data, run) ? 'Bem-vindo a {0}! O Poké Mart, o Centro Pokémon e a Creche aparecem pelos caminhos da cidade; o líder espera no último andar.' : 'Bem-vindo a {0}! O Poké Mart e o Centro Pokémon aparecem pelos caminhos da cidade; o líder espera no último andar.').replaceAll('{0}', cities.to),
       if (dungeon != null && dungeon['cleared'] == true) '🌊 ${tr('Você venceu o chefe daqui! Dá para seguir mais fundo ou voltar.')}',
       for (final o in options)
         if (o['roam'] == true)
@@ -6549,7 +6653,7 @@ class _FactoryScreenState extends State<FactoryScreen> {
                     widget.busy || FactoryRun.nodeBlocked(run, options[k]) || (FactoryRun.isBattleNode(options[k]) && down) ? null : () => pick(k),
                     sub: FactoryRun.nodeBlocked(run, options[k]) ? _hmHint(run, options[k] as Map?) : tr(_hmPathInfo(options[k])!.$3), key: ValueKey('map-node-$k'))
               else
-                btn(kind: '${options[k]['kind']}', hidden: true, k == 0 ? '➡️ ${tr('SEGUIR EM FRENTE')}' : '↗️ ${tr('OUTRO CAMINHO')}${options.length > 2 ? ' $k' : ''}',
+                btn(kind: '${options[k]['kind']}', hidden: true, rarity: FactoryRun.rarityOf(options[k] as Map), k == 0 ? '➡️ ${tr('SEGUIR EM FRENTE')}' : '↗️ ${tr('OUTRO CAMINHO')}${options.length > 2 ? ' $k' : ''}',
                   widget.busy || FactoryRun.nodeBlocked(run, options[k]) || (FactoryRun.isBattleNode(options[k]) && down) ? null : () => pick(k),
                   sub: FactoryRun.nodeBlocked(run, options[k])
                       ? _hmHint(run, options[k] as Map?)
@@ -6575,7 +6679,7 @@ class _FactoryScreenState extends State<FactoryScreen> {
                             ? _roamInfo
                             : node['plot'] != null
                             ? _plotInfo
-                            : _hmPathInfo(node) ?? (node['quest'] == true ? ('🌟', _lairName(node['legend']), _questHelp) : node['legend'] != null ? _legendInfo : _nodeInfo[node['kind']] ?? _nodeInfo['wild']!);
+                            : _hmPathInfo(node) ?? (node['quest'] == true ? ('🌟', _lairName(node['legend']), _questHelp) : node['legend'] != null ? _legendInfo : (town ? _nodeInfo['town${'${node['kind']}'[0].toUpperCase()}${'${node['kind']}'.substring(1)}'] : null) ?? _nodeInfo[node['kind']] ?? _nodeInfo['wild']!);
                 final placeLegend = node['placeLegend'] == true || node['routeLegend'] == true;
                 final b = _hmPathInfo(node) != null || node['quest'] == true ? null : _biomeInfo[node['biome']];
                 final isBoss = node['kind'] == 'boss';
@@ -6590,6 +6694,7 @@ class _FactoryScreenState extends State<FactoryScreen> {
                       key: const ValueKey('town-puzzle'));
                 }
                 return btn(
+                  rarity: options.length > 1 ? FactoryRun.rarityOf(node) : null,
                   kind: node['raid'] != null ? 'raid${node['raid']}' : node['area'] == true ? 'area' : node['mythic'] == true ? 'mythic' : node['meteor'] == true ? 'meteor' : '${node['kind']}',
                   '${options.length == 1 && foeName == null && node['kind'] != 'dboss' ? '${tr('SEGUIR')}: ' : ''}${node['biome'] == 'underwater' && route['biome'] != 'underwater' ? '🤿 ${tr('MERGULHAR')}: ' : ''}${town && isBoss ? '🏟️' : b?.$2 ?? info.$1} ${foeName ?? tr(info.$2).replaceAll('{0}', node['blocker'] != null ? _name(node['legend']) : '')}${node['quest'] == true ? ' · ${_name(node['legend'])}' : node['roam'] == true || placeLegend ? ' · ${node['forceShiny'] == true ? '✨ ' : ''}${_name(node['legend'])}' : ''}${b != null && node['quest'] != true ? ' · ${tr(b.$1)}' : ''}${node['hidden'] != null ? ' 📡' : ''}',
                   widget.busy || (FactoryRun.isBattleNode(node) && down) || noSurf ? null : () => pick(k),
@@ -6629,11 +6734,6 @@ class _FactoryScreenState extends State<FactoryScreen> {
     // Na cidade: o Poké Mart, o Centro Pokémon, a Creche e o que só esta cidade tem (vão para o AÇÕES). Igual ao site.
     final townItems = <Widget>[
       if (town) ...[
-            _menuButton('🛒 Poké Mart', widget.busy ? null : () => _save(FactoryRun.townShop(run)), key: const ValueKey('town-mart')),
-            _menuButton('🏥 ${tr('CENTRO')}', widget.busy ? null : () => _save(FactoryRun.townCenter(run)), key: const ValueKey('town-center')),
-            if (FactoryRun.daycareOpen(data, run))
-              _menuButton('🏡 ${tr('CRECHE')}', widget.busy ? null : () => setState(() => _panel = _panel == 'daycare' ? null : 'daycare'),
-                active: _panel == 'daycare', key: const ValueKey('town-daycare')),
             // A troca do morador (uma por cidade).
             if ((run['town'] as Map?)?['trade'] case final Map trade)
               trade['done'] == true
@@ -9000,17 +9100,21 @@ const _cardColors = {
 /// Um caminho como carta: o ícone grande, o nome e o que tem nele; virada (❔) quando, sem o Mapa, não dá para saber.
 /// Igual ao site (PathCard).
 class _PathCard extends StatelessWidget {
-  const _PathCard({super.key, required this.label, this.sub, this.onTap, this.kind, this.hidden = false});
+  const _PathCard({super.key, required this.label, this.sub, this.onTap, this.kind, this.hidden = false, this.rarity});
   final String label;
   final String? sub;
   final VoidCallback? onTap;
   final String? kind;
   final bool hidden;
 
+  /// A raridade (comum, raro, épico, lendário): a cor da borda, o brilho e a etiqueta. Igual ao site.
+  final String? rarity;
+
   @override
   Widget build(BuildContext context) {
     final (c1, c2) = hidden ? (const Color(0xFF475569), const Color(0xFF1E293B)) : _cardColors[kind] ?? (const Color(0xFF64748B), const Color(0xFF334155));
     final icon = hidden ? '❔' : kind == 'dungeon' ? '🕳️' : _nodeInfo[kind]?.$1 ?? '❔';
+    final tier = rarity == null ? null : _rarityInfo[rarity];
     return Opacity(
       opacity: onTap == null ? 0.5 : 1,
       child: Material(
@@ -9022,13 +9126,24 @@ class _PathCard extends StatelessWidget {
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.9), width: 3),
+              border: Border.all(color: tier?.$2 ?? Colors.white.withValues(alpha: 0.9), width: 3),
               gradient: LinearGradient(colors: [c1, c2], begin: Alignment.topLeft, end: Alignment.bottomRight),
-              boxShadow: const [BoxShadow(color: Color(0x59000000), offset: Offset(0, 5))],
+              boxShadow: [
+                const BoxShadow(color: Color(0x59000000), offset: Offset(0, 5)),
+                if (tier != null && tier.$3 > 0) BoxShadow(color: tier.$2, blurRadius: tier.$3),
+              ],
             ),
             child: LayoutBuilder(builder: (context, box) {
               final s = box.maxWidth;
               return FittedBox(fit: BoxFit.scaleDown, child: SizedBox(width: s, child: Column(mainAxisSize: MainAxisSize.min, children: [
+                if (tier != null)
+                  Container(
+                    key: ValueKey('rarity-$rarity'),
+                    margin: EdgeInsets.only(bottom: s * 0.03),
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    decoration: BoxDecoration(color: tier.$2, borderRadius: BorderRadius.circular(4)),
+                    child: Text(tr(tier.$1).toUpperCase(), style: TextStyle(color: const Color(0xFF0F172A), fontWeight: FontWeight.w900, fontSize: min(s * 0.08, 9))),
+                  ),
                 Container(
                   width: s * 0.5,
                   height: s * 0.5,
