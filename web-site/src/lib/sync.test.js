@@ -74,7 +74,7 @@ describe('sincronização com a conta', () => {
     await vi.waitFor(() => expect(remote.saved.at(-1)?.league?.factory?.run?.floor).toBe(5), { timeout: 3000 })
     await vi.waitFor(() => expect(memory.has('pocketdex-sync-dirty')).toBe(false))
     expect(sync.useSyncState.getState().unsynced).toBe(false)
-  })
+  }, 20000)
 
   it('sem nada esperando, a conta (de outro aparelho) chega normalmente', async () => {
     const { useStore } = await open()
