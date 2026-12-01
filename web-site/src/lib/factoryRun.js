@@ -2763,7 +2763,51 @@ export function townHub(data, run) {
 }
 
 /** Os pontos do mapa (o peso de cada um nas bifurcações). O Centro Pokémon é raro. */
-export const NODE_WEIGHTS = [['wild', 34], ['trainer', 28], ['ace', 12], ['mart', 10], ['event', 11], ['center', 5], ['trade', 8]]
+/**
+ * Os eventos do andar: todo andar da rota e da cidade sorteia FLOOR_EVENTS caminhos diferentes, cada um com a sua
+ * raridade (comum, raro, épico e lendário) e o seu peso (quanto maior, mais aparece). Na cidade, o Poké Mart, o Centro
+ * Pokémon e a Creche (onde tem) também são eventos: aparecem bastante, mas não sempre. Na rota, o comerciante
+ * ambulante e quem cura (o Centro da rota) são raros. Igual ao app.
+ */
+export const FLOOR_EVENTS = 3
+/** A chance de, no fim de uma vitória, alguém curar o time todo. */
+export const LUCKY_HEAL = 0.01
+export const RARITIES = ['common', 'rare', 'epic', 'legendary']
+export const ROUTE_EVENTS = [
+  ['wild', 30, 'common'], ['trainer', 26, 'common'], ['event', 14, 'common'],
+  ['ace', 9, 'rare'], ['trade', 5, 'rare'], ['merchant', 5, 'rare'], ['center', 3, 'rare'], ['mart', 3, 'rare'],
+  ['daycare', 1.5, 'epic'], ['wildboss', 1, 'legendary'],
+]
+export const CITY_EVENTS = [
+  ['mart', 18, 'common'], ['center', 16, 'common'], ['trainer', 16, 'common'], ['wild', 8, 'common'], ['event', 8, 'common'],
+  ['ace', 7, 'rare'], ['trade', 6, 'rare'], ['daycare', 6, 'rare'], ['merchant', 4, 'rare'],
+]
+/** A raridade de cada caminho (os especiais: o lendário e a missão são lendários; o reide e o Grotto, épicos). */
+export function rarityOf(node) {
+  if (node?.rarity) return node.rarity
+  if (node?.legend != null || node?.quest || node?.mythic) return 'legendary'
+  if (node?.raid || node?.kind === 'grotto' || node?.kind === 'safari' || node?.kind === 'rematch' || node?.roam || node?.kind === 'wildboss') return 'epic'
+  if (node?.kind === 'clue' || node?.call || node?.kind === 'dungeon' || node?.plot) return 'rare'
+  return ROUTE_EVENTS.find(([k]) => k === node?.kind)?.[2] ?? 'common'
+}
+/** Sorteia os eventos do andar (sem repetir o tipo). Nos 2 primeiros andares, só selvagem e treinador. */
+function floorEvents(run, data, rand, city, biome) {
+  const early = run.floor <= 2
+  // Intimidate em quem vai na frente: os selvagens fogem mais (aparecem menos).
+  const scared = INTIMIDATE.includes(leadOf(run)?.id)
+  const pool = (city ? CITY_EVENTS : ROUTE_EVENTS)
+    .filter(([kind]) => (!early || kind === 'wild' || kind === 'trainer') && (kind !== 'daycare' || !city || daycareHere(data, run)))
+    .map(([kind, w, rarity]) => [kind, kind === 'wild' && scared ? w / 2 : w, rarity])
+  const options = []
+  while (options.length < FLOOR_EVENTS) {
+    const left = pool.filter(([kind]) => !options.some((o) => o.kind === kind))
+    if (!left.length) break
+    let roll = rand() * left.reduce((sum, [, w]) => sum + w, 0)
+    const [kind, , rarity] = left.find(([, w]) => (roll -= w) < 0) ?? left[left.length - 1]
+    options.push(kind === 'wild' ? { kind, biome, rarity } : { kind, rarity })
+  }
+  return options
+}
 const BATTLE_NODES = ['wild', 'trainer', 'ace', 'boss', 'wildboss', 'rematch', 'rival', 'dboss']
 export const isBattleNode = (node) => BATTLE_NODES.includes(node?.kind)
 
@@ -2845,26 +2889,22 @@ export function routeOptions(run, data, rand) {
       const meteor = rand() < 0.5
       if (meteor || mythics.length) return only(meteor ? { kind: 'wild', biome, meteor: true } : { kind: 'wildboss', legend: pickOne(mythics, rand), mythic: true })
     }
-    const r = rand()
-    // Intimidate em quem vai na frente: às vezes os selvagens fogem (vem um treinador no lugar).
-    // Na caverna escura, o andar se divide (sem Flash, às cegas).
-    const one = darkCave(run) ? (node) => caveFork(run, node, wildOnly, biome) : only
-    if (r < 0.55 && !base && !wildOnly && INTIMIDATE.includes(leadOf(run)?.id) && rand() < INTIMIDATE_CHANCE) return one({ kind: 'trainer' })
-    if (wildOnly) return one(r < 0.9 ? wild() : { kind: 'event' })
-    return one(r < 0.55 ? wild() : r < 0.9 || run.floor <= 2 ? { kind: 'trainer' } : { kind: 'event' })
+    if (inside) {
+      const r = rand()
+      // Intimidate em quem vai na frente: às vezes os selvagens fogem (vem um treinador no lugar).
+      // Na caverna escura, o andar se divide (sem Flash, às cegas).
+      const one = darkCave(run) ? (node) => caveFork(run, node, wildOnly, biome) : only
+      if (r < 0.55 && !base && !wildOnly && INTIMIDATE.includes(leadOf(run)?.id) && rand() < INTIMIDATE_CHANCE) return one({ kind: 'trainer' })
+      if (wildOnly) return one(r < 0.9 ? wild() : { kind: 'event' })
+      return one(r < 0.55 ? wild() : r < 0.9 || run.floor <= 2 ? { kind: 'trainer' } : { kind: 'event' })
+    }
+    // Na rota e na cidade, todo andar tem os seus eventos (sem os lugares, que ficam nas bifurcações).
+    const events = floorEvents(run, data, rand, city, biome)
+    // A Dowsing Machine apita em qualquer andar.
+    dowse(run, events)
+    return { floor: run.floor, biome, ...(city ? { town: true } : {}), options: events }
   }
-  const options = [rand() < 0.55 ? wild() : { kind: 'trainer' }]
-  const count = run.floor <= 2 ? 2 : 3
-  // Na cidade, o Poké Mart e o Centro ficam nela (não no caminho).
-  const allowed = NODE_WEIGHTS.filter(([kind]) => (run.floor > 2 || kind === 'wild' || kind === 'trainer') && !(city && ['mart', 'center'].includes(kind)))
-  const total = allowed.reduce((sum, [, w]) => sum + w, 0)
-  for (let guard = 0; options.length < count && guard < 20; guard++) {
-    let roll = rand() * total
-    const [kind] = allowed.find(([, w]) => (roll -= w) < 0) ?? allowed[0]
-    const node = kind === 'wild' ? wild() : { kind }
-    if (options.some((o) => o.kind === node.kind && o.biome === node.biome)) continue
-    options.push(node)
-  }
+  const options = floorEvents(run, data, rand, city, biome)
   if (!city) {
     // Na rota para a Liga, o lendário da região espera num dos caminhos.
     if (pos === FORKS[1] && targetOf(data, run).kind === 'elite') {
@@ -3133,8 +3173,18 @@ export function chooseNode(run, data, index, clock = null) {
   // O cenário de onde você está (Poké Mart e Centro na cidade).
   // Na rota não tem Poké Mart nem Centro: o vendedor ambulante e quem cura ficam no próprio lugar.
   out.scene = shownScene(run, run.route.biome ?? 'grass', data)
-  if (node.kind === 'mart') out.pending = { mart: true, shop: pickShop(rand, data, run.floor, 10, Boolean(run.townMap)) }
-  else if (node.kind === 'safari') {
+  // Na cidade, o Poké Mart é a loja dela (o estoque da cidade) e o Centro tem o PC.
+  const inCity = Boolean(run.route?.town)
+  if (node.kind === 'mart') out.pending = { mart: true, ...(inCity ? { town: true } : {}), shop: inCity && run.town?.shop ? run.town.shop : pickShop(rand, data, run.floor, 10, Boolean(run.townMap)) }
+  else if (node.kind === 'merchant') {
+    // O comerciante ambulante: poucas coisas, mas sempre um item raro (o da mochila dele).
+    const shop = pickShop(rand, data, run.floor, 5, Boolean(run.townMap))
+    const rare = MERCHANT_ITEMS.filter((id) => id !== 'master-ball' && !shop.includes(id))
+    out.pending = { mart: true, merchant: true, shop: [...shop, pickOne(rare, rand)] }
+  } else if (node.kind === 'daycare') {
+    // A Creche: dá para deixar um Pokémon (ou buscar o que está lá) neste andar.
+    out.pending = { event: { kind: 'daycare' } }
+  } else if (node.kind === 'safari') {
     out.money = run.money - SAFARI_FEE
     out.safaris = (run.safaris ?? 0) + 1
     out.safariLeg = legOf(run)
@@ -3145,7 +3195,8 @@ export function chooseNode(run, data, index, clock = null) {
     out.pending = { trade: { id: offer.id, ...(offer.shiny ? { shiny: true } : {}) } }
   } else if (node.kind === 'center') {
     out.team = out.team.map((m) => ({ ...m, hp: 1 }))
-    out.pending = { center: true }
+    out.pending = { center: true, ...(inCity ? { town: true } : {}) }
+    if (inCity) out.scene = 'center'
   } else if (node.kind === 'bike') {
     // De bicicleta: passa o andar sem batalha (e sem prêmio).
     out.pending = { event: { kind: 'bike' } }
@@ -3950,6 +4001,9 @@ export function winFloor(run, data, after = {}) {
       funfest = { ...ff, done, lost: true }
     } else out.funfest = { ...ff, done }
   }
+  // A sorte: 1% das vitórias, alguém que passava cura o time todo (até quem desmaiou). Igual ao app.
+  const lucky = !fled && followRoll(run, 2971215073) < LUCKY_HEAL
+  if (lucky) out.team = out.team.map((m) => ({ ...m, hp: 1 }))
   // A Pyramid da Battle Frontier: sempre acha um item.
   const pyramid = run.encounter.frontier === 'pyramid' && !fled ? PYRAMID_ITEMS[Math.floor(followRoll(run, 2654435761) * PYRAMID_ITEMS.length)] : null
   if (pyramid) giveItem(out, pyramid)
@@ -3985,6 +4039,7 @@ export function winFloor(run, data, after = {}) {
     ...(snag && !born && !fossil ? { snag: true } : {}),
     ...(run.encounter.blackCity ? { blackCity: true } : run.encounter.whiteForest ? { whiteForest: true } : {}),
     ...(run.encounter.totem ? { totem: true } : {}),
+    ...(lucky ? { lucky: true } : {}),
     ...(hm ? { hm } : {}),
     ...(badge ? { badge } : {}),
     ...(pokerus.length ? { pokerus } : {}),
@@ -4147,6 +4202,8 @@ export function pcPut(run, mon) {
 }
 /** Está no Centro Pokémon da cidade (onde fica o PC). */
 export const atPc = (run) => Boolean(run.pending?.center && run.pending?.town)
+/** Na Creche (o evento do andar): dá para deixar ou buscar o Pokémon. Igual ao app. */
+export const atDaycare = (run) => run.pending?.event?.kind === 'daycare'
 /**
  * Arrasta um Pokémon (from) para outra vaga (to): { where: 'team' | 'pc', index }.
  * Vaga com alguém: os dois trocam de lugar; vaga vazia: ele vai para lá (na vaga
@@ -4392,7 +4449,7 @@ export const teamRoom = (run) => MAX_TEAM - (run.eggs?.length ?? 0)
 export const EGG_IVS = 20
 export const EGG_LEVEL = 5
 export function leaveDaycare(run, index, data = null) {
-  if (data && !daycareHere(data, run)) return null
+  if (data && !daycareHere(data, run) && !atDaycare(run)) return null
   if (run.daycare || run.team.length < 2 || !run.team[index]) return null
   const team = run.team.filter((_, i) => i !== index)
   return { ...run, team, daycare: { mon: run.team[index], floor: run.floor } }

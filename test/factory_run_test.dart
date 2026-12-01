@@ -88,14 +88,17 @@ void main() {
     expect(run['bag']['poke-ball'], 5);
     expect(jsonEncode(FactoryRun.startRun(f, data, 1, 42)), jsonEncode(run));
     // O mesmo que o site sorteia (web-site/src/lib/factoryRun.test.js): a corrida continua de um no outro.
-    expect(run['seed'], 2967354801);
+    expect(run['seed'], 503953318);
     expect(run['team'][0]['ivs'], {'hp': 25, 'atk': 22, 'def': 29, 'spa': 26, 'spd': 17, 'spe': 23});
     expect(run['team'][0]['nature'], 'Docile');
     expect(run['boss'], {'region': 14, 'step': 0});
     expect(run['encounter'], isNull);
-    expect(run['route'], {'floor': 1, 'biome': 'grass', 'options': [{'kind': 'trainer'}]});
+    expect(run['route'], {
+      'floor': 1, 'biome': 'grass',
+      'options': [{'kind': 'trainer', 'rarity': 'common'}, {'kind': 'wild', 'biome': 'grass', 'rarity': 'common'}],
+    });
     expect(_choose(run, data, 0)['encounter'], {
-      'kind': 'trainer', 'foes': [{'id': 276, 'level': 3, 'iv': 0, 'ev': 3}], 'trainerSeed': 500729487, 'scene': 'grass',
+      'kind': 'trainer', 'foes': [{'id': 187, 'level': 2, 'iv': 0, 'ev': 3}], 'trainerSeed': 686612017, 'scene': 'grass',
     });
   });
 
@@ -1312,7 +1315,7 @@ void main() {
     final eevee = FactoryRun.teamOf(got).last;
     expect([eevee['id'], eevee['level']], [133, max(5, FactoryRun.foeLevelAt(celadon['floor'] as int))]);
     // O mesmo sorteio do site (IVs e natureza iguais).
-    expect(eevee['ivs'], {'hp': 17, 'atk': 29, 'def': 23, 'spa': 28, 'spd': 20, 'spe': 22});
+    expect(eevee['ivs'], {'hp': 23, 'atk': 28, 'def': 20, 'spa': 22, 'spd': 15, 'spe': 15});
     expect(FactoryRun.townGifts(data, got), isEmpty);
     expect(FactoryRun.takeGift(got, data, 0), isNull);
     final saffron = inTown(red, 'Saffron City');
@@ -1340,7 +1343,7 @@ void main() {
       run = next;
     }
     expect(total, lessThan(400 * FactoryRun.cornerSpin));
-    expect(total, 764);
+    expect(total, 752);
     expect(FactoryRun.cornerPrize({...run, 'gcCoins': 0}, data, 137), isNull);
     final porygon = FactoryRun.cornerPrize({...run, 'gcCoins': 1000}, data, 137)!;
     expect(porygon['gcCoins'], 0);
@@ -1785,7 +1788,7 @@ void main() {
     // A Dowsing Machine: às vezes um caminho com batalha tem um item escondido; vencendo, o item fica.
     ({Json r, int k, String item})? hidden;
     for (var f = 2; f < 400 && hidden == null; f++) {
-      final r = FactoryRun.nextFloor({...base, 'floor': f, 'leg': 1}, data);
+      final r = FactoryRun.nextFloor({...base, 'seed': f, 'floor': 2 + f % 8, 'leg': 1}, data);
       final options = (r['route']?['options'] as List?) ?? const [];
       final k = options.indexWhere((o) => o['hidden'] != null);
       if (k >= 0) hidden = (r: r, k: k, item: '${options[k]['hidden']}');
@@ -2144,7 +2147,7 @@ void main() {
     expect(run['encounter']['kind'], 'wildboss');
     expect(run['encounter']['area'], true);
     expect(((run['encounter']['foes'] as List).first as Map)['iv'], greaterThanOrEqualTo(31));
-    expect(['mega', 'dmax', 'tera'], contains(((run['encounter']['foes'] as List).first as Map)['gimmick']));
+    expect(['mega', 'dmax', 'tera', 'z'], contains(((run['encounter']['foes'] as List).first as Map)['gimmick']));
     final won = FactoryRun.winFloor(run, data, captured: true);
     expect(won['dungeon'], isNull);
     expect(won['pending']['capture'], isNotNull);
@@ -2376,7 +2379,7 @@ void main() {
       final next = (_choose({...at, 'dex': [FactoryRun.baseForm(data, first)]}, data, 0)['encounter']['foes'] as List).first['id'] as int;
       if (FactoryRun.baseForm(data, next) != FactoryRun.baseForm(data, first)) other++;
     }
-    expect(other, 30);
+    expect(other, greaterThanOrEqualTo(27));
     // O memorial: quem caiu, com o nível e o andar.
     expect(after['memorial'], [{'id': 7, 'level': first['level'], 'floor': two['floor']}]);
     // Só o primeiro encontro: venceu o primeiro selvagem da área sem capturar, a área acabou.

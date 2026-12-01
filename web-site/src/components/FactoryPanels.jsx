@@ -23,14 +23,14 @@ import {
   factoryOf, freePick, gimmickOf, gimmicksOf, HEAL_SHARE, HELD_BOOST, isBattleNode, teamRoom, nextFloor, pokemonPrice, routeCities, setGimmick, setMainItem,
   shopOwned, shopPrice, skipCapture, startersOf, startRun, storyLine, sceneLines, bossCity, takeCard, teachMove, teamDown, applyBagItem, NUZLOCKE_RULES, NUZLOCKE_DEFAULT, atPc, pcOf, PC_SIZE, RARE_PLACES, shownScene, gameOf, tierOf, foeBoostAt, leagueAhead, unlockShiny, VITAMIN_EVS, VITAMINS,
   forSale, normalizeOwned, UPGRADES, upgradeLevel, upgradePrice, upgradeValue, buyUpgrade, upgradeNeeds, UPGRADE_BRANCHES, UPGRADE_TREE, UPGRADE_FX, MINOR_BASE, isMinor, isKeystone,
-  tradeMon, skipTrade, TRADE_LEVELS, levelCapOf, townTrade, townTradeable, legOf, fishPath, rodOf, RODS, headbuttPath, slatherHoney, honeyReady, honeyPath, HONEY_FLOORS, plantBerry, berryReady, harvestBerry, bikePath, takePhoto, photoNow, cancelEvolution, CONTEST_CATS, CONTEST_OF_TYPE, CONTEST_ROUNDS, contestOpen, startContest, contestAct, finishContest, SEASON_EVENTS, eventOn, eggMoves, withShinyCharm, SHINY_CHARM, radarPath, radarShiny, followerMood, withLegends, legendQuest, QUEST_CLUES, QUEST_PRIZE, LEGEND_LAIRS, evolutionMoves, setNick, applyRepel, repelOn, repelLeft, REPEL_FLOORS, gymPuzzleOf, startPuzzle, puzzleAct, finishPuzzle, puzzleView, gymLocked, puzzleTitle, GYM_CHALLENGES, KEY_ITEMS, hasKey, townGifts, takeGift, cornerOf, buyCoins, spinSlots, cornerPrize, CORNER_PACK, CORNER_PACK_PRICE, CORNER_SPIN, storeOf, enterStore, tutorsOf, townReminder, reminderCost, forgetMove, daycareOpen, daycareHere, safariAct, safariRates, leaveSafari, SAFARI_FEE, RELICS, cardLabel, cardText, progress, ACHIEVEMENTS, LUCKY_EGG, ESCAPE_HP, BALL_TIERS, rerollRoute, setLead, swapTeam, bossScene,
-  resolveChoice, regionLegend, sceneRegion, leaderType, villainTeam, rivalBoss, rocketBoss, placeInfo, routeInfo, DUNGEON_LENGTH, dungeonPos, townShop, townCenter,
+  tradeMon, skipTrade, TRADE_LEVELS, levelCapOf, townTrade, townTradeable, legOf, fishPath, rodOf, RODS, headbuttPath, slatherHoney, honeyReady, honeyPath, HONEY_FLOORS, plantBerry, berryReady, harvestBerry, bikePath, takePhoto, photoNow, cancelEvolution, CONTEST_CATS, CONTEST_OF_TYPE, CONTEST_ROUNDS, contestOpen, startContest, contestAct, finishContest, SEASON_EVENTS, eventOn, eggMoves, withShinyCharm, SHINY_CHARM, radarPath, radarShiny, followerMood, withLegends, legendQuest, QUEST_CLUES, QUEST_PRIZE, LEGEND_LAIRS, evolutionMoves, setNick, applyRepel, repelOn, repelLeft, REPEL_FLOORS, gymPuzzleOf, startPuzzle, puzzleAct, finishPuzzle, puzzleView, gymLocked, puzzleTitle, GYM_CHALLENGES, KEY_ITEMS, hasKey, townGifts, takeGift, cornerOf, buyCoins, spinSlots, cornerPrize, CORNER_PACK, CORNER_PACK_PRICE, CORNER_SPIN, storeOf, enterStore, tutorsOf, townReminder, reminderCost, forgetMove, daycareHere, safariAct, safariRates, leaveSafari, SAFARI_FEE, RELICS, cardLabel, cardText, progress, ACHIEVEMENTS, LUCKY_EGG, ESCAPE_HP, BALL_TIERS, rerollRoute, setLead, swapTeam, bossScene,
+  resolveChoice, regionLegend, sceneRegion, leaderType, villainTeam, rivalBoss, rocketBoss, placeInfo, routeInfo, DUNGEON_LENGTH, dungeonPos,
   weeklyOf, startWeekly, COSMETIC_BALLS, COSMETIC_FRAMES, hasCosmetic, buyCosmetic, equipCosmetic,
   boostOf, memberOf, learnMove, movesLearnedBetween,
   cutPath, smashPath, strengthPath, weatherOf, outbreakOf, ROAM_TURNS, nodeBlocked, hmNeeded, hasHm, clockOf, healerOf, inTown, DARK_BIOMES, dexOf, dexRewardFor, leaveDaycare, takeDaycare, DAYCARE_EGG, EGG_BATTLES, withSeen,
   mapMusic,
   heartsOf, FRIEND_HEARTS, roamerSeen, villainPlot, fieldOf, mysteryEgg, takeMysteryEgg, MINTS, ABILITY_CAPSULE, ABILITY_PATCH, fossilReady, reviveFossil, FOSSILS, X_BAG, EXP_CANDIES, eatCandy, UNOWN_LETTERS, unownLetter, LEAGUE_FLAWLESS,
-  expAt, darkCave, pikeDoors, pikeDoor, funfestOffer, acceptFunfest,
+  expAt, darkCave, rarityOf, atDaycare, pikeDoors, pikeDoor, funfestOffer, acceptFunfest,
 } from '../lib/factoryRun'
 import { playCry, playSound, startMusic, stopMusic } from '../lib/battleSound'
 import { REGION_MAPS, regionMap } from '../lib/regionMaps'
@@ -1214,6 +1214,11 @@ const NODE_INFO = {
   trainer: { icon: '🧢', label: 'Treinador', help: 'Dinheiro em dobro.' },
   ace: { icon: '💪', label: 'Treinador forte', help: 'Um Pokémon a mais e mais forte; sempre deixa um item.' },
   mart: { icon: '🎒', label: 'Vendedor ambulante', help: 'Vende o mesmo que o Poké Mart (sem batalha, sem XP).' },
+  // Na cidade, o Poké Mart e o Centro Pokémon também são eventos (aparecem bastante, mas não sempre). Igual ao app.
+  townMart: { icon: '🛒', label: 'Poké Mart', help: 'A loja da cidade (sem batalha, sem XP).' },
+  townCenter: { icon: '🏥', label: 'Centro Pokémon', help: 'Cura o time todo, até quem desmaiou, e tem o PC (sem batalha).' },
+  merchant: { icon: '🧳', label: 'Comerciante viajante', help: 'Pouca coisa, mas sempre um item raro na mochila (sem batalha).' },
+  daycare: { icon: '🏡', label: 'Creche', help: 'Deixe um Pokémon (ganha um nível por andar e, depois de um tempo, aparece um ovo) ou busque o que está lá.' },
   center: { icon: '⛺', label: 'Parada para descanso', help: 'Alguém do caminho cura o time todo, até quem desmaiou (sem batalha).' },
   event: { icon: '❓', label: 'Evento', help: 'Itens, dinheiro, frutas ou uma ficha de Move Tutor (sem batalha).' },
   trade: { icon: '🔁', label: 'Troca', help: 'Alguém da rota troca um Pokémon com você: o que vem chega 3 níveis acima (com o item de quem foi) e ganha mais XP.' },
@@ -1366,9 +1371,10 @@ const EVENT_TEXT = {
   injuredJoined: 'Você usou {0} e o Pokémon ferido quis ir com você!',
   noPotion: 'Sem nenhuma poção na Bolsa, não deu para curar o Pokémon ferido.',
   pikeHeal: 'Atrás da porta, uma enfermeira curou o seu time!',
+  daycare: 'Você chegou à Creche: dá para deixar um Pokémon aqui ou buscar o que está com eles.',
   pikeItem: 'Atrás da porta havia um item: {0}!',
 }
-const EVENT_ICON = { grotto: '🕳️', clue: '🔍', bike: '🚲', money: '💰', berries: '🍒', tutor: '📀', declined: '👣', helped: '🤝', secretFound: '💎', secretEmpty: '🕳️', bought: '🧳', betWon: '🎰', betLost: '🎰', injuredJoined: '💚', noPotion: '🩹', pike: '🐍' }
+const EVENT_ICON = { grotto: '🕳️', clue: '🔍', bike: '🚲', money: '💰', berries: '🍒', tutor: '📀', declined: '👣', helped: '🤝', secretFound: '💎', secretEmpty: '🕳️', bought: '🧳', betWon: '🎰', betLost: '🎰', injuredJoined: '💚', noPotion: '🩹', pike: '🐍', daycare: '🏡' }
 /** O símbolo de cada melhoria (no círculo da árvore). */
 const UPGRADE_ICONS = {
   level: '🎓', ivs: '🧬', balls: '⚪', potions: '🧪', revive: '💖', money: '💰', shop: '🏷️', exp: '✨',
@@ -2619,13 +2625,27 @@ const CARD_COLORS = {
   raidmax: ['#dc2626', '#7f1d1d'], raidtera: ['#06b6d4', '#155e75'],
 }
 
+/** As raridades dos eventos do andar: a cor e o nome (comum, raro, épico, lendário). Igual ao app. */
+const RARITY_INFO = {
+  common: { label: 'Comum', color: '#cbd5e1', glow: 0 },
+  rare: { label: 'Raro', color: '#60a5fa', glow: 6 },
+  epic: { label: 'Épico', color: '#c084fc', glow: 10 },
+  legendary: { label: 'Lendário', color: '#fbbf24', glow: 14 },
+}
+/** A etiqueta da raridade (na lista de botões). */
+function RarityTag({ rarity }) {
+  const tier = RARITY_INFO[rarity]
+  return tier ? <span className="mr-1 rounded px-1 text-[10px] font-black uppercase" style={{ background: tier.color, color: '#0f172a' }} data-testid="rarity-tag" data-rarity={rarity}>{t(tier.label)}</span> : null
+}
 /** Um caminho como carta: o ícone grande, o nome e o que tem nele; virada (❔) quando, sem o Mapa, não dá para saber. */
-function PathCard({ children, sub, onClick, disabled = false, testid, kind, hidden = false, i = 0 }) {
+function PathCard({ children, sub, onClick, disabled = false, testid, kind, hidden = false, i = 0, rarity = null }) {
   const [c1, c2] = hidden ? ['#475569', '#1e293b'] : CARD_COLORS[kind] ?? ['#64748b', '#334155']
+  const tier = rarity ? RARITY_INFO[rarity] : null
   return (
-    <button type="button" onClick={onClick} disabled={disabled} data-testid={testid}
+    <button type="button" onClick={onClick} disabled={disabled} data-testid={testid} data-rarity={rarity ?? undefined}
       className="path-card flex min-w-0 max-w-[24%] flex-1 cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden rounded-xl border-4 border-white/90 p-1.5 text-center text-white shadow-[0_6px_0_rgba(0,0,0,0.35)] disabled:cursor-default disabled:opacity-50"
-      style={{ animationDelay: `${i * 90}ms`, background: hidden ? `repeating-linear-gradient(45deg, ${c1} 0 10px, ${c2} 10px 20px)` : `linear-gradient(160deg, ${c1}, ${c2})` }}>
+      style={{ animationDelay: `${i * 90}ms`, background: hidden ? `repeating-linear-gradient(45deg, ${c1} 0 10px, ${c2} 10px 20px)` : `linear-gradient(160deg, ${c1}, ${c2})`, ...(tier ? { borderColor: tier.color, boxShadow: `0 6px 0 rgba(0,0,0,0.35), 0 0 ${tier.glow}px ${tier.color}` } : {}) }}>
+      {tier && <span className="rounded px-1 text-[8px] font-black uppercase tracking-wide sm:text-[10px]" style={{ background: tier.color, color: '#0f172a' }}>{t(tier.label)}</span>}
       <span className="flex aspect-square w-[46%] shrink-0 items-center justify-center rounded-full border-2 border-white/80 bg-white/20 text-2xl drop-shadow sm:text-4xl">{hidden ? '❔' : kind === 'dungeon' ? '🕳️' : NODE_INFO[kind]?.icon ?? '❔'}</span>
       <span className={`line-clamp-3 font-black leading-tight drop-shadow ${hidden ? 'text-[10px] sm:text-xs' : 'text-xs sm:text-base'}`}>{children}</span>
       {sub && !hidden && <span className="line-clamp-3 text-[9px] font-semibold leading-tight opacity-90 sm:text-[11px]">{sub}</span>}
@@ -3450,6 +3470,7 @@ export function FactoryScreen({ onBattle, onExit, busy = false }) {
         {p.snag && <p className="text-sm font-semibold text-purple-400" data-testid="factory-snag">🟣 {t('A Snag Machine pegou o Pokémon Sombrio do treinador!')}</p>}
         {p.purified?.map((i) => run.team[i] && <p key={`pur-${i}`} className="text-sm font-semibold text-sky-300" data-testid="factory-purified">🕊️ {t('{0} foi purificado! Ganhou a experiência guardada.').replace('{0}', run.team[i].nick ?? name(run.team[i].id))}</p>)}
         {p.blackCity && <p className="text-sm font-semibold" data-testid="factory-black-city">🏙️ {t('Black City: os treinadores daqui pagam muito mais!')}</p>}
+        {p.lucky && <p className="text-sm font-semibold text-pink-300" data-testid="factory-lucky">💖 {t('Que sorte! Alguém que passava curou o seu time todo.')}</p>}
         {p.totem && <p className="text-sm font-semibold text-amber-300" data-testid="factory-totem">👑 {t('Você venceu o Pokémon Dominante!')}</p>}
         {p.whiteForest && <p className="text-sm font-semibold text-emerald-300" data-testid="factory-white-forest">🌳 {t('White Forest: os Pokémon raros vivem aqui.')}</p>}
         {p.fossil && <p className="text-sm font-semibold text-amber-200" data-testid="factory-fossil-found">🦴 {t('Você achou um {0}! O laboratório da próxima cidade revive.').replace('{0}', prettySlug(p.fossil))}</p>}
@@ -3515,11 +3536,14 @@ export function FactoryScreen({ onBattle, onExit, busy = false }) {
     )
     // O PC do Centro Pokémon (como nos jogos): o time à esquerda e a caixa 6×6 à direita (PcPanel).
     if (pcOpen && atPc(run)) below = <PcPanel run={run} data={data} nameOf={name} onSave={save} onClose={() => setPcOpen(false)} />
+    // A Creche (o evento do andar): deixar ou buscar o Pokémon. Igual ao app.
+    if (atDaycare(run) && panel === 'daycare') below = daycareView()
     menu = pcOpen && atPc(run) ? (
       <MenuButton onClick={() => setPcOpen(false)} testid="factory-pc-close">{t('FECHAR')}</MenuButton>
     ) : (
       <>
         {atPc(run) && <MenuButton onClick={() => setPcOpen(true)} testid="factory-pc-open">💻 {t('PC')}</MenuButton>}
+        {atDaycare(run) && <MenuButton onClick={() => setPanel(panel === 'daycare' ? null : 'daycare')} active={panel === 'daycare'} testid="factory-daycare-open">🏡 {t('CRECHE')}</MenuButton>}
         {photoNow(run) && <MenuButton disabled={!takePhoto(run, photoNow(run))} onClick={() => save(takePhoto(run, photoNow(run)))} testid="factory-photo">📸 {t(takePhoto(run, photoNow(run)) ? 'FOTO' : 'FOTO GUARDADA')}</MenuButton>}
         <MenuButton onClick={() => { setPcOpen(false); afterResult() }} testid="factory-continue">{t('CONTINUAR')}</MenuButton>
       </>
@@ -3870,13 +3894,14 @@ export function FactoryScreen({ onBattle, onExit, busy = false }) {
   } else if (step === 'shop') {
     const pick = Math.min(target, run.team.length - 1)
     // O Poké Mart só na cidade; na rota, o vendedor ambulante (vende o mesmo), no próprio lugar.
-    const vendor = Boolean(p.mart)
+    const vendor = Boolean(p.mart) && !p.town
     field = vendor ? (
       // O vendedor aparece no próprio lugar (o cenário não muda e não tem as plataformas da batalha).
       <Field biome={run.scene ?? 'grass'} fieldRef={fieldRef} testid="factory-shop">
-        <FarStand scene={run.scene ?? 'grass'} plain><FarPerson id="sd-backpacker" trainers={trainers} width={width} /></FarStand>
+        {/* O comerciante viajante (o Collector, com o saco de mercadorias) ou o vendedor ambulante (o mochileiro). Igual ao app. */}
+        <FarStand scene={run.scene ?? 'grass'} plain><FarPerson id={p.merchant ? 'sd-collector' : 'sd-backpacker'} trainers={trainers} width={width} /></FarStand>
         {me && <div className="absolute bottom-[23%] left-[6%] flex"><TrainerSprite trainer={me} height={nearPerson(width)} /></div>}
-        <div className="absolute left-3 top-2 rounded-lg bg-white/80 px-2 py-0.5 text-sm font-black text-slate-900">🎒 {t('Vendedor ambulante')}</div>
+        <div className="absolute left-3 top-2 rounded-lg bg-white/80 px-2 py-0.5 text-sm font-black text-slate-900">{p.merchant ? `🧳 ${t('Comerciante viajante')}` : `🎒 ${t('Vendedor ambulante')}`}</div>
       </Field>
     ) : (
       <Field biome={shownScene(run, 'city', data)} fieldRef={fieldRef} testid="factory-shop">
@@ -3888,7 +3913,7 @@ export function FactoryScreen({ onBattle, onExit, busy = false }) {
         <div className="absolute left-3 top-2 rounded-lg bg-white/80 px-2 py-0.5 text-sm font-black text-slate-900" data-no-translate>{p.store ? `🏬 ${p.store}` : '🛒 Poké Mart'}</div>
       </Field>
     )
-    text = <p>{vendor ? t('Um vendedor ambulante! Tenho o mesmo que o Poké Mart. Do que você precisa?') : t('Bem-vindo! Do que você precisa?')} <span className="dlg-sub">💰{run.money}</span></p>
+    text = <p>{p.merchant ? t('Um comerciante viajante! Tenho pouca coisa, mas olhe o que trouxe na mochila...') : vendor ? t('Um vendedor ambulante! Tenho o mesmo que o Poké Mart. Do que você precisa?') : t('Bem-vindo! Do que você precisa?')} <span className="dlg-sub">💰{run.money}</span></p>
     menu = (
       <>
         <MenuButton onClick={() => setPanel(panel === 'buy' ? null : 'buy')} active={panel === 'buy'} testid="factory-menu-buy">{t('COMPRAR')}</MenuButton>
@@ -4004,14 +4029,14 @@ export function FactoryScreen({ onBattle, onExit, busy = false }) {
             {hmPathInfo(node).icon} {t(hmPathInfo(node).label).replace('{0}', node.blocker ? name(node.legend) : '')}
           </Btn>
         ) : (
-          <Btn key={k} i={k} kind={node.kind} hidden testid={`map-node-${k}`} disabled={busy || nodeBlocked(run, node) || (isBattleNode(node) && down)} onClick={() => pickNode(k)}
+          <Btn key={k} i={k} kind={node.kind} hidden rarity={rarityOf(node)} testid={`map-node-${k}`} disabled={busy || nodeBlocked(run, node) || (isBattleNode(node) && down)} onClick={() => pickNode(k)}
             sub={nodeBlocked(run, node) ? hmHint(run, node) : k === 0 ? t('Continuar por onde você está') : t(darkCave(run) ? 'Está escuro: não dá para ver o que tem lá (o Flash ilumina)' : 'Não dá para saber aonde ele leva (o Mapa mostra)')}>
-            {k === 0 ? `➡️ ${t('SEGUIR EM FRENTE')}` : `↗️ ${t('OUTRO CAMINHO')}${route.options.length > 2 ? ` ${k}` : ''}`}
+            {!asCards && <RarityTag rarity={rarityOf(node)} />}{k === 0 ? `➡️ ${t('SEGUIR EM FRENTE')}` : `↗️ ${t('OUTRO CAMINHO')}${route.options.length > 2 ? ` ${k}` : ''}`}
           </Btn>
         ))) || []),
       ...(((hasMap || !fork) && route.options.map((node, k) => {
           if (node.kind === 'dungeon') return placeButton(node, k)
-          const info = node.raid ? { ...NODE_INFO[`raid${node.raid}`], label: `${NODE_INFO[`raid${node.raid}`].label} ${'★'.repeat(node.stars ?? 1)}` } : node.area ? NODE_INFO.area : node.mythic ? NODE_INFO.mythic : node.meteor ? NODE_INFO.meteor : node.roam ? ROAM_INFO : node.plot ? PLOT_INFO : hmPathInfo(node) ?? (node.quest ? { icon: '🌟', label: LEGEND_LAIR_NAME(node.legend), help: QUEST_HELP } : node.legend != null ? LEGEND_INFO : NODE_INFO[node.kind])
+          const info = node.raid ? { ...NODE_INFO[`raid${node.raid}`], label: `${NODE_INFO[`raid${node.raid}`].label} ${'★'.repeat(node.stars ?? 1)}` } : node.area ? NODE_INFO.area : node.mythic ? NODE_INFO.mythic : node.meteor ? NODE_INFO.meteor : node.roam ? ROAM_INFO : node.plot ? PLOT_INFO : hmPathInfo(node) ?? (node.quest ? { icon: '🌟', label: LEGEND_LAIR_NAME(node.legend), help: QUEST_HELP } : node.legend != null ? LEGEND_INFO : (town && NODE_INFO[`town${node.kind[0].toUpperCase()}${node.kind.slice(1)}`]) || NODE_INFO[node.kind])
           const b = node.biome && !hmPathInfo(node) && !node.quest ? BIOME_INFO[node.biome] : null
           const noSurf = nodeBlocked(run, node)
           // O desafio do ginásio é obrigatório: no lugar do líder, a carta do desafio (vencendo, o líder aparece). Igual ao app.
@@ -4025,9 +4050,9 @@ export function FactoryScreen({ onBattle, onExit, busy = false }) {
             )
           }
           return (
-            <Btn key={k} i={k} kind={node.raid ? `raid${node.raid}` : node.kind} testid={`map-node-${k}`} disabled={busy || (isBattleNode(node) && down) || noSurf} onClick={() => pickNode(k)}
+            <Btn key={k} i={k} kind={node.raid ? `raid${node.raid}` : node.kind} rarity={route.options.length > 1 ? rarityOf(node) : null} testid={`map-node-${k}`} disabled={busy || (isBattleNode(node) && down) || noSurf} onClick={() => pickNode(k)}
               sub={noSurf ? hmHint(run, node) : node.kind === 'boss' ? `${bossKindLabel(boss.kind)}${CITY_KIND_SET.has(boss.kind) ? ` · ${to}` : ''}` : node.kind === 'dboss' ? (inside ? t('O chefe do lugar: vencendo, volta para {0}.').replace('{0}', backTo) : t('O chefe da rota: vencendo, você chega em {0}.').replace('{0}', to)) : node.hidden ? `📡 ${t('A Dowsing Machine apita: tem um item escondido aqui!')}` : node.quest ? t(QUEST_HELP).replace('{0}', QUEST_PRIZE) : t(node.placeLegend || node.routeLegend ? PLACE_LEGEND_HELP : info.help).replace('{0}', ROAM_TURNS)}>
-              {route.options.length === 1 && !['boss', 'rival', 'dboss'].includes(node.kind) ? `${t('SEGUIR')}: ` : ''}{node.biome === 'underwater' && route.biome !== 'underwater' ? `🤿 ${t('MERGULHAR')}: ` : ''}{town && node.kind === 'boss' ? '🏟️' : b ? b.icon : info.icon} {node.kind === 'boss' || (node.kind === 'rival' && rival) ? <span data-no-translate>{(node.kind === 'rival' ? rival : boss).name}</span> : t(info.label).replace('{0}', node.blocker ? name(node.legend) : '')}{node.quest ? <span data-no-translate> · {name(node.legend)}</span> : node.roam || node.placeLegend || node.routeLegend ? <span data-no-translate> · {node.forceShiny ? '✨ ' : ''}{name(node.legend)}</span> : ''}{b && !node.quest ? ` · ${t(b.label)}` : ''}{node.hidden ? ' 📡' : ''}
+              {route.options.length > 1 && !asCards && <RarityTag rarity={rarityOf(node)} />}{route.options.length === 1 && !['boss', 'rival', 'dboss'].includes(node.kind) ? `${t('SEGUIR')}: ` : ''}{node.biome === 'underwater' && route.biome !== 'underwater' ? `🤿 ${t('MERGULHAR')}: ` : ''}{town && node.kind === 'boss' ? '🏟️' : b ? b.icon : info.icon} {node.kind === 'boss' || (node.kind === 'rival' && rival) ? <span data-no-translate>{(node.kind === 'rival' ? rival : boss).name}</span> : t(info.label).replace('{0}', node.blocker ? name(node.legend) : '')}{node.quest ? <span data-no-translate> · {name(node.legend)}</span> : node.roam || node.placeLegend || node.routeLegend ? <span data-no-translate> · {node.forceShiny ? '✨ ' : ''}{name(node.legend)}</span> : ''}{b && !node.quest ? ` · ${t(b.label)}` : ''}{node.hidden ? ' 📡' : ''}
             </Btn>
           )
         })) || []),
@@ -4083,7 +4108,7 @@ export function FactoryScreen({ onBattle, onExit, busy = false }) {
       route.options.length === 1 && route.options[0].meteor && `☄️ ${t('Uma chuva de meteoros! Algo caiu bem perto daqui...')}`,
       route.options.length === 1 && route.options[0].mythic && `✨ ${t('Uma presença misteriosa... um Pokémon mítico está aqui!')}`,
       town && boss.kind === 'villain' && `💬 ${t('A {0} tomou conta da cidade! O líder do ginásio só volta quando ela for embora.').replace('{0}', TEAM_NAMES[villainTeam(boss.name)] ?? 'Equipe Rocket')}`,
-      town && pos === ROUTE_LENGTH && boss.kind !== 'villain' && t(daycareHere(data, run) ? 'Bem-vindo a {0}! O Poké Mart, o Centro Pokémon e a Creche ficam aqui; o líder espera no último andar da cidade.' : 'Bem-vindo a {0}! O Poké Mart e o Centro Pokémon ficam aqui; o líder espera no último andar da cidade.').replace('{0}', to),
+      town && pos === ROUTE_LENGTH && boss.kind !== 'villain' && t(daycareHere(data, run) ? 'Bem-vindo a {0}! O Poké Mart, o Centro Pokémon e a Creche aparecem pelos caminhos da cidade; o líder espera no último andar.' : 'Bem-vindo a {0}! O Poké Mart e o Centro Pokémon aparecem pelos caminhos da cidade; o líder espera no último andar.').replace('{0}', to),
       inside && run.dungeon.cleared && `🌊 ${t('Você venceu o chefe daqui! Dá para seguir mais fundo ou voltar.')}`,
       route.options.some((o) => o.roam) && `🐾 ${t('{0} passou correndo por aqui! Ele foge depois do primeiro turno (dormindo ou congelado, não foge).').replace('{0}', name(route.options.find((o) => o.roam).legend))}`,
       route.options.some((o) => o.plot) && `🚨 ${t('Um capanga da {0} está agindo nesta cidade! Derrote-o para atrapalhar o plano.').replace('{0}', TEAM_NAMES[route.options.find((o) => o.plot).grunt] ?? 'Equipe Rocket')}`,
@@ -4118,10 +4143,7 @@ export function FactoryScreen({ onBattle, onExit, busy = false }) {
         {/* Na cidade: o Poké Mart, o Centro Pokémon e a Creche (cada um no seu lugar). */}
         {town && (
           <div className="contents">
-            <MenuButton testid="town-mart" disabled={busy} onClick={() => save(townShop(run))}>🛒 Poké Mart</MenuButton>
-            <MenuButton testid="town-center" disabled={busy} onClick={() => save(townCenter(run))}>🏥 {t('CENTRO')}</MenuButton>
             {contestOpen(run) && <MenuButton testid="town-contest" disabled={busy} onClick={() => setPanel(String(panel ?? '').startsWith('contest') ? null : 'contest')} active={String(panel ?? '').startsWith('contest')}>🎀 {t('CONCURSO')}</MenuButton>}
-            {daycareOpen(data, run) && <MenuButton testid="town-daycare" disabled={busy} onClick={() => setPanel(panel === 'daycare' ? null : 'daycare')} active={panel === 'daycare'}>🏡 {t('CRECHE')}</MenuButton>}
           </div>
         )}
         {/* O que só esta cidade tem (como nos jogos): a Department Store, o Game Corner, o Move Deleter e o Move Reminder. */}
