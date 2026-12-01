@@ -142,6 +142,11 @@ void main() {
         final team = FactoryRun.teamOf(run);
         run = FactoryRun.winFloor(run, data, hp: [for (var k = 0; k < team.length; k++) k == 0 ? 0.7 : 1.0], captured: i % 3 == 0);
       }
+      // O evento em cadeia: sempre a primeira escolha, até acabar.
+      for (var g = 0; g < 6 && FactoryRun.pendingOf(run)?['chain'] != null; g++) {
+        run = FactoryRun.resolveChain(run, data, 0)!;
+        if (run['encounter'] != null) run = FactoryRun.winFloor(run, data, hp: [for (final _ in FactoryRun.teamOf(run)) 1.0]);
+      }
       run = {...run, 'pending': FactoryRun.pendingOf(run) ?? <String, dynamic>{}};
       if (FactoryRun.pendingOf(run)!['capture'] != null) run = FactoryRun.capture(run, FactoryRun.teamOf(run).length >= FactoryRun.maxTeam ? 1 : null);
       if (FactoryRun.pendingOf(run)!['cards'] != null) run = FactoryRun.takeCard(run, '${(FactoryRun.pendingOf(run)!['cards'] as List).first}', data);
@@ -319,12 +324,13 @@ void main() {
     final traded = FactoryRun.teamOf(FactoryRun.tradeMon(run, 0, data)).first;
     expect(traded['id'], 19);
     expect(traded['level'], 13);
-    expect(traded['ivs'], {'hp': 29, 'atk': 26, 'def': 16, 'spa': 14, 'spd': 21, 'spe': 25});
-    expect(traded['nature'], 'Modest');
+    expect(traded['ivs'], {'hp': 26, 'atk': 16, 'def': 14, 'spa': 21, 'spd': 25, 'spe': 23});
+    expect(traded['nature'], 'Hardy');
     expect(traded['item'], 'leftovers');
     expect(FactoryRun.escapeRope(base, data, hp: [0]), isNull);
     final escaped = FactoryRun.escapeRope({...base, 'floor': 7, 'bag': {...base['bag'] as Map, 'escape-rope': 1}}, data, hp: [0])!;
-    expect(escaped['route'], {'floor': 7, 'biome': 'grass', 'options': [{'kind': 'trainer'}]});
+    expect(escaped['route']['floor'], 7);
+    expect(escaped['route']['options'], hasLength(3));
     expect(FactoryRun.teamOf(escaped).first['hp'], FactoryRun.escapeHp);
     expect(escaped['bag']['escape-rope'], 0);
     final (f1, earned) = FactoryRun.progress(
@@ -483,6 +489,44 @@ void main() {
     expect(FactoryRun.darkCave(base), isTrue);
     expect(FactoryRun.darkCave({...base, 'dungeon': {...base['dungeon'] as Map, 'scene': 'sewer'}}), isFalse);
     expect((FactoryRun.routeOptions({...base, 'floor': 10 + FactoryRun.dungeonLength - 1}, data, League.seededRandom(1))['options'] as List).length, 1);
+  });
+
+  test('rodada 18 igual ao site (test/fixtures/round18.json): os eventos em cadeia, até acabar', () {
+    final expected = jsonDecode(File('test/fixtures/round18.json').readAsStringSync()) as List;
+    Object? norm(Object? v) => jsonDecode(jsonEncode(v));
+    final base = {...FactoryRun.startRun(FactoryRun.empty(), data, 1, 42)!, 'encounter': null, 'pending': null};
+    final red = gameOf('Red/Blue');
+    final out = [];
+    for (final id in FactoryRun.chains.keys) {
+      for (var seed = 1; seed <= 10; seed++) {
+        for (final policy in [0, 1]) {
+          final city = id == 'tourney';
+          final floor = city ? 14 : 5;
+          var run = {
+            ...base, 'seed': FactoryRun.startRun(FactoryRun.empty(), data, 1, seed)!['seed'], 'floor': floor, 'leg': 1, 'boss': {'region': red, 'step': 1},
+            'route': {'floor': floor, 'biome': city ? 'city' : 'grass', if (city) 'town': true, 'options': [{'kind': 'chain', 'chain': id}]},
+          };
+          run = FactoryRun.chooseNode(run, data, 0);
+          final steps = [];
+          for (var g = 0; g < 8 && FactoryRun.pendingOf(run)?['chain'] != null; g++) {
+            final c = FactoryRun.pendingOf(run)!['chain'] as Map;
+            steps.add([c['step'], c['options'], c['item'], c['round'], c['money']]);
+            run = FactoryRun.resolveChain(run, data, g == 1 ? policy : 0)!;
+            if (run['encounter'] != null) {
+              steps.add(['battle', run['encounter']['kind'], [for (final f in run['encounter']['foes'] as List) [f['id'], f['level'], f['ha'] == true]]]);
+              run = FactoryRun.winFloor(run, data, hp: [for (final _ in FactoryRun.teamOf(run)) 1.0]);
+              if (FactoryRun.pendingOf(run)!['chainEnd'] != null) steps.add(['end', FactoryRun.pendingOf(run)!['chainEnd']]);
+            }
+          }
+          if (FactoryRun.pendingOf(run)?['event'] != null) steps.add(['end', FactoryRun.pendingOf(run)!['event']]);
+          out.add([id, seed, policy, run['floor'], run['money'], run['stash'] ?? [], [for (final e in (run['eggs'] as List?) ?? const []) e['id']], steps]);
+        }
+      }
+    }
+    final got = norm(out) as List;
+    for (var i = 0; i < expected.length; i++) {
+      expect(got[i], expected[i], reason: 'cadeia $i');
+    }
   });
 
   test('rodada 17 igual ao site (test/fixtures/round17.json): Pokémon Dominante e Ultra Beasts', () {
@@ -1566,8 +1610,11 @@ void main() {
     for (var pos = 0; pos < FactoryRun.routeLength; pos++) {
       final options = FactoryRun.routeOptions(on(11 + pos, 1, 11), data, rand)['options'] as List;
       // Na última bifurcação, a entrada do lugar no caminho (Viridian Forest, a caminho de Pewter City).
-      expect(options, hasLength(FactoryRun.forks.contains(pos) ? (pos == FactoryRun.forks[2] ? 4 : 3) : 1));
-      expect(options.any((o) => FactoryRun.isBattleNode(o as Map)), isTrue);
+      // Todo andar tem 3 eventos com raridade (o rival de surpresa é um caminho só; no último, o chefe). Igual ao site.
+      expect(options, hasLength(pos == FactoryRun.routeLength - 1 || (options.first as Map)['kind'] == 'rival' ? 1 : pos == FactoryRun.forks[2] ? 4 : 3));
+      for (final o in options) {
+        expect(FactoryRun.rarities, contains(FactoryRun.rarityOf(o as Map)));
+      }
     }
     // O 10º andar da rota é o chefe dela; o líder fica no último andar da cidade.
     expect(FactoryRun.routeOptions(on(FactoryRun.routeLength, 1), data, rand)['options'], [{'kind': 'dboss'}]);
@@ -2036,7 +2083,7 @@ void main() {
     expect(FactoryRun.routeOf(run)!['options'], [{'kind': 'dboss'}]);
     run = FactoryRun.nextFloor(FactoryRun.winFloor(_choose(run, data, 0), data), data);
     expect(FactoryRun.routePos(run), r + f[0]);
-    expect(FactoryRun.routeOf(run)!['options'], hasLength(1));
+    expect((FactoryRun.routeOf(run)!['options'] as List).any((o) => o['kind'] == 'dungeon'), isFalse);
     run = FactoryRun.nextFloor({...run, 'floor': (run['floor'] as int) + f[1] - f[0]}, data);
     expect(places(run), ['pok-mon-tower']);
     run = FactoryRun.nextFloor({...run, 'floor': (run['floor'] as int) + FactoryRun.cityBoss - r - f[1]}, data);
@@ -2527,12 +2574,12 @@ void main() {
     expect(run['dungeon'], isNull);
     expect(FactoryRun.routePos(run), fork);
     expect(FactoryRun.legOf(run), 1);
-    expect(FactoryRun.routeOf(run)!['options'], hasLength(1));
+    expect((FactoryRun.routeOf(run)!['options'] as List).any((o) => o['kind'] == 'dungeon'), isFalse);
     expect(run['places'], ['viridian-forest']);
     var rope = _choose(FactoryRun.nextFloor({...start, 'floor': 1 + fork, 'bag': {'escape-rope': 1}}, data), data, k);
     rope = FactoryRun.escapeRope({...rope, 'floor': (rope['floor'] as int) + 3}, data)!;
     expect(FactoryRun.routePos(rope), fork);
-    expect(FactoryRun.routeOf(rope)!['options'], hasLength(1));
+    expect((FactoryRun.routeOf(rope)!['options'] as List).any((o) => o['kind'] == 'dungeon'), isFalse);
     expect(FactoryRun.routeInfo(data, {...start, 'boss': {'region': red, 'step': 2}})!.side!.name, 'Mt. Moon');
   });
 

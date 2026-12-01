@@ -2368,7 +2368,227 @@ class FactoryRun {
   }
 
   /// Os pontos do mapa (o peso de cada um nas bifurcações). O Centro Pokémon é raro.
-  static const nodeWeights = [('wild', 34), ('trainer', 28), ('ace', 12), ('mart', 10), ('event', 11), ('center', 5), ('trade', 8)];
+  /// Os eventos do andar: todo andar da rota e da cidade sorteia [floorEventCount] caminhos diferentes, cada um com a sua
+  /// raridade (comum, raro, épico e lendário) e o seu peso (quanto maior, mais aparece). Na cidade, o Poké Mart, o Centro
+  /// Pokémon e a Creche (onde tem) também são eventos: aparecem bastante, mas não sempre. Na rota, o comerciante
+  /// ambulante e quem cura (o Centro da rota) são raros. Igual ao site.
+  static const floorEventCount = 3;
+
+  /// A chance de, no fim de uma vitória, alguém curar o time todo.
+  static const luckyHeal = 0.01;
+  static const rarities = ['common', 'rare', 'epic', 'legendary'];
+  static const routeEvents = <(String, double, String)>[
+    ('wild', 30, 'common'), ('trainer', 26, 'common'), ('event', 14, 'common'),
+    ('ace', 9, 'rare'), ('trade', 5, 'rare'), ('merchant', 5, 'rare'), ('center', 3, 'rare'), ('mart', 3, 'rare'),
+    ('daycare', 1.5, 'epic'), ('wildboss', 1, 'legendary'),
+    ('chain:lost', 3, 'rare'), ('chain:tracks', 2, 'epic'), ('chain:treasure', 0.6, 'legendary'),
+  ];
+  static const cityEvents = <(String, double, String)>[
+    ('mart', 18, 'common'), ('center', 16, 'common'), ('trainer', 16, 'common'), ('wild', 8, 'common'), ('event', 8, 'common'),
+    ('ace', 7, 'rare'), ('trade', 6, 'rare'), ('daycare', 6, 'rare'), ('merchant', 4, 'rare'),
+    ('chain:tourney', 3, 'epic'),
+  ];
+
+  /// A raridade de cada caminho (os especiais: o lendário e a missão são lendários; o reide e o Grotto, épicos).
+  static String rarityOf(Map? node) {
+    if (node?['rarity'] != null) return '${node!['rarity']}';
+    if (node?['chain'] != null) return chains[node!['chain']]?.rarity ?? 'epic';
+    if (node?['legend'] != null || node?['quest'] == true || node?['mythic'] == true) return 'legendary';
+    final kind = node?['kind'];
+    if (node?['raid'] != null || kind == 'grotto' || kind == 'safari' || kind == 'rematch' || node?['roam'] != null || kind == 'wildboss') return 'epic';
+    if (kind == 'clue' || node?['call'] != null || kind == 'dungeon' || node?['plot'] != null) return 'rare';
+    return routeEvents.where((e) => e.$1 == kind).firstOrNull?.$3 ?? 'common';
+  }
+
+  /// Sorteia os eventos do andar (sem repetir o tipo). Nos 2 primeiros andares, só selvagem e treinador.
+  static List<Json> _floorEvents(Json run, FactoryData data, double Function() rand, bool city, String biome) {
+    final early = _int(run['floor']) <= 2;
+    // Intimidate em quem vai na frente: os selvagens fogem mais (aparecem menos).
+    final scared = intimidate.contains(_leadOf(run)?['id']);
+    final pool = [
+      for (final e in city ? cityEvents : routeEvents)
+        if ((!early || e.$1 == 'wild' || e.$1 == 'trainer') && (e.$1 != 'daycare' || !city || daycareHere(data, run))) (e.$1, e.$1 == 'wild' && scared ? e.$2 / 2 : e.$2, e.$3),
+    ];
+    final options = <Json>[];
+    String keyOf(Json o) => o['chain'] != null ? 'chain:${o['chain']}' : '${o['kind']}';
+    while (options.length < floorEventCount) {
+      final left = [for (final e in pool) if (!options.any((o) => keyOf(o) == e.$1)) e];
+      if (left.isEmpty) break;
+      var roll = rand() * left.fold<double>(0.0, (sum, e) => sum + e.$2);
+      var pick = left.last;
+      for (final e in left) {
+        roll -= e.$2;
+        if (roll < 0) {
+          pick = e;
+          break;
+        }
+      }
+      final kind = pick.$1;
+      options.add(kind == 'wild'
+          ? {'kind': kind, 'biome': biome, 'rarity': pick.$3}
+          : kind.startsWith('chain:')
+              ? {'kind': 'chain', 'chain': kind.substring(6), 'rarity': pick.$3}
+              : {'kind': kind, 'rarity': pick.$3});
+    }
+    return options;
+  }
+
+  /// Os eventos em cadeia: um leva ao outro (a cada passo, uma escolha) até acabar; alguns passos são batalhas (vencendo,
+  /// a cadeia continua). Cada um tem a sua raridade. O andar conta uma vez só. Igual ao site.
+  /// lost: o Pokémon fugido de um treinador; tracks: pegadas misteriosas; treasure: o mapa do tesouro; tourney: o torneio
+  /// relâmpago da cidade (até [tourneyRounds] lutas seguidas, sem curar).
+  static const chains = <String, ({String rarity, String icon})>{
+    'lost': (rarity: 'rare', icon: '🐾'),
+    'tracks': (rarity: 'epic', icon: '👣'),
+    'treasure': (rarity: 'legendary', icon: '🗺️'),
+    'tourney': (rarity: 'epic', icon: '🏆'),
+  };
+  static const tourneyRounds = 3;
+  static const treasureSmall = ['rare-candy', 'bottle-cap', 'max-potion', 'revive', 'ultra-ball'];
+  static const treasureBig = ['master-ball', 'ability-patch', 'life-orb', 'leftovers', 'focus-sash'];
+  static const _chainAsk = {'lost': ['help', 'leave'], 'tracks': ['follow', 'leave'], 'treasure': ['follow', 'leave'], 'tourney': ['enter', 'leave']};
+  static const _chainOptions = {
+    'den': ['enter', 'leave'], 'dig': ['dig', 'leave'], 'deeper': ['dig', 'leave'], 'thanks': ['spar', 'leave'], 'round': ['continue', 'stop'],
+  };
+
+  /// O passo da cadeia (o que aparece e as escolhas).
+  static Json chainStep(Json run, String id, String step, [Json extra = const {}]) =>
+      {'id': id, 'step': step, 'options': step == 'ask' ? _chainAsk[id] : _chainOptions[step], ...extra};
+
+  /// A batalha de um passo da cadeia (o selvagem, o forte, o guardião ou o treinador).
+  static void _chainBattle(Json out, FactoryData data, double Function() rand, String kind, [int levels = 0]) {
+    final biome = '${out['route']?['biome'] ?? out['scene'] ?? 'grass'}';
+    final node = kind == 'trainer'
+        ? <String, dynamic>{'kind': 'trainer', 'biome': biome}
+        : <String, dynamic>{'kind': kind == 'boss' ? 'wildboss' : 'wild', 'biome': biome, if (kind == 'rare') 'rare': true, 'shiny': (out['shinyRate'] as num?) ?? 1};
+    var enc = regionalEncounter(data, out, encounterFor(data, _int(out['floor']) + levels, rand, null, kind == 'boss', node));
+    if (kind == 'ha') {
+      final f = Map<String, dynamic>.from((enc['foes'] as List).first as Map);
+      enc = {...enc, 'horde': false, 'foes': [{...f, 'ha': true, 'minIv': math.max(_int(f['minIv'] ?? 0), grottoIvs)}]};
+    }
+    if (levels != 0 && kind == 'trainer') {
+      enc = {...enc, 'foes': [for (final f in enc['foes'] as List) {...Map<String, dynamic>.from(f as Map), 'level': _int(f['level']) + levels}]};
+    }
+    out['encounter'] = {...enc, 'chain': true, 'scene': shownScene(out, '${out['scene'] ?? biome}', data)};
+  }
+
+  /// Acaba a cadeia: o prêmio (o andar conta, se ainda não contou).
+  static Json _chainEnd(Json out, Json info) {
+    if ((out['chain'] as Map?)?['paid'] != true) out['floor'] = _int(out['floor']) + 1;
+    out['chain'] = null;
+    if (info['item'] != null) _giveItem(out, '${info['item']}');
+    if (info['money'] != null) out['money'] = _int(out['money']) + _int(info['money']);
+    out['pending'] = {'event': {'kind': 'chain', ...info}};
+    return out;
+  }
+
+  /// Escolhe a opção k do passo da cadeia. null se não dá.
+  static Json? resolveChain(Json run, FactoryData data, int k) {
+    final step = pendingOf(run)?['chain'] as Map?;
+    final options = (step?['options'] as List?) ?? const [];
+    if (step == null || k < 0 || k >= options.length || run['chain'] == null) return null;
+    final option = options[k];
+    final out = {..._copy(run), 'pending': null, 'chain': Map<String, dynamic>.from(run['chain'] as Map)};
+    final rand = _dice(out);
+    final id = '${step['id']}';
+    final at = step['step'];
+    final chain = out['chain'] as Map;
+    if (option == 'leave' || option == 'stop') return _chainEnd(out, {'id': id, 'end': option == 'stop' ? 'stopped' : 'left'});
+    if (id == 'lost' && at == 'ask') {
+      _chainBattle(out, data, rand, 'wild');
+      chain['next'] = 'thanks';
+      return out;
+    }
+    if (id == 'lost' && at == 'thanks') {
+      _chainBattle(out, data, rand, 'trainer', 2);
+      chain['next'] = 'spar';
+      return out;
+    }
+    if (id == 'tracks' && at == 'ask') {
+      if (followRoll(out, 1013904223) < 0.5) {
+        out['pending'] = {'chain': chainStep(out, id, 'den')};
+        return out;
+      }
+      _chainBattle(out, data, rand, 'rare');
+      chain['next'] = 'done';
+      return out;
+    }
+    if (id == 'tracks' && at == 'den') {
+      if (followRoll(out, 2654435769) < 0.5) {
+        _chainBattle(out, data, rand, 'ha');
+        chain['next'] = 'done';
+        return out;
+      }
+      // O ninho: um ovo (com vaga no time) ou, sem vaga, um Rare Candy.
+      final pool = [for (final x in mysteryEggs) if (data.species.containsKey(x)) x];
+      if (teamOf(run).length < teamRoom(run) && pool.isNotEmpty) {
+        final egg = _pick(pool, rand);
+        out['eggs'] = [...((run['eggs'] as List?) ?? const []), {'id': egg, 'left': eggBattles, 'mystery': true}];
+        return _chainEnd(out, {'id': id, 'end': 'nest', 'egg': egg});
+      }
+      return _chainEnd(out, {'id': id, 'end': 'nest', 'item': 'rare-candy'});
+    }
+    if (id == 'treasure' && at == 'ask') {
+      out['pending'] = {'chain': chainStep(out, id, 'dig')};
+      return out;
+    }
+    if (id == 'treasure' && at == 'dig') {
+      final r = followRoll(out, 3624372251);
+      if (r < 0.4) return _chainEnd(out, {'id': id, 'end': 'treasure', 'item': _pick(treasureSmall, rand)});
+      if (r < 0.75) {
+        _chainBattle(out, data, rand, 'boss', 3);
+        chain['next'] = 'chest';
+        return out;
+      }
+      out['pending'] = {'chain': chainStep(out, id, 'deeper')};
+      return out;
+    }
+    if (id == 'treasure' && at == 'deeper') return _chainEnd(out, {'id': id, 'end': 'bigTreasure', 'item': _pick(treasureBig, rand)});
+    if (id == 'tourney') {
+      final round = _int((run['chain'] as Map)['round'] ?? 0) + 1;
+      _chainBattle(out, data, rand, 'trainer', 2 * (round - 1));
+      chain['round'] = round;
+      chain['next'] = 'round';
+      return out;
+    }
+    return null;
+  }
+
+  /// Depois da vitória num passo da cadeia: o próximo passo ou o fim (com o prêmio).
+  static ({Json? step, Json? end})? _chainAfterWin(Json out, FactoryData data, double Function() rand, bool fled) {
+    final chain = out['chain'] as Map?;
+    out['chain'] = null;
+    if (fled || chain == null) return null;
+    final id = '${chain['id']}';
+    final paid = {...Map<String, dynamic>.from(chain), 'paid': true};
+    ({Json? step, Json? end}) end(Json info) {
+      if (info['item'] != null) _giveItem(out, '${info['item']}');
+      if (info['money'] != null) out['money'] = _int(out['money']) + _int(info['money']);
+      return (step: null, end: {'id': id, ...info});
+    }
+
+    if (chain['next'] == 'thanks') {
+      final item = _pick(aceRewards, rand);
+      _giveItem(out, item);
+      // Às vezes, o treinador quer uma batalha amistosa para agradecer.
+      if (followRoll(out, 1597334677) < 0.4) {
+        out['chain'] = paid;
+        return (step: chainStep(out, id, 'thanks', {'item': item}), end: null);
+      }
+      return (step: null, end: {'id': id, 'end': 'found', 'item': item});
+    }
+    if (chain['next'] == 'spar') return end({'end': 'spar', 'money': (150 * priceScale(_int(out['floor']))).round()});
+    if (chain['next'] == 'chest') return end({'end': 'bigTreasure', 'item': _pick(treasureBig, rand)});
+    if (chain['next'] == 'round') {
+      final round = _int(chain['round'] ?? 1);
+      final money = (120 * round * priceScale(_int(out['floor']))).round();
+      if (round >= tourneyRounds) return end({'end': 'champion', 'money': money, 'item': _pick(treasureBig, rand)});
+      out['money'] = _int(out['money']) + money;
+      out['chain'] = paid;
+      return (step: chainStep(out, id, 'round', {'round': round, 'money': money}), end: null);
+    }
+    return (step: null, end: {'id': id, 'end': 'tracked'});
+  }
   static const _battleNodes = ['wild', 'trainer', 'ace', 'boss', 'wildboss', 'rematch', 'rival', 'dboss'];
   static bool isBattleNode(Map? node) => _battleNodes.contains(node?['kind']);
 
@@ -2555,36 +2775,23 @@ class FactoryRun {
           return only(meteor ? {'kind': 'wild', 'biome': biome, 'meteor': true} : {'kind': 'wildboss', 'legend': _pick(available, rand), 'mythic': true});
         }
       }
-      final r = rand();
-      // Intimidate em quem vai na frente: às vezes os selvagens fogem (vem um treinador no lugar).
-      // Na caverna escura, o andar se divide (sem Flash, às cegas).
-      Json one(Json node) => darkCave(run) ? _caveFork(run, node, onlyWild, biome) : only(node);
-      if (r < 0.55 && !base && !onlyWild && intimidate.contains(_leadOf(run)?['id']) && rand() < intimidateChance) return one({'kind': 'trainer'});
-      if (onlyWild) return one(r < 0.9 ? wild() : {'kind': 'event'});
-      return one(r < 0.55 ? wild() : r < 0.9 || floor <= 2 ? {'kind': 'trainer'} : {'kind': 'event'});
-    }
-    final options = <Json>[rand() < 0.55 ? wild() : {'kind': 'trainer'}];
-    final count = floor <= 2 ? 2 : 3;
-    // Na cidade, o Poké Mart e o Centro ficam nela (não no caminho).
-    final allowed = [
-      for (final w in nodeWeights)
-        if ((floor > 2 || w.$1 == 'wild' || w.$1 == 'trainer') && !(city && const ['mart', 'center'].contains(w.$1))) w
-    ];
-    final total = allowed.fold(0, (int sum, w) => sum + w.$2);
-    for (var guard = 0; options.length < count && guard < 20; guard++) {
-      var roll = rand() * total;
-      var kind = allowed.first.$1;
-      for (final w in allowed) {
-        roll -= w.$2;
-        if (roll < 0) {
-          kind = w.$1;
-          break;
-        }
+      if (inside) {
+        final r = rand();
+        // Intimidate em quem vai na frente: às vezes os selvagens fogem (vem um treinador no lugar).
+        // Na caverna escura, o andar se divide (sem Flash, às cegas).
+        Json one(Json node) => darkCave(run) ? _caveFork(run, node, onlyWild, biome) : only(node);
+        if (r < 0.55 && !base && !onlyWild && intimidate.contains(_leadOf(run)?['id']) && rand() < intimidateChance) return one({'kind': 'trainer'});
+        if (onlyWild) return one(r < 0.9 ? wild() : {'kind': 'event'});
+        return one(r < 0.55 ? wild() : r < 0.9 || floor <= 2 ? {'kind': 'trainer'} : {'kind': 'event'});
+      
       }
-      final node = kind == 'wild' ? wild() : <String, dynamic>{'kind': kind};
-      if (options.any((o) => o['kind'] == node['kind'] && o['biome'] == node['biome'])) continue;
-      options.add(node);
+      // Na rota e na cidade, todo andar tem os seus eventos (sem os lugares, que ficam nas bifurcações).
+      final events = _floorEvents(run, data, rand, city, biome);
+      // A Dowsing Machine apita em qualquer andar.
+      _dowse(run, events);
+      return {'floor': floor, 'biome': biome, if (city) 'town': true, 'options': events};
     }
+    final options = _floorEvents(run, data, rand, city, biome);
     if (!city) {
       // Na rota para a Liga, o lendário da região espera num dos caminhos.
       if (pos == forks[1] && targetOf(data, run)['kind'] == 'elite') {
@@ -3217,12 +3424,31 @@ class FactoryRun {
       out['encounter'] = {...out['encounter'] as Map<String, dynamic>, 'scene': shownScene(run, '${out['encounter']['scene'] ?? out['scene']}', data)};
       return out;
     }
+    // O evento em cadeia: começa no mesmo andar (o andar só conta quando ele acaba).
+    if (node['kind'] == 'chain' && chains.containsKey(node['chain'])) {
+      out['chain'] = {'id': node['chain']};
+      out['pending'] = {'chain': chainStep(out, '${node['chain']}', 'ask')};
+      return out;
+    }
     out['floor'] = floor + 1;
     // O cenário de onde você está (Poké Mart e Centro na cidade).
     // Na rota não tem Poké Mart nem Centro: o vendedor ambulante e quem cura ficam no próprio lugar.
     out['scene'] = shownScene(run, routeBiomeNow, data);
+    // Na cidade, o Poké Mart é a loja dela (o estoque da cidade) e o Centro tem o PC.
+    final inCity = run['route']?['town'] == true;
+    final cityShop = (run['town'] as Map?)?['shop'];
     if (node['kind'] == 'mart') {
-      out['pending'] = {'mart': true, 'shop': _pickShop(rand, data, floor, 10, run['townMap'] == true)};
+      out['pending'] = {'mart': true, if (inCity) 'town': true, 'shop': inCity && cityShop != null ? cityShop : _pickShop(rand, data, floor, 10, run['townMap'] == true)};
+    } else if (node['kind'] == 'merchant') {
+      // O comerciante ambulante: poucas coisas, mas sempre um item raro (o da mochila dele).
+      final shop = _pickShop(rand, data, floor, 5, run['townMap'] == true);
+      final rare = [for (final id in merchantItems) if (id != 'master-ball' && !shop.contains(id)) id];
+      out['pending'] = {'mart': true, 'merchant': true, 'shop': [...shop, _pick(rare, rand)]};
+    } else if (node['kind'] == 'daycare') {
+      // A Creche: dá para deixar um Pokémon (ou buscar o que está lá) neste andar.
+      out['pending'] = {
+        'event': {'kind': 'daycare'}
+      };
     } else if (node['kind'] == 'safari') {
       out['money'] = ((run['money'] as num?) ?? 0).toInt() - safariFee;
       out['safaris'] = ((run['safaris'] as num?) ?? 0).toInt() + 1;
@@ -3234,7 +3460,8 @@ class FactoryRun {
       out['pending'] = {'trade': {'id': offer['id'], if (offer['shiny'] == true) 'shiny': true}};
     } else if (node['kind'] == 'center') {
       out['team'] = [for (final m in teamOf(out)) {...m, 'hp': 1}];
-      out['pending'] = {'center': true};
+      out['pending'] = {'center': true, if (inCity) 'town': true};
+      if (inCity) out['scene'] = 'center';
     } else if (node['kind'] == 'bike') {
       // De bicicleta: passa o andar sem batalha (e sem prêmio).
       out['pending'] = {
@@ -3952,7 +4179,8 @@ class FactoryRun {
     out['team'] = team;
     out['money'] = _int(out['money']) + money;
     out['defeated'] = _int(out['defeated']) + foes.length;
-    out['floor'] = _int(out['floor']) + 1;
+    // No evento em cadeia, o andar conta uma vez só (na primeira vitória dele).
+    if ((run['chain'] as Map?)?['paid'] != true) out['floor'] = _int(out['floor']) + 1;
     String? drop, story;
     if ((kind == 'boss' || kind == 'wildboss') && !fled) out['bosses'] = ((out['bosses'] as num?) ?? 0).toInt() + 1;
     if (roamer != null) {
@@ -4199,11 +4427,16 @@ class FactoryRun {
       }
     }
     // A Pyramid da Battle Frontier: sempre acha um item.
+    // A sorte: 1% das vitórias, alguém que passava cura o time todo (até quem desmaiou). Igual ao site.
+    final lucky = !fled && followRoll(run, 2971215073) < luckyHeal;
+    if (lucky) out['team'] = [for (final m in teamOf(out)) {...m, 'hp': 1}];
     final pyramid = run['encounter']['frontier'] == 'pyramid' && !fled ? pyramidItems[(followRoll(run, 2654435761) * pyramidItems.length).floor()] : null;
     if (pyramid != null) _giveItem(out, pyramid);
     // O Pokémon Sombrio do treinador (Orre): roubado com a Snag Machine.
     final shadowFoe = !fled && (kind == 'trainer' || kind == 'boss') ? foes.where((f) => f['shadow'] == true).firstOrNull : null;
     final snag = shadowFoe == null ? null : {'id': shadowFoe['id'], 'level': shadowFoe['level'], 'shadow': shadowPurify, if (shadowFoe['shiny'] == true) 'shiny': true};
+    // O evento em cadeia: vencendo, ele continua (o próximo passo) ou acaba (o prêmio).
+    final chainNext = run['chain'] != null ? _chainAfterWin(out, data, rand, fled) : null;
     final born = _hatch(out, captured && (kind == 'wild' || kind == 'wildboss'));
     // O museu revive um fóssil para quem vence o chefe dele (os de lá: Omanyte, Kabuto e Aerodactyl em Pewter...).
     final fossils = run['dungeon'] != null && kind == 'dboss' && born == null
@@ -4256,6 +4489,9 @@ class FactoryRun {
       if (snag != null && born == null && fossil == null) 'snag': true,
       if (run['encounter']['blackCity'] == true) 'blackCity': true else if (run['encounter']['whiteForest'] == true) 'whiteForest': true,
       if (run['encounter']['totem'] == true) 'totem': true,
+      if (lucky) 'lucky': true,
+      if (chainNext?.step != null) 'chain': chainNext!.step,
+      if (chainNext?.end != null) 'chainEnd': chainNext!.end,
       if (hm != null) 'hm': hm,
       if (badge != null) 'badge': badge,
       if (pokerus.isNotEmpty) 'pokerus': pokerus,
@@ -5939,6 +6175,9 @@ class FactoryRun {
   /// Está no Centro Pokémon da cidade (onde fica o PC).
   static bool atPc(Json run) => pendingOf(run)?['center'] == true && pendingOf(run)?['town'] == true;
 
+  /// Na Creche (o evento do andar): dá para deixar ou buscar o Pokémon. Igual ao site.
+  static bool atDaycare(Json run) => (pendingOf(run)?['event'] as Map?)?['kind'] == 'daycare';
+
   /// Arrasta um Pokémon (from) para outra vaga (to): (where: 'team' | 'pc', index). Vaga com alguém: os dois trocam de
   /// lugar; vaga vazia: ele vai para lá (na vaga vazia do time, entra no fim do time). O time nunca fica vazio. Igual ao site.
   static Json? pcMove(Json run, ({String where, int index}) from, ({String where, int index}) to) {
@@ -6049,7 +6288,7 @@ class FactoryRun {
   static const eggIvs = 20;
   static const eggLevel = 5;
   static Json? leaveDaycare(Json run, int index, [FactoryData? data]) {
-    if (data != null && !daycareHere(data, run)) return null;
+    if (data != null && !daycareHere(data, run) && !atDaycare(run)) return null;
     final team = teamOf(run);
     if (run['daycare'] != null || team.length < 2 || index < 0 || index >= team.length) return null;
     final mon = team.removeAt(index);
@@ -6836,7 +7075,8 @@ class FactoryRun {
   static Json nextFloor(Json run, FactoryData data) {
     final out = _copy(run)
       ..['pending'] = null
-      ..['encounter'] = null;
+      ..['encounter'] = null
+      ..['chain'] = null;
     final rand = _dice(out);
     // Chegou na cidade: o estoque do Poké Mart dela e o lugar com batalha perto dela.
     if (townHub(data, out) && out['town']?['leg'] != legOf(out)) {
