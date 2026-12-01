@@ -764,6 +764,11 @@ function factoryTrace(F, data) {
     run = F.chooseNode(run, data, pick)
     const encounter = run.encounter
     if (encounter) run = F.winFloor(run, data, { hp: run.team.map((_, k) => (k === 0 ? 0.7 : 1)), captured: i % 3 === 0 })
+    // O evento em cadeia: sempre a primeira escolha, até acabar.
+    for (let g = 0; g < 6 && run.pending?.chain; g++) {
+      run = F.resolveChain(run, data, 0)
+      if (run.encounter) run = F.winFloor(run, data, { hp: run.team.map(() => 1) })
+    }
     run = { ...run, pending: run.pending ?? {} }
     if (run.pending.capture) run = F.capture(run, run.team.length >= F.MAX_TEAM ? 1 : null)
     if (run.pending.cards) run = F.takeCard(run, run.pending.cards[0], data)
@@ -2915,5 +2920,51 @@ describe('cavernas escuras', () => {
     expect(F.darkCave({ ...base, dungeon: { ...base.dungeon, scene: 'sewer' } })).toBe(false)
     const last = F.routeOptions({ ...base, floor: 10 + F.DUNGEON_LENGTH - 1 }, data, seededRandom(1))
     expect(last.options.length).toBe(1)
+  })
+})
+
+// Para gerar de novo: UPDATE_FACTORY_TRACE=1 npx vitest run src/lib/factoryRun.test.js -t "round18.json"
+function round18Trace(F) {
+  const base = { ...F.startRun(F.emptyFactory(), data, 1, 42), encounter: null, pending: null }
+  const red = data.bosses.findIndex((b) => b.game === 'Red/Blue')
+  const out = []
+  for (const id of Object.keys(F.CHAINS)) {
+    for (let seed = 1; seed <= 10; seed++) {
+      for (const policy of [0, 1]) {
+        const city = id === 'tourney'
+        const floor = city ? 14 : 5
+        let run = { ...base, seed: F.startRun(F.emptyFactory(), data, 1, seed).seed, floor, leg: 1, boss: { region: red, step: 1 }, route: { floor, biome: city ? 'city' : 'grass', ...(city ? { town: true } : {}), options: [{ kind: 'chain', chain: id }] } }
+        run = F.chooseNode(run, data, 0)
+        const steps = []
+        for (let g = 0; g < 8 && run.pending?.chain; g++) {
+          const c = run.pending.chain
+          steps.push([c.step, c.options, c.item ?? null, c.round ?? null, c.money ?? null])
+          run = F.resolveChain(run, data, g === 1 ? policy : 0)
+          if (run.encounter) {
+            steps.push(['battle', run.encounter.kind, run.encounter.foes.map((f) => [f.id, f.level, !!f.ha])])
+            run = F.winFloor(run, data, { hp: run.team.map(() => 1) })
+            if (run.pending.chainEnd) steps.push(['end', run.pending.chainEnd])
+          }
+        }
+        if (run.pending?.event) steps.push(['end', run.pending.event])
+        out.push([id, seed, policy, run.floor, run.money, run.stash ?? [], (run.eggs ?? []).map((e) => e.id), steps])
+      }
+    }
+  }
+  return out
+}
+
+describe('eventos em cadeia', () => {
+  it('dá o mesmo que test/fixtures/round18.json (cada cadeia, com várias sementes, até acabar)', async () => {
+    const F = await import('./factoryRun')
+    const trace = JSON.parse(JSON.stringify(round18Trace(F)))
+    const url = new URL('../../../test/fixtures/round18.json', import.meta.url)
+    const { writeFileSync } = await import('node:fs')
+    if (process.env.UPDATE_FACTORY_TRACE) writeFileSync(url, JSON.stringify(trace) + '\n')
+    expect(trace).toEqual(JSON.parse(readFileSync(url, 'utf8')))
+    // O andar conta uma vez só (de 5 para 6; na cidade, de 14 para 15).
+    for (const [id, , , floor] of trace) expect(floor).toBe(id === 'tourney' ? 15 : 6)
+    const ends = new Set(trace.flatMap((t) => t[7].filter((s) => s[0] === 'end').map((s) => s[1].end)))
+    for (const e of ['found', 'spar', 'tracked', 'nest', 'treasure', 'bigTreasure', 'champion', 'stopped', 'left']) expect(ends.has(e)).toBe(true)
   })
 })

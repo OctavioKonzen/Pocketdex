@@ -30,7 +30,7 @@ import {
   cutPath, smashPath, strengthPath, weatherOf, outbreakOf, ROAM_TURNS, nodeBlocked, hmNeeded, hasHm, clockOf, healerOf, inTown, DARK_BIOMES, dexOf, dexRewardFor, leaveDaycare, takeDaycare, DAYCARE_EGG, EGG_BATTLES, withSeen,
   mapMusic,
   heartsOf, FRIEND_HEARTS, roamerSeen, villainPlot, fieldOf, mysteryEgg, takeMysteryEgg, MINTS, ABILITY_CAPSULE, ABILITY_PATCH, fossilReady, reviveFossil, FOSSILS, X_BAG, EXP_CANDIES, eatCandy, UNOWN_LETTERS, unownLetter, LEAGUE_FLAWLESS,
-  expAt, darkCave, rarityOf, atDaycare, pikeDoors, pikeDoor, funfestOffer, acceptFunfest,
+  expAt, darkCave, rarityOf, atDaycare, resolveChain, CHAINS, TOURNEY_ROUNDS, pikeDoors, pikeDoor, funfestOffer, acceptFunfest,
 } from '../lib/factoryRun'
 import { playCry, playSound, startMusic, stopMusic } from '../lib/battleSound'
 import { REGION_MAPS, regionMap } from '../lib/regionMaps'
@@ -1595,13 +1595,43 @@ function SkillTree({ factory }) {
 }
 
 /** O texto de um evento do mapa (com o item, o dinheiro ou a quantidade). */
+function chainEndText(info) {
+  return `${CHAINS[info.id]?.icon ?? ''} ${t(CHAIN_END[info.end] ?? CHAIN_END.left).replace('{item}', itemName(info.item ?? '')).replace('{money}', info.money ?? '').replace('{egg}', t('um ovo'))}`
+}
 function eventText(event) {
   const item = itemName(event.item ?? '')
   if (event.kind === 'money' || event.kind === 'betWon' || event.kind === 'betLost') return t(EVENT_TEXT[event.kind]).replace('{0}', event.money)
   if (event.kind === 'clue') return `${t(QUEST_CLUE_TEXT[Math.min(QUEST_CLUE_TEXT.length, event.clues) - 1])} (${t('pista')} ${event.clues}/${QUEST_CLUES})`.replace('{0}', event.lair)
   if (event.kind === 'secretFound') return t(EVENT_TEXT.secretFound).replace('{0}', item).replace('{1}', event.money)
+  if (event.kind === 'chain') return chainEndText(event)
   if (event.kind === 'pike') return t(EVENT_TEXT[event.door === 'heal' ? 'pikeHeal' : 'pikeItem']).replace('{0}', item)
   return t(EVENT_TEXT[event.kind]).replace('{0}', item).replace('{1}', event.count ?? '')
+}
+/** Os eventos em cadeia: o texto de cada passo, os botões e como cada um acaba. Igual ao app. */
+const CHAIN_TEXT = {
+  'lost.ask': 'Um treinador desesperado: o Pokémon dele fugiu para o mato! Ajudar a procurar?',
+  'lost.thanks': 'Ele agradece com {item}... e quer uma batalha amistosa para ver se você é bom mesmo!',
+  'tracks.ask': 'Pegadas estranhas no chão, de um Pokémon que você nunca viu. Seguir?',
+  'tracks.den': 'As pegadas entram numa toca escura. Entrar?',
+  'treasure.ask': 'Um mapa do tesouro velho e rasgado, preso num galho! Seguir o mapa?',
+  'treasure.dig': 'O X do mapa fica perto de uma pedra grande. Cavar?',
+  'treasure.deeper': 'Só outro pedaço do mapa... mas ele aponta para mais fundo! Cavar de novo?',
+  'tourney.ask': 'Um torneio relâmpago na praça! Até {0} lutas seguidas, sem curar, e o prêmio cresce. Entrar?',
+  'tourney.round': 'Rodada {round} vencida: +💰{money}! Continuar (o próximo é mais forte) ou parar?',
+}
+const CHAIN_BUTTONS = {
+  help: 'AJUDAR', leave: 'DEIXAR', follow: 'SEGUIR', enter: 'ENTRAR', dig: 'CAVAR', spar: 'BATALHAR', continue: 'CONTINUAR', stop: 'PARAR',
+}
+const CHAIN_END = {
+  left: 'Você seguiu o seu caminho.',
+  stopped: 'Você parou e levou o prêmio.',
+  found: 'Você achou o Pokémon fugido! O treinador agradeceu com {item}.',
+  spar: 'Boa batalha! O treinador te deu 💰{money}.',
+  tracked: 'Era ele quem deixava as pegadas!',
+  nest: 'Um ninho escondido na toca! Você achou {egg}.',
+  treasure: 'Você cavou e achou o tesouro: {item}!',
+  bigTreasure: 'Um baú enterrado! Dentro dele: {item}!',
+  champion: 'Campeão do torneio relâmpago! +💰{money} e {item}!',
 }
 /** As escolhas da rota: o que aparece, o ícone e os botões. */
 const CHOICE_INFO = {
@@ -1751,6 +1781,7 @@ function stepOf(p) {
   if (p.pike) return 'pike'
   if (!p.seen && (p.exp != null || p.center || p.event)) return 'result'
   if (p.capture) return 'capture'
+  if (p.chain) return 'chain'
   if (p.cards) return 'cards'
   if (p.safari) return 'safari'
   if (p.puzzle) return 'puzzle'
@@ -3470,6 +3501,7 @@ export function FactoryScreen({ onBattle, onExit, busy = false }) {
         {p.snag && <p className="text-sm font-semibold text-purple-400" data-testid="factory-snag">🟣 {t('A Snag Machine pegou o Pokémon Sombrio do treinador!')}</p>}
         {p.purified?.map((i) => run.team[i] && <p key={`pur-${i}`} className="text-sm font-semibold text-sky-300" data-testid="factory-purified">🕊️ {t('{0} foi purificado! Ganhou a experiência guardada.').replace('{0}', run.team[i].nick ?? name(run.team[i].id))}</p>)}
         {p.blackCity && <p className="text-sm font-semibold" data-testid="factory-black-city">🏙️ {t('Black City: os treinadores daqui pagam muito mais!')}</p>}
+        {p.chainEnd && <p className="text-sm font-semibold text-amber-200" data-testid="factory-chain-end">{chainEndText(p.chainEnd)}</p>}
         {p.lucky && <p className="text-sm font-semibold text-pink-300" data-testid="factory-lucky">💖 {t('Que sorte! Alguém que passava curou o seu time todo.')}</p>}
         {p.totem && <p className="text-sm font-semibold text-amber-300" data-testid="factory-totem">👑 {t('Você venceu o Pokémon Dominante!')}</p>}
         {p.whiteForest && <p className="text-sm font-semibold text-emerald-300" data-testid="factory-white-forest">🌳 {t('White Forest: os Pokémon raros vivem aqui.')}</p>}
@@ -3577,6 +3609,29 @@ export function FactoryScreen({ onBattle, onExit, busy = false }) {
       <>
         <MenuButton onClick={() => decide(true)} disabled={busy || poor || (choice.kind === 'follow' && teamDown(run))} testid="choice-yes">{t(info.yes)}</MenuButton>
         <MenuButton onClick={() => decide(false)} disabled={busy} testid="choice-no">{t(info.no)}</MenuButton>
+      </>
+    )
+  } else if (step === 'chain') {
+    // O evento em cadeia: o passo de agora e as escolhas (uma batalha, outro passo ou o fim). Igual ao app.
+    const c = p.chain
+    const pick = (k) => {
+      const next = resolveChain(run, data, k)
+      if (!next) return
+      if (next.encounter) {
+        saveFactory({ ...factoryOf(useStore.getState().league), run: next })
+        onBattle(next)
+      } else save(next)
+    }
+    field = (
+      <Field biome={run.scene ?? 'grass'} fieldRef={fieldRef} testid="factory-chain">
+        <FarStand scene={run.scene ?? 'grass'}><span className="text-7xl">{CHAINS[c.id]?.icon}</span></FarStand>
+        {lead && <FieldMon mon={lead} byId={byId} back scene={run.scene} />}
+      </Field>
+    )
+    text = <p data-testid={`factory-chain-${c.id}-${c.step}`}>{CHAINS[c.id]?.icon} {t(CHAIN_TEXT[`${c.id}.${c.step}`] ?? '').replace('{0}', TOURNEY_ROUNDS).replace('{item}', itemName(c.item ?? '')).replace('{round}', c.round ?? '').replace('{money}', c.money ?? '')}</p>
+    menu = (
+      <>
+        {c.options.map((o, k) => <MenuButton key={o} onClick={() => pick(k)} disabled={busy || (['help', 'spar', 'continue', 'enter'].includes(o) && teamDown(run))} testid={`chain-${o}`}>{t(CHAIN_BUTTONS[o] ?? o)}</MenuButton>)}
       </>
     )
   } else if (step === 'pike') {

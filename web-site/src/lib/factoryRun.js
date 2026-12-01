@@ -2770,6 +2770,125 @@ export function townHub(data, run) {
  * ambulante e quem cura (o Centro da rota) são raros. Igual ao app.
  */
 export const FLOOR_EVENTS = 3
+/**
+ * Os eventos em cadeia: um leva ao outro (a cada passo, uma escolha) até acabar; alguns passos são batalhas (vencendo,
+ * a cadeia continua). Cada um tem a sua raridade. O andar conta uma vez só. Igual ao app.
+ * lost: o Pokémon fugido de um treinador (achou, ele agradece e às vezes quer uma batalha amistosa).
+ * tracks: pegadas misteriosas (um selvagem raro, ou uma toca com um Pokémon de habilidade oculta ou um ninho com ovo).
+ * treasure: o mapa do tesouro (cavar: o tesouro, um guardião forte ou mais uma pista com um tesouro maior).
+ * tourney: o torneio relâmpago da cidade (até TOURNEY_ROUNDS lutas seguidas, sem curar; para quando quiser).
+ */
+export const CHAINS = {
+  lost: { rarity: 'rare', icon: '🐾' },
+  tracks: { rarity: 'epic', icon: '👣' },
+  treasure: { rarity: 'legendary', icon: '🗺️' },
+  tourney: { rarity: 'epic', icon: '🏆' },
+}
+export const TOURNEY_ROUNDS = 3
+export const TREASURE_SMALL = ['rare-candy', 'bottle-cap', 'max-potion', 'revive', 'ultra-ball']
+export const TREASURE_BIG = ['master-ball', 'ability-patch', 'life-orb', 'leftovers', 'focus-sash']
+const CHAIN_OPTIONS = {
+  ask: { lost: ['help', 'leave'], tracks: ['follow', 'leave'], treasure: ['follow', 'leave'], tourney: ['enter', 'leave'] },
+  den: ['enter', 'leave'], dig: ['dig', 'leave'], deeper: ['dig', 'leave'], thanks: ['spar', 'leave'], round: ['continue', 'stop'],
+}
+/** O passo da cadeia (o que aparece e as escolhas). */
+export function chainStep(run, id, step, extra = {}) {
+  const options = step === 'ask' ? CHAIN_OPTIONS.ask[id] : CHAIN_OPTIONS[step]
+  return { id, step, options, ...extra }
+}
+/** A batalha de um passo da cadeia (o selvagem, o forte, o guardião ou o treinador). */
+function chainBattle(out, data, rand, kind, extra = {}) {
+  const biome = out.route?.biome ?? out.scene ?? 'grass'
+  const node = kind === 'trainer' ? { kind: 'trainer', biome } : { kind: kind === 'boss' ? 'wildboss' : 'wild', biome, ...(kind === 'rare' ? { rare: true } : {}), shiny: out.shinyRate ?? 1 }
+  let enc = regionalEncounter(data, out, encounterFor(data, out.floor + (extra.levels ?? 0), rand, null, kind === 'boss', node))
+  if (kind === 'ha') enc = { ...enc, horde: false, foes: [{ ...enc.foes[0], ha: true, minIv: Math.max(enc.foes[0].minIv ?? 0, GROTTO_IVS) }] }
+  if (extra.levels && kind === 'trainer') enc = { ...enc, foes: enc.foes.map((f) => ({ ...f, level: f.level + extra.levels })) }
+  out.encounter = { ...enc, chain: true, scene: shownScene(out, out.scene ?? biome, data) }
+}
+/** Acaba a cadeia: o prêmio (o andar conta, se ainda não contou). */
+function chainEnd(out, info) {
+  if (!out.chain?.paid) out.floor += 1
+  out.chain = null
+  if (info.item) giveItem(out, info.item)
+  if (info.money) out.money += info.money
+  out.pending = { event: { kind: 'chain', ...info } }
+  return out
+}
+/** Escolhe a opção k do passo da cadeia. null se não dá. */
+export function resolveChain(run, data, k) {
+  const step = run.pending?.chain
+  const option = step?.options?.[k]
+  if (!option || !run.chain) return null
+  const out = { ...run, pending: null, chain: { ...run.chain } }
+  const rand = dice(out)
+  const id = step.id
+  if (option === 'leave' || option === 'stop') return chainEnd(out, { id, end: option === 'stop' ? 'stopped' : 'left' })
+  if (id === 'lost' && step.step === 'ask') { chainBattle(out, data, rand, 'wild'); out.chain.next = 'thanks'; return out }
+  if (id === 'lost' && step.step === 'thanks') { chainBattle(out, data, rand, 'trainer', { levels: 2 }); out.chain.next = 'spar'; return out }
+  if (id === 'tracks' && step.step === 'ask') {
+    if (followRoll(out, 1013904223) < 0.5) { out.pending = { chain: chainStep(out, id, 'den') }; return out }
+    chainBattle(out, data, rand, 'rare'); out.chain.next = 'done'; return out
+  }
+  if (id === 'tracks' && step.step === 'den') {
+    if (followRoll(out, 2654435769) < 0.5) { chainBattle(out, data, rand, 'ha'); out.chain.next = 'done'; return out }
+    // O ninho: um ovo (com vaga no time) ou, sem vaga, um Rare Candy.
+    const pool = MYSTERY_EGGS.filter((x) => data.species[x])
+    if (run.team.length < teamRoom(run) && pool.length) {
+      const egg = pickOne(pool, rand)
+      out.eggs = [...(run.eggs ?? []), { id: egg, left: EGG_BATTLES, mystery: true }]
+      return chainEnd(out, { id, end: 'nest', egg })
+    }
+    return chainEnd(out, { id, end: 'nest', item: 'rare-candy' })
+  }
+  if (id === 'treasure' && step.step === 'ask') { out.pending = { chain: chainStep(out, id, 'dig') }; return out }
+  if (id === 'treasure' && step.step === 'dig') {
+    const r = followRoll(out, 3624372251)
+    if (r < 0.4) return chainEnd(out, { id, end: 'treasure', item: pickOne(TREASURE_SMALL, rand) })
+    if (r < 0.75) { chainBattle(out, data, rand, 'boss', { levels: 3 }); out.chain.next = 'chest'; return out }
+    out.pending = { chain: chainStep(out, id, 'deeper') }
+    return out
+  }
+  if (id === 'treasure' && step.step === 'deeper') return chainEnd(out, { id, end: 'bigTreasure', item: pickOne(TREASURE_BIG, rand) })
+  if (id === 'tourney') {
+    const round = (run.chain.round ?? 0) + 1
+    chainBattle(out, data, rand, 'trainer', { levels: 2 * (round - 1) })
+    out.chain.round = round
+    out.chain.next = 'round'
+    return out
+  }
+  return null
+}
+/** Depois da vitória num passo da cadeia: o próximo passo ou o fim (com o prêmio). */
+function chainAfterWin(out, data, rand, fled) {
+  const chain = out.chain
+  out.chain = null
+  if (fled || !chain) return null
+  const id = chain.id
+  const paid = { ...chain, paid: true }
+  const end = (info) => {
+    if (info.item) giveItem(out, info.item)
+    if (info.money) out.money += info.money
+    return { end: { id, ...info } }
+  }
+  if (chain.next === 'thanks') {
+    const item = pickOne(ACE_REWARDS, rand)
+    giveItem(out, item)
+    // Às vezes, o treinador quer uma batalha amistosa para agradecer.
+    if (followRoll(out, 1597334677) < 0.4) { out.chain = paid; return { step: chainStep(out, id, 'thanks', { item }) } }
+    return { end: { id, end: 'found', item } }
+  }
+  if (chain.next === 'spar') return end({ end: 'spar', money: Math.round(150 * priceScale(out.floor)) })
+  if (chain.next === 'chest') return end({ end: 'bigTreasure', item: pickOne(TREASURE_BIG, rand) })
+  if (chain.next === 'round') {
+    const round = chain.round ?? 1
+    const money = Math.round(120 * round * priceScale(out.floor))
+    if (round >= TOURNEY_ROUNDS) return end({ end: 'champion', money, item: pickOne(TREASURE_BIG, rand) })
+    out.money += money
+    out.chain = paid
+    return { step: chainStep(out, id, 'round', { round, money }) }
+  }
+  return { end: { id, end: 'tracked' } }
+}
 /** A chance de, no fim de uma vitória, alguém curar o time todo. */
 export const LUCKY_HEAL = 0.01
 export const RARITIES = ['common', 'rare', 'epic', 'legendary']
@@ -2777,14 +2896,17 @@ export const ROUTE_EVENTS = [
   ['wild', 30, 'common'], ['trainer', 26, 'common'], ['event', 14, 'common'],
   ['ace', 9, 'rare'], ['trade', 5, 'rare'], ['merchant', 5, 'rare'], ['center', 3, 'rare'], ['mart', 3, 'rare'],
   ['daycare', 1.5, 'epic'], ['wildboss', 1, 'legendary'],
+  ['chain:lost', 3, 'rare'], ['chain:tracks', 2, 'epic'], ['chain:treasure', 0.6, 'legendary'],
 ]
 export const CITY_EVENTS = [
   ['mart', 18, 'common'], ['center', 16, 'common'], ['trainer', 16, 'common'], ['wild', 8, 'common'], ['event', 8, 'common'],
   ['ace', 7, 'rare'], ['trade', 6, 'rare'], ['daycare', 6, 'rare'], ['merchant', 4, 'rare'],
+  ['chain:tourney', 3, 'epic'],
 ]
 /** A raridade de cada caminho (os especiais: o lendário e a missão são lendários; o reide e o Grotto, épicos). */
 export function rarityOf(node) {
   if (node?.rarity) return node.rarity
+  if (node?.chain) return CHAINS[node.chain]?.rarity ?? 'epic'
   if (node?.legend != null || node?.quest || node?.mythic) return 'legendary'
   if (node?.raid || node?.kind === 'grotto' || node?.kind === 'safari' || node?.kind === 'rematch' || node?.roam || node?.kind === 'wildboss') return 'epic'
   if (node?.kind === 'clue' || node?.call || node?.kind === 'dungeon' || node?.plot) return 'rare'
@@ -2799,12 +2921,13 @@ function floorEvents(run, data, rand, city, biome) {
     .filter(([kind]) => (!early || kind === 'wild' || kind === 'trainer') && (kind !== 'daycare' || !city || daycareHere(data, run)))
     .map(([kind, w, rarity]) => [kind, kind === 'wild' && scared ? w / 2 : w, rarity])
   const options = []
+  const keyOf = (o) => (o.chain ? `chain:${o.chain}` : o.kind)
   while (options.length < FLOOR_EVENTS) {
-    const left = pool.filter(([kind]) => !options.some((o) => o.kind === kind))
+    const left = pool.filter(([kind]) => !options.some((o) => keyOf(o) === kind))
     if (!left.length) break
     let roll = rand() * left.reduce((sum, [, w]) => sum + w, 0)
     const [kind, , rarity] = left.find(([, w]) => (roll -= w) < 0) ?? left[left.length - 1]
-    options.push(kind === 'wild' ? { kind, biome, rarity } : { kind, rarity })
+    options.push(kind === 'wild' ? { kind, biome, rarity } : kind.startsWith('chain:') ? { kind: 'chain', chain: kind.slice(6), rarity } : { kind, rarity })
   }
   return options
 }
@@ -3167,6 +3290,12 @@ export function chooseNode(run, data, index, clock = null) {
     // O cenário próprio do lugar (loja, cassino, escola...), se ele tiver.
     out.scene = shownScene(run, out.scene, data)
     out.encounter = { ...out.encounter, scene: shownScene(run, out.encounter.scene, data) }
+    return out
+  }
+  // O evento em cadeia: começa no mesmo andar (o andar só conta quando ele acaba).
+  if (node.kind === 'chain' && CHAINS[node.chain]) {
+    out.chain = { id: node.chain }
+    out.pending = { chain: chainStep(out, node.chain, 'ask') }
     return out
   }
   out.floor += 1
@@ -3814,7 +3943,8 @@ export function winFloor(run, data, after = {}) {
   if (run.encounter.meteor) out.meteors = (run.meteors ?? 0) + 1
   out.money += money
   out.defeated += foes.length
-  out.floor += 1
+  // No evento em cadeia, o andar conta uma vez só (na primeira vitória dele).
+  if (!run.chain?.paid) out.floor += 1
   let drop = null, story = null, scale = false
   if ((kind === 'boss' || kind === 'wildboss') && !fled) out.bosses = (out.bosses ?? 0) + 1
   const region = regionName(data, run)
@@ -4010,6 +4140,8 @@ export function winFloor(run, data, after = {}) {
   // O Pokémon Sombrio do treinador (Orre): roubado com a Snag Machine.
   const shadowFoe = !fled && (kind === 'trainer' || kind === 'boss') ? foes.find((f) => f.shadow) : null
   const snag = shadowFoe ? { id: shadowFoe.id, level: shadowFoe.level, shadow: SHADOW_PURIFY, ...(shadowFoe.shiny ? { shiny: true } : {}) } : null
+  // O evento em cadeia: vencendo, ele continua (o próximo passo) ou acaba (o prêmio).
+  const chainNext = run.chain ? chainAfterWin(out, data, rand, fled) : null
   const born = hatch(out, after.captured && (kind === 'wild' || kind === 'wildboss'))
   // O museu revive um fóssil para quem vence o chefe dele (os de lá: Omanyte, Kabuto e Aerodactyl em Pewter...).
   const fossils = run.dungeon && kind === 'dboss' && !born ? (featuresOf(data, run).museum?.[run.dungeon.place] ?? []).filter((id) => data.species[id] && (!run.mono || (speciesOf(data, id)?.[4] ?? []).some((t) => run.mono.includes(t)))) : []
@@ -4040,6 +4172,8 @@ export function winFloor(run, data, after = {}) {
     ...(run.encounter.blackCity ? { blackCity: true } : run.encounter.whiteForest ? { whiteForest: true } : {}),
     ...(run.encounter.totem ? { totem: true } : {}),
     ...(lucky ? { lucky: true } : {}),
+    ...(chainNext?.step ? { chain: chainNext.step } : {}),
+    ...(chainNext?.end ? { chainEnd: chainNext.end } : {}),
     ...(hm ? { hm } : {}),
     ...(badge ? { badge } : {}),
     ...(pokerus.length ? { pokerus } : {}),
@@ -5404,7 +5538,7 @@ export function applyRepel(run) {
   return { ...out, route: repelled(out, run.route) }
 }
 export function nextFloor(run, data) {
-  const out = { ...run, pending: null, encounter: null }
+  const out = { ...run, pending: null, encounter: null, chain: null }
   const rand = dice(out)
   // Chegou na cidade: o estoque do Poké Mart dela e o lugar com batalha perto dela.
   if (townHub(data, out) && out.town?.leg !== legOf(out)) {
