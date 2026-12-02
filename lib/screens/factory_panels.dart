@@ -693,7 +693,10 @@ class _BagAndItems extends StatefulWidget {
 
   /// Só a Bolsa ('bag') ou só o time ('team'), já aberto (o menu da tela da corrida).
   final String? only;
-  const _BagAndItems({required this.run, required this.data, required this.names, required this.onSave, this.only, this.onClose});
+  const _BagAndItems({required this.run, required this.data, required this.names, required this.onSave, this.only, this.onClose, this.onAlbum});
+
+  /// Abrir o álbum da corrida (ele fica na Bolsa, nos itens-chave).
+  final VoidCallback? onAlbum;
 
   /// Fechar a Bolsa (o "✕" da barra de baixo).
   final VoidCallback? onClose;
@@ -809,6 +812,30 @@ class _BagAndItemsState extends State<_BagAndItems> {
             id: '${e.key}', name: prettySlug('${e.key}'), count: (e.value as num).toInt(), icon: 'tm-normal',
             help: _FactoryScreenState._help('${e.key}'), use: tr('ENSINAR'), onUse: () => using('teach', '')));
       }
+    }
+    // O que antes ficava no botão AÇÕES e não é evento: o Repelente, sortear o caminho de novo e o álbum. Igual ao site.
+    if (_int(run['repels'] ?? 0) > 0) {
+      final next = FactoryRun.applyRepel(run);
+      items['items']!.add(BagEntry(id: 'repel', name: 'Repel', count: _int(run['repels']), icon: 'repel', help: _FactoryScreenState._help('repel'), use: tr('USAR'), disabled: next == null,
+          onUse: () {
+            if (next == null) return;
+            widget.onSave(next);
+            widget.onClose?.call();
+          }));
+    }
+    if (_int(run['rerolls'] ?? 0) > 0) {
+      final next = FactoryRun.rerollRoute(run, widget.data);
+      items['key']!.add(BagEntry(id: 'reroll', name: tr('Sortear o caminho de novo'), count: _int(run['rerolls']), icon: 'loaded-dice',
+          help: tr('Sorteia de novo os caminhos deste andar (antes de escolher).'), use: tr('USAR'), disabled: next == null,
+          onUse: () {
+            if (next == null) return;
+            widget.onSave(next);
+            widget.onClose?.call();
+          }));
+    }
+    if (((run['photos'] as List?) ?? const []).isNotEmpty && widget.onAlbum != null) {
+      items['key']!.add(BagEntry(id: 'album', name: tr('Álbum da corrida'), count: (run['photos'] as List).length, icon: 'photo-album',
+          help: tr('As fotos da corrida: o lugar, o Pokémon e o andar.'), use: tr('VER'), onUse: widget.onAlbum));
     }
     for (final (flag, id) in const [('townMap', 'town-map'), ('dmax', 'dynamax-band'), ('tera', 'tera-orb'), ('expShare', 'exp-share')]) {
       if (run[flag] == true) items['key']!.add(BagEntry(id: id, name: prettySlug(id), icon: id, help: _FactoryScreenState._help(id)));
@@ -2505,6 +2532,28 @@ const _nodeInfo = <String, (String, String, String)>{
   'bossmega': ('💠', 'Mega selvagem', 'Um Pokémon Mega Evoluído, forte; dá para capturar (e fica com a Mega Pedra).'),
   'bossgmax': ('🔴', 'Gigantamax selvagem', 'Um Pokémon Gigantamax, forte; dá para capturar.'),
   'bosslegend': ('🐉', 'Lendário selvagem', 'Um Pokémon lendário, muito forte; dá para capturar.'),
+  'bossmythic': ('✨', 'Mítico selvagem', 'Um Pokémon mítico, raríssimo e muito forte; dá para capturar.'),
+  // O que antes ficava no botão AÇÕES: as ações da rota e os lugares da cidade, agora no sorteio. Igual ao site.
+  'act_fish': ('🎣', 'Lugar de pesca', 'Pesca um Pokémon de Água (quem vem depende da vara).'),
+  'act_headbutt': ('🌳', 'Árvore para sacudir', 'Sacode a árvore e cai um Pokémon que vive nela.'),
+  'act_flip': ('🙃', 'Virar a tela', 'Vira a tela: o Inkay evolui na próxima vitória.'),
+  'act_honey': ('🍯', 'Árvore de mel', 'Passa mel na árvore; uns andares depois, um Pokémon raro vem lamber (se já passou, veja quem veio).'),
+  'act_berry': ('🌱', 'Canteiro de frutas', 'Planta uma fruta e colhe várias depois (com chuva, cresce mais rápido).'),
+  'act_radar': ('📶', 'Mato que se mexe', 'Poké Radar: a corrente de Pokémon da mesma espécie (mais chance de shiny).'),
+  'act_camp': ('🍛', 'Acampamento', 'Cozinha com uma fruta guardada: curry (Sitrus Berry) ou sanduíche (Lum Berry).'),
+  'act_bike': ('🚲', 'Bicicleta', 'Passa o andar pedalando, sem batalha.'),
+  'act_cut': ('✂️', 'Árvore pequena', 'Cut: corta a árvore e aparece um Pokémon raro do lugar.'),
+  'act_smash': ('🪨', 'Rocha rachada', 'Rock Smash: quebra a rocha e aparece um Pokémon raro do lugar.'),
+  'act_strength': ('💪', 'Pedra grande', 'Strength: empurra a pedra; atrás dela, um treinador forte (sempre deixa um item).'),
+  'visit_trade': ('🔁', 'Troca do morador', 'Um morador quer trocar um Pokémon com você.'),
+  'visit_store': ('🏬', 'Loja de departamentos', 'Uma loja grande, com o que só tem nesta cidade.'),
+  'visit_corner': ('🎰', 'Game Corner', 'Fichas, caça-níqueis e os prêmios de lá.'),
+  'visit_tutor': ('🧓', 'Casa do tutor', 'Move Deleter e Move Reminder.'),
+  'visit_funfest': ('🎪', 'Missão da Funfest', 'Uma missão rápida com prazo: dinheiro e um item.'),
+  'visit_contest': ('🎀', 'Concurso Pokémon', 'Mostre um Pokémon e ganhe uma fita.'),
+  'visit_egg': ('❔', 'Ovo misterioso', 'Um morador quer que você cuide de um ovo. De quem será?'),
+  'visit_gift': ('🎁', 'Presente da cidade', 'Um presente desta cidade (sempre aparece até você pegar).'),
+  'visit_fossil': ('🦴', 'Laboratório', 'Revive o fóssil que você achou (sempre aparece até reviver).'),
   'center': ('⛺', 'Parada para descanso', 'Alguém do caminho cura o time todo, até quem desmaiou (sem batalha).'),
   'event': ('❓', 'Evento', 'Itens, dinheiro, frutas ou uma ficha de Move Tutor (sem batalha).'),
   'trade': ('🔁', 'Troca', 'Alguém da rota troca um Pokémon com você: o que vem chega 3 níveis acima (com o item de quem foi) e ganha mais XP.'),
@@ -2771,12 +2820,18 @@ const _eventText = {
   'injuredJoined': 'Você usou {0} e o Pokémon ferido quis ir com você!',
   'noPotion': 'Sem nenhuma poção na Bolsa, não deu para curar o Pokémon ferido.',
   'pikeHeal': 'Atrás da porta, uma enfermeira curou o seu time!',
+  'act.honey': 'Você passou mel na árvore. Daqui a uns andares, algum Pokémon vai vir lamber!',
+  'act.berry': 'Você plantou uma fruta no canteiro. Daqui a uns andares, dá para colher.',
+  'act.berryHarvest': 'Você colheu as frutas do canteiro!',
+  'act.camp.curry': 'Hora do acampamento: curry! O time recuperou HP e está mais forte por uns andares.',
+  'act.camp.sandwich': 'Hora do acampamento: sanduíche! Mais chance de shiny e captura mais fácil por uns andares.',
+  'act.flip': 'Você virou a tela: o Inkay evolui na próxima vitória.',
   'daycare': 'Você chegou à Creche: dá para deixar um Pokémon aqui ou buscar o que está com eles.',
   'pikeItem': 'Atrás da porta havia um item: {0}!',
 };
 const _eventIcon = {
   'grotto': '🕳️', 'clue': '🔍', 'bike': '🚲', 'money': '💰', 'berries': '🍒', 'tutor': '📀', 'declined': '👣', 'helped': '🤝', 'secretFound': '💎', 'secretEmpty': '🕳️', //
-  'bought': '🧳', 'betWon': '🎰', 'betLost': '🎰', 'injuredJoined': '💚', 'noPotion': '🩹', 'pike': '🐍', 'daycare': '🏡',
+  'bought': '🧳', 'betWon': '🎰', 'betLost': '🎰', 'injuredJoined': '💚', 'noPotion': '🩹', 'pike': '🐍', 'daycare': '🏡', 'act': '🌿',
 };
 
 /// As escolhas da rota: o ícone, o texto e os botões. Igual ao site.
@@ -3066,7 +3121,7 @@ class _FactoryScreenState extends State<FactoryScreen> {
     }
     if (id == 'exp-share') return tr('O time todo ganha XP (quem não lutou, a metade)');
     if (id == 'town-map') return tr('Mostra o mapa da rota e deixa escolher o caminho nas bifurcações (sem ele, vai às cegas)');
-    if (id == 'repel') return tr('Use em AÇÕES: os caminhos de selvagens somem por {0} andares').replaceAll('{0}', '${FactoryRun.repelFloors}');
+    if (id == 'repel') return tr('Use pela Bolsa: os caminhos de selvagens somem por {0} andares').replaceAll('{0}', '${FactoryRun.repelFloors}');
     if (id == 'revive') return tr('Revive com metade do HP');
     // Os itens X (vão para a Bolsa e são usados na batalha). Igual ao site.
     if (id == 'dire-hit') return tr('Na batalha: aumenta a chance de golpe crítico de quem está em campo');
@@ -3206,6 +3261,9 @@ class _FactoryScreenState extends State<FactoryScreen> {
                   Tooltip(
                       message: '${tr('Missão da Funfest')}: ${_funfestGoal(ff).replaceAll('{n}', '${max(0, _int(ff['until']) - _int(run['floor']))}')}',
                       child: Text('🎪${ff['done']}/${ff['need']}', key: const ValueKey('factory-funfest'), style: style)),
+                if (FactoryRun.mealLeft(run) > 0)
+                  Text('${(run['meal'] as Map)['kind'] == 'curry' ? '🍛' : '🥪'}${FactoryRun.mealLeft(run)}', key: const ValueKey('factory-meal'), style: style),
+                if (run['flip'] == true && _data != null && FactoryRun.flipWaiting(_data!, run)) Text('🙃', key: const ValueKey('factory-flip'), style: style),
                 if (FactoryRun.repelOn(run)) Text('🧴${FactoryRun.repelLeft(run)}', key: const ValueKey('factory-repel-on'), style: style),
                 if (FactoryRun.seasonEvents[run['event']] case final ev?)
                   Tooltip(message: '${tr(ev.label)}: ${tr(ev.help)}', child: Text(ev.icon, key: const ValueKey('factory-event'), style: style)),
@@ -4442,7 +4500,6 @@ class _FactoryScreenState extends State<FactoryScreen> {
             : p == null && run['encounter'] == null
                 ? [
                     'paths',
-                    if (floor >= 2) 'actions',
                     if (floor >= 4) 'help',
                   ].where((id) => !seenTips.contains(id)).firstOrNull
                 : null;
@@ -4480,7 +4537,7 @@ class _FactoryScreenState extends State<FactoryScreen> {
         : _panel == 'help'
             ? _helpPanel(run, close, data)
             : _panel == 'bag'
-        ? _BagAndItems(run: run, data: data, names: _names, onSave: _save, only: 'bag', onClose: close)
+        ? _BagAndItems(run: run, data: data, names: _names, onSave: _save, only: 'bag', onClose: close, onAlbum: () => setState(() => _panel = 'album'))
         : _panel == 'team'
             // O cabeçalho (Time com o ✕, ou o do Pokémon aberto com as abas e o ✕) fica dentro dele: um só em cima.
             ? _BagAndItems(run: run, data: data, names: _names, onSave: _save, only: 'team', onClose: close)
@@ -4978,7 +5035,11 @@ class _FactoryScreenState extends State<FactoryScreen> {
               key: const ValueKey('factory-event'))
         else if (event != null)
           Text(
-              event['kind'] == 'chain' ? _chainEndText(event) : tr(_eventText[event['kind'] == 'pike' ? (event['door'] == 'heal' ? 'pikeHeal' : 'pikeItem') : '${event['kind']}'] ?? '')
+              event['kind'] == 'chain'
+                  ? _chainEndText(event)
+                  : event['kind'] == 'act'
+                      ? tr(_eventText[event['act'] == 'berry' && event['harvest'] == true ? 'act.berryHarvest' : event['act'] == 'camp' ? 'act.camp.${event['meal']}' : 'act.${event['act']}'] ?? '')
+                      : tr(_eventText[event['kind'] == 'pike' ? (event['door'] == 'heal' ? 'pikeHeal' : 'pikeItem') : '${event['kind']}'] ?? '')
                   .replaceAll('{0}', const ['money', 'betWon', 'betLost'].contains(event['kind']) ? '${event['money']}' : _itemName('${event['item'] ?? ''}'))
                   .replaceAll('{1}', '${event['kind'] == 'secretFound' ? event['money'] : event['count'] ?? ''}'),
               key: const ValueKey('factory-event'))
@@ -5096,10 +5157,6 @@ class _FactoryScreenState extends State<FactoryScreen> {
   String? _learnMsg;
   int? _forgetPick;
   Map<String, Map<String, dynamic>> _moveData = const {};
-
-  /// Quantas ações há (a grade da rota conta cada botão dela).
-  int _actionCount(List<Widget> extras) => extras.fold(0, (n, e) => n + (e is KeyedSubtree && e.key == const ValueKey('route-actions') ? _routeActionCount : 1));
-  int _routeActionCount = 0;
 
   /// Os créditos depois do Campeão (como nos jogos): o time campeão passando, o treinador, a região, os números da
   /// corrida, "Obrigado por jogar!" e FIM. Tocar em PULAR (ou o fim) segue para o resultado. Igual ao site.
@@ -5721,49 +5778,6 @@ class _FactoryScreenState extends State<FactoryScreen> {
   Widget _photoButton(Json run) {
     final shot = FactoryRun.takePhoto(run, FactoryRun.photoNow(run));
     return _menuButton('📸 ${tr(shot != null ? 'FOTO' : 'FOTO GUARDADA')}', shot == null ? null : () => _save(shot), key: const ValueKey('factory-photo'));
-  }
-
-  /// As ações da rota (rodada 14), numa grade de duas colunas. Igual ao site.
-  List<Widget> _routeActions(Json run, FactoryData data, bool meeting, bool town) {
-    final fish = meeting ? null : FactoryRun.fishPath(run, data);
-    final shake = meeting ? null : FactoryRun.headbuttPath(run);
-    final honey = meeting ? null : FactoryRun.slatherHoney(run);
-    final licked = meeting ? null : FactoryRun.honeyPath(run);
-    final plant = meeting || town ? null : FactoryRun.plantBerry(run, data);
-    final pick = FactoryRun.berryReady(run) ? FactoryRun.harvestBerry(run) : null;
-    final bike = meeting ? null : FactoryRun.bikePath(run, data);
-    final radar = meeting ? null : FactoryRun.radarPath(run);
-    final photos = (run['photos'] as List?) ?? const [];
-    Widget act(String key, String label, Json next) => _menuButton(label, widget.busy ? null : () => _save(next), key: ValueKey(key));
-    final acts = [
-      if (fish != null) act('factory-fish', '🎣 ${tr('PESCAR')}', fish),
-      if (shake != null) act('factory-headbutt', '🌳 ${tr('SACUDIR A ÁRVORE')}', shake),
-      if (honey != null) act('factory-honey-put', '🍯 ${tr('PASSAR MEL')}', honey),
-      if (licked != null) act('factory-honey-go', '🍯 ${tr('VER O MEL')}', licked),
-      if (plant != null) act('factory-berry-plant', '🌱 ${tr('PLANTAR FRUTA')}', plant),
-      if (pick != null) act('factory-berry-pick', '🍓 ${tr('COLHER {0}× {1}').replaceAll('{0}', '${run['berry']['count']}').replaceAll('{1}', _itemName('${run['berry']['item']}'))}', pick),
-      if (bike != null) act('factory-bike', '🚲 Bicycle', bike),
-      if (radar != null) act('factory-radar', '📶 Poké Radar', radar),
-      if (!meeting && FactoryRun.applyRepel(run) != null) act('factory-repel', '🧴 ${tr('REPELENTE')} (${run['repels']})', FactoryRun.applyRepel(run)!),
-      // O Inkay no nível: virar a tela (o botão) e ele evolui na próxima vitória. Igual ao site.
-      if (FactoryRun.flipWaiting(data, run))
-        run['flip'] == true
-            ? _menuButton('🙃 ${tr('Tela virada: o Inkay evolui na próxima vitória')}', null, key: const ValueKey('factory-flip'))
-            : act('factory-flip', '🙃 ${tr('VIRAR A TELA')}', FactoryRun.flipScreen(run)),
-      // O acampamento: curry (Sitrus Berry) ou sanduíche (Lum Berry), uma vez por rota. Igual ao site.
-      if (!meeting && FactoryRun.campMeal(run, 'curry') != null) act('factory-curry', '🍛 ${tr('FAZER CURRY')} (Sitrus Berry)', FactoryRun.campMeal(run, 'curry')!),
-      if (!meeting && FactoryRun.campMeal(run, 'sandwich') != null) act('factory-sandwich', '🥪 ${tr('FAZER SANDUÍCHE')} (Lum Berry)', FactoryRun.campMeal(run, 'sandwich')!),
-      if (FactoryRun.mealLeft(run) > 0)
-        _menuButton(
-            '${run['meal']['kind'] == 'curry' ? '🍛 ${tr('Curry: +5% em tudo')}' : '🥪 ${tr('Sanduíche: 2× shiny e captura mais fácil')}'} · ${tr('mais {0} andares').replaceAll('{0}', '${FactoryRun.mealLeft(run)}')}',
-            null,
-            key: const ValueKey('factory-meal')),
-      if (photos.isNotEmpty)
-        _menuButton('📷 ${tr('ÁLBUM')} (${photos.length})', widget.busy ? null : () => setState(() => _panel = _panel == 'album' ? null : 'album'),
-            active: _panel == 'album', key: const ValueKey('factory-album')),
-    ];
-    _routeActionCount = acts.length;
-    return acts.isEmpty ? const [] : [KeyedSubtree(key: const ValueKey('route-actions'), child: _menuGrid(acts, wide: true))];
   }
 
   /// O álbum da corrida: cada foto com o lugar, o Pokémon e o andar. Igual ao site.
@@ -6574,9 +6588,6 @@ class _FactoryScreenState extends State<FactoryScreen> {
     final hasMap = FactoryRun.darkCave(run)
         ? FactoryRun.hasHm(run, 'flash')
         : run['townMap'] == true || (FactoryRun.hasHm(run, 'flash') && FactoryRun.darkBiomes.contains(route['biome']));
-    final cut = !meeting && !town ? FactoryRun.cutPath(run) : null;
-    final smash = !meeting && !town ? FactoryRun.smashPath(run) : null;
-    final strength = !meeting && !town ? FactoryRun.strengthPath(run) : null;
     final forecast = town ? '' : FactoryRun.weatherOf(run, FactoryRun.shownScene(run, '${route['biome']}', data), clock.season, data);
     final burst = FactoryRun.outbreakOf(data, clock.day);
     // O andar (pequeno, num canto): na rota, até a cidade; num lugar, até o chefe dele.
@@ -6689,7 +6700,7 @@ class _FactoryScreenState extends State<FactoryScreen> {
                             ? _roamInfo
                             : node['plot'] != null
                             ? _plotInfo
-                            : _hmPathInfo(node) ?? (node['quest'] == true ? ('🌟', _lairName(node['legend']), _questHelp) : node['legend'] != null ? _legendInfo : (node['pick'] != null ? _nodeInfo['boss${node['pick']}'] : null) ?? (town ? _nodeInfo['town${'${node['kind']}'[0].toUpperCase()}${'${node['kind']}'.substring(1)}'] : null) ?? _nodeInfo[node['kind']] ?? _nodeInfo['wild']!);
+                            : _hmPathInfo(node) ?? (node['quest'] == true ? ('🌟', _lairName(node['legend']), _questHelp) : node['legend'] != null ? _legendInfo : (node['pick'] != null ? _nodeInfo['boss${node['pick']}'] : null) ?? (node['act'] != null ? _nodeInfo['act_${node['act']}'] : null) ?? (node['place'] != null ? _nodeInfo['visit_${node['place']}'] : null) ?? (town ? _nodeInfo['town${'${node['kind']}'[0].toUpperCase()}${'${node['kind']}'.substring(1)}'] : null) ?? _nodeInfo[node['kind']] ?? _nodeInfo['wild']!);
                 final placeLegend = node['placeLegend'] == true || node['routeLegend'] == true;
                 final b = _hmPathInfo(node) != null || node['quest'] == true ? null : _biomeInfo[node['biome']];
                 final isBoss = node['kind'] == 'boss';
@@ -6705,7 +6716,7 @@ class _FactoryScreenState extends State<FactoryScreen> {
                 }
                 return btn(
                   rarity: options.length > 1 ? FactoryRun.rarityOf(node) : null,
-                  kind: node['raid'] != null ? 'raid${node['raid']}' : node['area'] == true ? 'area' : node['mythic'] == true ? 'mythic' : node['meteor'] == true ? 'meteor' : '${node['kind']}',
+                  kind: node['raid'] != null ? 'raid${node['raid']}' : node['act'] != null ? 'act_${node['act']}' : node['place'] != null ? 'visit_${node['place']}' : node['pick'] != null ? 'boss${node['pick']}' : node['area'] == true ? 'area' : node['mythic'] == true ? 'mythic' : node['meteor'] == true ? 'meteor' : '${node['kind']}',
                   '${options.length == 1 && foeName == null && node['kind'] != 'dboss' ? '${tr('SEGUIR')}: ' : ''}${node['biome'] == 'underwater' && route['biome'] != 'underwater' ? '🤿 ${tr('MERGULHAR')}: ' : ''}${town && isBoss ? '🏟️' : b?.$2 ?? info.$1} ${foeName ?? tr(info.$2).replaceAll('{0}', node['blocker'] != null ? _name(node['legend']) : '')}${node['quest'] == true ? ' · ${_name(node['legend'])}' : node['roam'] == true || placeLegend ? ' · ${node['forceShiny'] == true ? '✨ ' : ''}${_name(node['legend'])}' : ''}${b != null && node['quest'] != true ? ' · ${tr(b.$1)}' : ''}${node['hidden'] != null ? ' 📡' : ''}',
                   widget.busy || (FactoryRun.isBattleNode(node) && down) || noSurf ? null : () => pick(k),
                   sub: noSurf
@@ -6725,27 +6736,12 @@ class _FactoryScreenState extends State<FactoryScreen> {
                 );
               }),
     ];
-    final extras = <Widget>[
-          // As ações da rota, numa grade: pescar, sacudir a árvore, o mel, o vaso de frutas, a bicicleta e o álbum.
-          ..._routeActions(run, data, meeting, town),
-          if (cut != null)
-            _menuButton('✂️ ${tr('USAR {0}').replaceAll('{0}', 'Cut')}', widget.busy ? null : () => _save(cut),
-                sub: tr(_hmInfo['cut']!.$3), key: const ValueKey('factory-cut')),
-          if (smash != null)
-            _menuButton('🪨 ${tr('USAR {0}').replaceAll('{0}', 'Rock Smash')}', widget.busy ? null : () => _save(smash),
-                sub: tr(_hmInfo['rock-smash']!.$3), key: const ValueKey('factory-smash')),
-          if (strength != null)
-            _menuButton('💪 ${tr('USAR {0}').replaceAll('{0}', 'Strength')}', widget.busy ? null : () => _save(strength),
-                sub: tr(_hmInfo['strength']!.$3), key: const ValueKey('factory-strength')),
-          if (((run['rerolls'] as num?) ?? 0) > 0 && !meeting && !town && hasMap)
-            _menuButton('🎲 ${tr('SORTEAR O CAMINHO DE NOVO')}', widget.busy ? null : () => _save(FactoryRun.rerollRoute(run, data)),
-                sub: tr('Restam {0} nesta corrida').replaceAll('{0}', '${run['rerolls']}'), key: const ValueKey('factory-reroll')),
-    ];
-    // Na cidade: o Poké Mart, o Centro Pokémon, a Creche e o que só esta cidade tem (vão para o AÇÕES). Igual ao site.
+    // O lugar da cidade em que você entrou (o evento do andar): o que dá para fazer nele e SAIR. Igual ao site.
+    final visiting = FactoryRun.visitOf(run);
     final townItems = <Widget>[
-      if (town) ...[
+      if (visiting != null) ...[
             // A troca do morador (uma por cidade).
-            if ((run['town'] as Map?)?['trade'] case final Map trade)
+            if (visiting == 'trade' && (run['town'] as Map?)?['trade'] != null) if ((run['town'] as Map?)?['trade'] case final Map trade)
               trade['done'] == true
                   ? _menuButton('🔁 ${tr('Troca feita: chegou {0}!').replaceAll('{0}', _name(trade['got'] ?? trade['give']))}', null, key: const ValueKey('town-trade'))
                   : _menuButton(
@@ -6757,39 +6753,39 @@ class _FactoryScreenState extends State<FactoryScreen> {
                       active: _panel == 'towntrade',
                       key: const ValueKey('town-trade')),
             // O que só esta cidade tem (como nos jogos): a Department Store, o Game Corner, o Move Deleter e o Move Reminder.
-            if (FactoryRun.storeOf(data, run) case final Map store)
+            if (visiting == 'store') if (FactoryRun.storeOf(data, run) case final Map store)
               _menuButton('🏬 ${store['name']}', widget.busy ? null : () => _save(FactoryRun.enterStore(run, data)), key: const ValueKey('town-store')),
-            if (FactoryRun.cornerOf(data, run) case final Map corner)
+            if (visiting == 'corner') if (FactoryRun.cornerOf(data, run) case final Map corner)
               _menuButton('🎰 ${corner['name']}', widget.busy ? null : () => setState(() => _panel = _panel == 'corner' ? null : 'corner'),
                   active: _panel == 'corner', key: const ValueKey('town-corner')),
             // O Concurso Pokémon (como nos jogos): uma vez por cidade.
-            if (FactoryRun.contestOpen(run))
+            if (visiting == 'contest' && FactoryRun.contestOpen(run))
               _menuButton('🎀 ${tr('CONCURSO')}', widget.busy ? null : () => setState(() => _panel = (_panel ?? '').startsWith('contest') ? null : 'contest'),
                   active: (_panel ?? '').startsWith('contest'), key: const ValueKey('town-contest')),
-            if (FactoryRun.tutorsOf(data, run).contains('deleter'))
+            if (visiting == 'tutor' && FactoryRun.tutorsOf(data, run).contains('deleter'))
               _menuButton('🧓 Move Deleter', widget.busy ? null : () => setState(() => _panel = (_panel ?? '').startsWith('deleter') ? null : 'deleter'),
                   active: (_panel ?? '').startsWith('deleter'), key: const ValueKey('town-deleter')),
-            if (FactoryRun.tutorsOf(data, run).contains('reminder'))
+            if (visiting == 'tutor' && FactoryRun.tutorsOf(data, run).contains('reminder'))
               _menuButton(
                   '💭 Move Reminder${(run['town'] as Map?)?['reminded'] == true ? ' ✓' : FactoryRun.reminderCost(data, run) > 0 ? (_int(run['scales'] ?? 0) > 0 ? ' · 💗 Heart Scale' : ' · 💰${FactoryRun.reminderCost(data, run)}') : ''}',
                   widget.busy || FactoryRun.townReminder(run, data) == null ? null : () => _save(FactoryRun.townReminder(run, data)),
                   key: const ValueKey('town-reminder')),
             // O fóssil achado na rota: o laboratório da cidade revive.
-            if (FactoryRun.fossilReady(data, run) case final fossil?)
+            if (visiting == 'fossil') if (FactoryRun.fossilReady(data, run) case final fossil?)
               _menuButton('🦴 ${tr('REVIVER O FÓSSIL')}', widget.busy ? null : () => _save(FactoryRun.reviveFossil(run, data) ?? run),
                   sub: tr('O laboratório revive o {0}: vem {1}.').replaceAll('{0}', prettySlug(fossil)).replaceAll('{1}', _name(FactoryRun.fossils[fossil])),
                   key: const ValueKey('town-fossil')),
             // A missão da Funfest (Black 2 / White 2): um objetivo rápido com prazo. Igual ao site.
-            if (FactoryRun.funfestOffer(data, run) case final offer?)
+            if (visiting == 'funfest') if (FactoryRun.funfestOffer(data, run) case final offer?)
               _menuButton('🎪 ${tr('MISSÃO DA FUNFEST')}', widget.busy ? null : () => _save(FactoryRun.acceptFunfest(run, data) ?? run),
                   sub: _funfestGoal(offer).replaceAll('{n}', '${offer['floors']}'), key: const ValueKey('town-funfest')),
             // O ovo misterioso: um morador te dá um ovo sem dizer de quem é.
-            if (FactoryRun.mysteryEgg(data, run) != null)
+            if (visiting == 'egg' && FactoryRun.mysteryEgg(data, run) != null)
               _menuButton('❔ ${tr('RECEBER O OVO MISTERIOSO')}', widget.busy ? null : () => _save(FactoryRun.takeMysteryEgg(run, data)),
                   sub: tr('Um morador quer que você cuide de um ovo. De quem será? Choca depois de {0} vitórias.').replaceAll('{0}', '${FactoryRun.eggBattles}'),
                   key: const ValueKey('town-mystery-egg')),
             // Os presentes da cidade (o Eevee de Celadon, o Lapras da Silph Co., o ovo de Togepi...).
-            for (final g in FactoryRun.townGifts(data, run))
+            for (final g in visiting == 'gift' ? FactoryRun.townGifts(data, run) : const <Json>[])
               for (final id in (g['choose'] as List?) ?? [g['id']])
                 Builder(builder: (context) {
                   final got = FactoryRun.takeGift(run, data, g['k'] as int, (id as num).toInt());
@@ -6806,10 +6802,10 @@ class _FactoryScreenState extends State<FactoryScreen> {
                                   : tr('Um presente daqui: entra no time (ou vai para o PC).'),
                       key: ValueKey('town-gift-${g['k']}-$id'));
                 }),
+        // Sair do lugar: o andar conta e vem o próximo.
+        _menuButton('🚪 ${tr('SAIR')}', widget.busy ? null : () => _save(FactoryRun.leaveVisit(run, data) ?? run), key: const ValueKey('visit-leave')),
       ],
     ];
-    // O que dá para fazer aqui (as ações da rota e os lugares da cidade): tudo no AÇÕES.
-    final acts = [...extras, ...townItems];
     // O Pokémon que segue você: o que ele sente aqui (o balão em cima dele).
     final petMood = FactoryRun.followerMood(data, run, FactoryRun.clockOf().night);
     return _frame(
@@ -6909,36 +6905,23 @@ class _FactoryScreenState extends State<FactoryScreen> {
                       top: pm.cardsTop,
                       bottom: pm.cardsBottom,
                       child: _choiceWait(Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        // Os caminhos em cartas; dentro de um lugar da cidade, o que dá para fazer nele (e SAIR). Sem botão AÇÕES.
                         Expanded(
-                          child: Row(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                            for (final (i, c) in paths.indexed) ...[if (i > 0) SizedBox(width: w * 0.02), SizedBox(width: w * 0.16, child: _CardIn(index: i, child: c))],
-                          ]),
-                        ),
-                        // O que dá para fazer aqui (árvore, mel, fruta...): um botão só, que abre a lista por cima.
-                        // Tocando, abre uma lista pequena logo abaixo dele (por cima das cartas); tocando de novo, fecha.
-                        if (acts.isNotEmpty)
-                          SizedBox(
-                            width: w * 0.26,
-                            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                              _menuButton('✨ ${tr('AÇÕES')} (${_actionCount(acts)})', widget.busy ? null : () => setState(() => _panel = _panel == 'actions' ? null : 'actions'),
-                                  key: const ValueKey('factory-actions'), active: _panel == 'actions'),
-                              if (_panel == 'actions')
-                                Flexible(
-                                  child: Container(
-                                    key: const ValueKey('actions-panel'),
-                                    margin: const EdgeInsets.only(top: 4),
-                                    padding: const EdgeInsets.all(4),
-                                    decoration: BoxDecoration(color: const Color(0xF015181F), border: Border.all(color: const Color(0xFF8B93A1), width: 2), borderRadius: BorderRadius.circular(6)),
-                                    // Muitas (a cidade): a lista rola dentro da caixinha.
-                                    child: SingleChildScrollView(
-                                      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                                        for (final e in acts) Padding(padding: const EdgeInsets.only(bottom: 3), child: e),
-                                      ]),
-                                    ),
+                          child: visiting != null
+                              ? Container(
+                                  key: const ValueKey('visit-panel'),
+                                  padding: const EdgeInsets.all(4),
+                                  decoration: BoxDecoration(color: const Color(0xF015181F), border: Border.all(color: const Color(0xFF8B93A1), width: 2), borderRadius: BorderRadius.circular(6)),
+                                  child: SingleChildScrollView(
+                                    child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                                      for (final e in townItems) Padding(padding: const EdgeInsets.only(bottom: 3), child: e),
+                                    ]),
                                   ),
-                                ),
-                            ]),
-                          ),
+                                )
+                              : Row(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                                  for (final (i, c) in paths.indexed) ...[if (i > 0) SizedBox(width: w * 0.02), SizedBox(width: w * 0.16, child: _CardIn(index: i, child: c))],
+                                ]),
+                        ),
                       ])),
                     );
                   }),
@@ -6984,8 +6967,7 @@ class _FactoryScreenState extends State<FactoryScreen> {
           : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         // Na cidade: 2 por fileira, como os botões da batalha.
         _menuGrid(wide: null, [
-          ...paths,
-          ...extras,
+          if (visiting == null) ...paths,
           ...townItems,
         ]),
       ]),
@@ -9105,6 +9087,8 @@ const _cardColors = {
   'bike': (Color(0xFF14B8A6), Color(0xFF0F766E)), 'clue': (Color(0xFFA78BFA), Color(0xFF6D28D9)), 'grotto': (Color(0xFF78716C), Color(0xFF44403C)), 'rematch': (Color(0xFFFACC15), Color(0xFFA16207)), 'leave': (Color(0xFF64748B), Color(0xFF334155)),
   'dungeon': (Color(0xFF78716C), Color(0xFF44403C)),
   'raidmax': (Color(0xFFDC2626), Color(0xFF7F1D1D)), 'raidtera': (Color(0xFF06B6D4), Color(0xFF155E75)),
+  'act': (Color(0xFF16A34A), Color(0xFF14532D)), 'visit': (Color(0xFF0EA5E9), Color(0xFF075985)), 'chain': (Color(0xFFF97316), Color(0xFF9A3412)),
+  'merchant': (Color(0xFF3B82F6), Color(0xFF1D4ED8)), 'daycare': (Color(0xFFEC4899), Color(0xFF9D174D)),
 };
 
 /// Um caminho como carta: o ícone grande, o nome e o que tem nele; virada (❔) quando, sem o Mapa, não dá para saber.
@@ -9122,7 +9106,8 @@ class _PathCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (c1, c2) = hidden ? (const Color(0xFF475569), const Color(0xFF1E293B)) : _cardColors[kind] ?? (const Color(0xFF64748B), const Color(0xFF334155));
+    final group = '$kind'.split('_').first.startsWith('boss') ? 'wildboss' : '$kind'.split('_').first;
+    final (c1, c2) = hidden ? (const Color(0xFF475569), const Color(0xFF1E293B)) : _cardColors[kind] ?? _cardColors[group] ?? (const Color(0xFF64748B), const Color(0xFF334155));
     final icon = hidden ? '❔' : kind == 'dungeon' ? '🕳️' : _nodeInfo[kind]?.$1 ?? '❔';
     final tier = rarity == null ? null : _rarityInfo[rarity];
     return Opacity(

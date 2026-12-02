@@ -14572,8 +14572,9 @@
  },
  "Álbum da corrida": {
   "en": "Run album",
-  "fr": "Album de la partie",
-  "es": "Álbum de la partida"
+  "fr": "Album de la course",
+  "es": "Álbum de la partida",
+  "pt": "Álbum da corrida"
  },
  "Álbum de medalhas": {
   "en": "Medal album",
@@ -14593,7 +14594,8 @@
  "Árvore de mel": {
   "en": "Honey tree",
   "fr": "Arbre à miel",
-  "es": "Árbol de miel"
+  "es": "Árbol de miel",
+  "pt": "Árvore de mel"
  },
  "Árvore de melhorias": {
   "en": "Upgrade tree",
@@ -16189,5 +16191,299 @@
   "fr": "Un Pokémon légendaire très puissant ; vous pouvez le capturer.",
   "es": "Un Pokémon legendario muy fuerte; puedes capturarlo.",
   "pt": "Um Pokémon lendário, muito forte; dá para capturar."
+ },
+ "Mítico selvagem": {
+  "en": "Wild Mythical",
+  "fr": "Fabuleux sauvage",
+  "es": "Singular salvaje",
+  "pt": "Mítico selvagem"
+ },
+ "Um Pokémon mítico, raríssimo e muito forte; dá para capturar.": {
+  "en": "A very rare and very strong Mythical Pokémon; you can catch it.",
+  "fr": "Un Pokémon fabuleux, très rare et très puissant ; vous pouvez le capturer.",
+  "es": "Un Pokémon singular, rarísimo y muy fuerte; puedes capturarlo.",
+  "pt": "Um Pokémon mítico, raríssimo e muito forte; dá para capturar."
+ },
+ "Lugar de pesca": {
+  "en": "Fishing spot",
+  "fr": "Coin de pêche",
+  "es": "Lugar de pesca",
+  "pt": "Lugar de pesca"
+ },
+ "Pesca um Pokémon de Água (quem vem depende da vara).": {
+  "en": "Fish up a Water Pokémon (which one depends on your rod).",
+  "fr": "Pêchez un Pokémon Eau (cela dépend de la canne).",
+  "es": "Pesca un Pokémon de Agua (depende de la caña).",
+  "pt": "Pesca um Pokémon de Água (quem vem depende da vara)."
+ },
+ "Árvore para sacudir": {
+  "en": "Tree to shake",
+  "fr": "Arbre à secouer",
+  "es": "Árbol para sacudir",
+  "pt": "Árvore para sacudir"
+ },
+ "Sacode a árvore e cai um Pokémon que vive nela.": {
+  "en": "Shake the tree and a Pokémon living in it falls out.",
+  "fr": "Secouez l'arbre et un Pokémon qui y vit tombe.",
+  "es": "Sacude el árbol y cae un Pokémon que vive en él.",
+  "pt": "Sacode a árvore e cai um Pokémon que vive nela."
+ },
+ "Virar a tela": {
+  "en": "Flip the screen",
+  "fr": "Retourner l'écran",
+  "es": "Girar la pantalla",
+  "pt": "Virar a tela"
+ },
+ "Vira a tela: o Inkay evolui na próxima vitória.": {
+  "en": "Flip the screen: Inkay evolves after the next win.",
+  "fr": "Retournez l'écran : Sepiatop évolue à la prochaine victoire.",
+  "es": "Gira la pantalla: Inkay evoluciona en la próxima victoria.",
+  "pt": "Vira a tela: o Inkay evolui na próxima vitória."
+ },
+ "Passa mel na árvore; uns andares depois, um Pokémon raro vem lamber (se já passou, veja quem veio).": {
+  "en": "Spread honey on the tree; a few floors later, a rare Pokémon comes to lick it (if you already did, see who came).",
+  "fr": "Étalez du miel sur l'arbre ; quelques étages plus tard, un Pokémon rare vient le lécher (si c'est déjà fait, voyez qui est venu).",
+  "es": "Unta miel en el árbol; unos pisos después, un Pokémon raro viene a lamerla (si ya lo hiciste, mira quién vino).",
+  "pt": "Passa mel na árvore; uns andares depois, um Pokémon raro vem lamber (se já passou, veja quem veio)."
+ },
+ "Canteiro de frutas": {
+  "en": "Berry patch",
+  "fr": "Carré de Baies",
+  "es": "Huerto de bayas",
+  "pt": "Canteiro de frutas"
+ },
+ "Planta uma fruta e colhe várias depois (com chuva, cresce mais rápido).": {
+  "en": "Plant a berry and harvest several later (rain makes it grow faster).",
+  "fr": "Plantez une Baie et récoltez-en plusieurs plus tard (la pluie accélère la pousse).",
+  "es": "Planta una baya y cosecha varias después (con lluvia crece más rápido).",
+  "pt": "Planta uma fruta e colhe várias depois (com chuva, cresce mais rápido)."
+ },
+ "Mato que se mexe": {
+  "en": "Rustling grass",
+  "fr": "Herbe qui bouge",
+  "es": "Hierba que se mueve",
+  "pt": "Mato que se mexe"
+ },
+ "Poké Radar: a corrente de Pokémon da mesma espécie (mais chance de shiny).": {
+  "en": "Poké Radar: a chain of the same species (better shiny odds).",
+  "fr": "Poké Radar : une chaîne de la même espèce (plus de chances de chromatique).",
+  "es": "Poké Radar: una cadena de la misma especie (más probabilidad de variocolor).",
+  "pt": "Poké Radar: a corrente de Pokémon da mesma espécie (mais chance de shiny)."
+ },
+ "Acampamento": {
+  "en": "Campsite",
+  "fr": "Camp",
+  "es": "Campamento",
+  "pt": "Acampamento"
+ },
+ "Cozinha com uma fruta guardada: curry (Sitrus Berry) ou sanduíche (Lum Berry).": {
+  "en": "Cook with a stored berry: curry (Sitrus Berry) or sandwich (Lum Berry).",
+  "fr": "Cuisinez avec une Baie gardée : curry (Baie Sitrus) ou sandwich (Baie Prine).",
+  "es": "Cocina con una baya guardada: curry (Baya Zidra) o sándwich (Baya Ziuela).",
+  "pt": "Cozinha com uma fruta guardada: curry (Sitrus Berry) ou sanduíche (Lum Berry)."
+ },
+ "Bicicleta": {
+  "en": "Bicycle",
+  "fr": "Vélo",
+  "es": "Bicicleta",
+  "pt": "Bicicleta"
+ },
+ "Passa o andar pedalando, sem batalha.": {
+  "en": "Ride through the floor, no battle.",
+  "fr": "Passez l'étage à vélo, sans combat.",
+  "es": "Pasa el piso en bici, sin combate.",
+  "pt": "Passa o andar pedalando, sem batalha."
+ },
+ "Árvore pequena": {
+  "en": "Small tree",
+  "fr": "Petit arbre",
+  "es": "Árbol pequeño",
+  "pt": "Árvore pequena"
+ },
+ "Cut: corta a árvore e aparece um Pokémon raro do lugar.": {
+  "en": "Cut: chop the tree and a rare local Pokémon appears.",
+  "fr": "Coupe : coupez l'arbre et un Pokémon rare du coin apparaît.",
+  "es": "Corte: corta el árbol y aparece un Pokémon raro del lugar.",
+  "pt": "Cut: corta a árvore e aparece um Pokémon raro do lugar."
+ },
+ "Rocha rachada": {
+  "en": "Cracked rock",
+  "fr": "Rocher fissuré",
+  "es": "Roca agrietada",
+  "pt": "Rocha rachada"
+ },
+ "Rock Smash: quebra a rocha e aparece um Pokémon raro do lugar.": {
+  "en": "Rock Smash: break the rock and a rare local Pokémon appears.",
+  "fr": "Éclate-Roc : brisez le rocher et un Pokémon rare du coin apparaît.",
+  "es": "Golpe Roca: rompe la roca y aparece un Pokémon raro del lugar.",
+  "pt": "Rock Smash: quebra a rocha e aparece um Pokémon raro do lugar."
+ },
+ "Pedra grande": {
+  "en": "Big boulder",
+  "fr": "Gros rocher",
+  "es": "Roca grande",
+  "pt": "Pedra grande"
+ },
+ "Strength: empurra a pedra; atrás dela, um treinador forte (sempre deixa um item).": {
+  "en": "Strength: push the boulder; behind it, a strong Trainer (always leaves an item).",
+  "fr": "Force : poussez le rocher ; derrière, un Dresseur fort (laisse toujours un objet).",
+  "es": "Fuerza: empuja la roca; detrás, un Entrenador fuerte (siempre deja un objeto).",
+  "pt": "Strength: empurra a pedra; atrás dela, um treinador forte (sempre deixa um item)."
+ },
+ "Troca do morador": {
+  "en": "Local's trade",
+  "fr": "Échange d'un habitant",
+  "es": "Intercambio del vecino",
+  "pt": "Troca do morador"
+ },
+ "Um morador quer trocar um Pokémon com você.": {
+  "en": "A local wants to trade a Pokémon with you.",
+  "fr": "Un habitant veut échanger un Pokémon avec vous.",
+  "es": "Un vecino quiere intercambiar un Pokémon contigo.",
+  "pt": "Um morador quer trocar um Pokémon com você."
+ },
+ "Loja de departamentos": {
+  "en": "Department store",
+  "fr": "Grand magasin",
+  "es": "Centro comercial",
+  "pt": "Loja de departamentos"
+ },
+ "Uma loja grande, com o que só tem nesta cidade.": {
+  "en": "A big store with what only this city has.",
+  "fr": "Un grand magasin avec ce qu'on ne trouve qu'ici.",
+  "es": "Una tienda grande con lo que solo hay en esta ciudad.",
+  "pt": "Uma loja grande, com o que só tem nesta cidade."
+ },
+ "Fichas, caça-níqueis e os prêmios de lá.": {
+  "en": "Coins, slot machines and the prizes there.",
+  "fr": "Jetons, machines à sous et les lots.",
+  "es": "Fichas, tragaperras y sus premios.",
+  "pt": "Fichas, caça-níqueis e os prêmios de lá."
+ },
+ "Casa do tutor": {
+  "en": "Tutor's house",
+  "fr": "Maison du tuteur",
+  "es": "Casa del tutor",
+  "pt": "Casa do tutor"
+ },
+ "Move Deleter e Move Reminder.": {
+  "en": "Move Deleter and Move Reminder.",
+  "fr": "Effaceur et Maître des Capacités.",
+  "es": "Quitamovimientos y Recordamovimientos.",
+  "pt": "Move Deleter e Move Reminder."
+ },
+ "Uma missão rápida com prazo: dinheiro e um item.": {
+  "en": "A quick timed mission: money and an item.",
+  "fr": "Une mission rapide avec un délai : de l'argent et un objet.",
+  "es": "Una misión rápida con plazo: dinero y un objeto.",
+  "pt": "Uma missão rápida com prazo: dinheiro e um item."
+ },
+ "Concurso Pokémon": {
+  "en": "Pokémon Contest",
+  "fr": "Concours Pokémon",
+  "es": "Concurso Pokémon",
+  "pt": "Concurso Pokémon"
+ },
+ "Mostre um Pokémon e ganhe uma fita.": {
+  "en": "Show off a Pokémon and win a ribbon.",
+  "fr": "Présentez un Pokémon et gagnez un ruban.",
+  "es": "Muestra un Pokémon y gana una cinta.",
+  "pt": "Mostre um Pokémon e ganhe uma fita."
+ },
+ "Um morador quer que você cuide de um ovo. De quem será?": {
+  "en": "A local wants you to look after an Egg. Whose could it be?",
+  "fr": "Un habitant veut que vous gardiez un Œuf. De qui peut-il être ?",
+  "es": "Un vecino quiere que cuides un huevo. ¿De quién será?",
+  "pt": "Um morador quer que você cuide de um ovo. De quem será?"
+ },
+ "Presente da cidade": {
+  "en": "City gift",
+  "fr": "Cadeau de la ville",
+  "es": "Regalo de la ciudad",
+  "pt": "Presente da cidade"
+ },
+ "Um presente desta cidade (sempre aparece até você pegar).": {
+  "en": "A gift from this city (always shows up until you take it).",
+  "fr": "Un cadeau de cette ville (toujours là tant que vous ne l'avez pas pris).",
+  "es": "Un regalo de esta ciudad (siempre aparece hasta que lo tomes).",
+  "pt": "Um presente desta cidade (sempre aparece até você pegar)."
+ },
+ "Laboratório": {
+  "en": "Laboratory",
+  "fr": "Laboratoire",
+  "es": "Laboratorio",
+  "pt": "Laboratório"
+ },
+ "Revive o fóssil que você achou (sempre aparece até reviver).": {
+  "en": "Revives the fossil you found (always shows up until revived).",
+  "fr": "Ranime le fossile trouvé (toujours là tant qu'il n'est pas ranimé).",
+  "es": "Revive el fósil que encontraste (siempre aparece hasta revivirlo).",
+  "pt": "Revive o fóssil que você achou (sempre aparece até reviver)."
+ },
+ "Você passou mel na árvore. Daqui a uns andares, algum Pokémon vai vir lamber!": {
+  "en": "You spread honey on the tree. In a few floors, some Pokémon will come to lick it!",
+  "fr": "Vous avez étalé du miel sur l'arbre. Dans quelques étages, un Pokémon viendra le lécher !",
+  "es": "Untaste miel en el árbol. ¡En unos pisos, algún Pokémon vendrá a lamerla!",
+  "pt": "Você passou mel na árvore. Daqui a uns andares, algum Pokémon vai vir lamber!"
+ },
+ "Você plantou uma fruta no canteiro. Daqui a uns andares, dá para colher.": {
+  "en": "You planted a berry in the patch. In a few floors you can harvest it.",
+  "fr": "Vous avez planté une Baie. Dans quelques étages, vous pourrez récolter.",
+  "es": "Plantaste una baya en el huerto. En unos pisos podrás cosecharla.",
+  "pt": "Você plantou uma fruta no canteiro. Daqui a uns andares, dá para colher."
+ },
+ "Você colheu as frutas do canteiro!": {
+  "en": "You harvested the berries from the patch!",
+  "fr": "Vous avez récolté les Baies !",
+  "es": "¡Cosechaste las bayas del huerto!",
+  "pt": "Você colheu as frutas do canteiro!"
+ },
+ "Hora do acampamento: curry! O time recuperou HP e está mais forte por uns andares.": {
+  "en": "Camp time: curry! Your team recovered HP and is stronger for a few floors.",
+  "fr": "Pause camping : curry ! L'équipe récupère des PV et est plus forte pendant quelques étages.",
+  "es": "Hora de acampar: ¡curry! El equipo recuperó PS y es más fuerte por unos pisos.",
+  "pt": "Hora do acampamento: curry! O time recuperou HP e está mais forte por uns andares."
+ },
+ "Hora do acampamento: sanduíche! Mais chance de shiny e captura mais fácil por uns andares.": {
+  "en": "Camp time: sandwich! Better shiny odds and easier catches for a few floors.",
+  "fr": "Pause camping : sandwich ! Plus de chromatiques et captures plus faciles pendant quelques étages.",
+  "es": "Hora de acampar: ¡sándwich! Más variocolor y capturas más fáciles por unos pisos.",
+  "pt": "Hora do acampamento: sanduíche! Mais chance de shiny e captura mais fácil por uns andares."
+ },
+ "Você virou a tela: o Inkay evolui na próxima vitória.": {
+  "en": "You flipped the screen: Inkay evolves after the next win.",
+  "fr": "Vous avez retourné l'écran : Sepiatop évolue à la prochaine victoire.",
+  "es": "Giraste la pantalla: Inkay evoluciona en la próxima victoria.",
+  "pt": "Você virou a tela: o Inkay evolui na próxima vitória."
+ },
+ "Sortear o caminho de novo": {
+  "en": "Reroll the paths",
+  "fr": "Retirer les chemins",
+  "es": "Volver a sortear el camino",
+  "pt": "Sortear o caminho de novo"
+ },
+ "Sorteia de novo os caminhos deste andar (antes de escolher).": {
+  "en": "Rerolls this floor's paths (before you choose).",
+  "fr": "Retire les chemins de cet étage (avant de choisir).",
+  "es": "Vuelve a sortear los caminos de este piso (antes de elegir).",
+  "pt": "Sorteia de novo os caminhos deste andar (antes de escolher)."
+ },
+ "As fotos da corrida: o lugar, o Pokémon e o andar.": {
+  "en": "The run's photos: the place, the Pokémon and the floor.",
+  "fr": "Les photos de la course : le lieu, le Pokémon et l'étage.",
+  "es": "Las fotos de la partida: el lugar, el Pokémon y el piso.",
+  "pt": "As fotos da corrida: o lugar, o Pokémon e o andar."
+ },
+ "VER": {
+  "en": "VIEW",
+  "fr": "VOIR",
+  "es": "VER",
+  "pt": "VER"
+ },
+ "Use pela Bolsa: os caminhos de selvagens somem por {0} andares": {
+  "en": "Use it from the Bag: wild paths disappear for {0} floors",
+  "fr": "À utiliser depuis le Sac : les chemins sauvages disparaissent pendant {0} étages",
+  "es": "Úsalo desde la Mochila: los caminos salvajes desaparecen por {0} pisos",
+  "pt": "Use pela Bolsa: os caminhos de selvagens somem por {0} andares"
  }
 }

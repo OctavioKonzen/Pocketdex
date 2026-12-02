@@ -286,10 +286,10 @@ final screens = <String, Widget Function()>{
   // O fóssil que o museu reviveu (a mesma tela da captura, com o Pokémon no campo).
   'Battle Factory (fóssil do museu)': () => _factory({'exp': 120, 'money': 80, 'seen': true, 'levels': [], 'joy': false, 'capture': {'id': 138, 'level': 14, 'fossil': true}, 'cards': null, 'shop': null}),
   // Celadon: a Department Store, o Game Corner, o Eevee de presente e a Pokémon Tower fechada (falta o Silph Scope).
-  'Battle Factory (cidade, Celadon)': () => _factory(null, {'floor': 14, 'biome': 'city', 'town': true, 'options': [{'kind': 'boss'}, {'kind': 'dungeon', 'place': 'rocket-hideout', 'scene': 'base-rocket'}, {'kind': 'dungeon', 'place': 'pok-mon-tower', 'scene': 'tower', 'needs': 'silph-scope'}]}, {'leg': 1, 'boss': {'region': 0, 'step': 7}, 'money': 5400, 'gcCoins': 120, 'town': {'leg': 1, 'shop': ['potion']}}),
-  'Battle Factory (Game Corner)': () => _factory(null, {'floor': 14, 'biome': 'city', 'town': true, 'options': [{'kind': 'boss'}, {'kind': 'dungeon', 'place': 'rocket-hideout', 'scene': 'base-rocket'}, {'kind': 'dungeon', 'place': 'pok-mon-tower', 'scene': 'tower', 'needs': 'silph-scope'}]}, {'leg': 1, 'boss': {'region': 0, 'step': 7}, 'money': 5400, 'gcCoins': 120, 'town': {'leg': 1, 'shop': ['potion']}, 'slots': {'reels': ['🍒', '🍒', '🍒'], 'won': 6}}),
+  'Battle Factory (cidade, Celadon)': () => _factory(null, {'floor': 14, 'biome': 'city', 'town': true, 'options': [{'kind': 'boss'}, {'kind': 'dungeon', 'place': 'rocket-hideout', 'scene': 'base-rocket'}, {'kind': 'dungeon', 'place': 'pok-mon-tower', 'scene': 'tower', 'needs': 'silph-scope'}]}, {'leg': 1, 'visiting': 'store', 'boss': {'region': 0, 'step': 7}, 'money': 5400, 'gcCoins': 120, 'town': {'leg': 1, 'shop': ['potion']}}),
+  'Battle Factory (Game Corner)': () => _factory(null, {'floor': 14, 'biome': 'city', 'town': true, 'options': [{'kind': 'boss'}, {'kind': 'dungeon', 'place': 'rocket-hideout', 'scene': 'base-rocket'}, {'kind': 'dungeon', 'place': 'pok-mon-tower', 'scene': 'tower', 'needs': 'silph-scope'}]}, {'leg': 1, 'visiting': 'corner', 'boss': {'region': 0, 'step': 7}, 'money': 5400, 'gcCoins': 120, 'town': {'leg': 1, 'shop': ['potion']}, 'slots': {'reels': ['🍒', '🍒', '🍒'], 'won': 6}}),
   // Fuchsia: o Move Deleter (quem esquece e qual golpe).
-  'Battle Factory (Move Deleter)': () => _factory(null, {'floor': 14, 'biome': 'city', 'town': true, 'options': [{'kind': 'boss'}]}, {'leg': 1, 'boss': {'region': 0, 'step': 10}, 'town': {'leg': 1, 'shop': ['potion']}}),
+  'Battle Factory (Move Deleter)': () => _factory(null, {'floor': 14, 'biome': 'city', 'town': true, 'options': [{'kind': 'boss'}]}, {'leg': 1, 'visiting': 'tutor', 'boss': {'region': 0, 'step': 10}, 'town': {'leg': 1, 'shop': ['potion']}}),
   // O Snorlax dormindo na rota até Fuchsia: sem a Poké Flute, só dando a volta.
   'Battle Factory (Snorlax no caminho)': () => _factory(null, {'floor': 4, 'biome': 'grass', 'options': [{'kind': 'wildboss', 'legend': 143, 'blocker': 'poke-flute'}, {'kind': 'trainer', 'around': true}]}, {'leg': 1, 'boss': {'region': 0, 'step': 10}, 'townMap': true}),
   // O item-chave do lugar (o Silph Scope do Rocket Hideout) e o prêmio da história na tela do resultado.
@@ -337,7 +337,7 @@ final screens = <String, Widget Function()>{
   'Battle Factory (missão cumprida)': () => _factory({'exp': 300, 'money': 900, 'levels': [], 'joy': false, 'capture': null, 'cards': null, 'shop': null, 'quest': {'id': 150, 'prize': 500}}, null, {'legends': [150]}),
   // A Bolsa e as categorias do Concurso com o celular deitado: tamanho fixo, tudo dentro da tela.
   'Battle Factory (bolsa, deitada)': () => _factory(null, {'floor': 14, 'biome': 'water', 'options': [{'kind': 'wild', 'biome': 'water'}, {'kind': 'ace'}]}),
-  'Battle Factory (concurso, categorias, deitada)': () => _factory(null, {'floor': 11, 'biome': 'city', 'town': true, 'options': [{'kind': 'boss'}]}, {'leg': 1, 'boss': {'region': 0, 'step': 1}, 'town': {'leg': 1, 'shop': ['potion']}}),
+  'Battle Factory (concurso, categorias, deitada)': () => _factory(null, {'floor': 11, 'biome': 'city', 'town': true, 'options': [{'kind': 'boss'}]}, {'leg': 1, 'visiting': 'contest', 'boss': {'region': 0, 'step': 1}, 'town': {'leg': 1, 'shop': ['potion']}}),
   'Battle Factory (Safari, fim)': () => _factory({'safari': {'balls': 0, 'left': 2, 'caught': 2, 'mon': null, 'mood': null, 'last': 'broke', 'lastId': 123}}),
   'Login': () => const LoginScreen(),
   'Pokémon (Charizard)': () => const PokemonDetailScreen(initialPokemonId: 6),
@@ -389,13 +389,8 @@ Future<void> _openTeam(WidgetTester tester) async {
 /// Toca num botão da cidade (virando a página do menu até ele aparecer).
 Future<void> _openTown(WidgetTester tester, String key) async {
   final button = find.byKey(ValueKey(key));
-  // Os lugares da cidade e as ações ficam no AÇÕES (uma lista pequena que rola).
-  final actions = find.byKey(const ValueKey('factory-actions'));
-  if (button.evaluate().isEmpty && actions.evaluate().isNotEmpty) {
-    await tester.tap(actions);
-    await tester.pump(const Duration(milliseconds: 300));
-  }
-  if (button.evaluate().isNotEmpty && find.byKey(const ValueKey('actions-panel')).evaluate().isNotEmpty) {
+  // Os lugares da cidade ficam na lista do lugar (que rola).
+  if (button.evaluate().isNotEmpty && find.byKey(const ValueKey('visit-panel')).evaluate().isNotEmpty) {
     await tester.ensureVisible(button);
     await tester.pump(const Duration(milliseconds: 300));
   }
@@ -607,12 +602,10 @@ final Map<String, Future<void> Function(WidgetTester)> actions = {
     expect(find.byKey(const ValueKey('factory-plot'), skipOffstage: false), findsOneWidget);
     expect(find.byKey(const ValueKey('factory-flawless'), skipOffstage: false), findsOneWidget);
   },
-  // As ações da rota: um botão só (AÇÕES) abre a lista por cima, com o ✕.
+  // Não existe mais o botão AÇÕES: as ações da rota são eventos do sorteio (e o Repelente e o álbum ficam na Bolsa).
   'Battle Factory (ações da rota)': (tester) async {
-    await tester.tap(find.byKey(const ValueKey('factory-actions')));
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.byKey(const ValueKey('actions-panel')), findsOneWidget);
-    expect(find.byKey(const ValueKey('route-actions')), findsOneWidget);
+    expect(find.byKey(const ValueKey('factory-actions')), findsNothing);
+    expect(find.byKey(const ValueKey('route-actions')), findsNothing);
   },
   // O cartão do treinador: na AJUDA, 🪪 CARTÃO.
   'Battle Factory (cartão do treinador)': (tester) async {
@@ -675,8 +668,16 @@ final Map<String, Future<void> Function(WidgetTester)> actions = {
     // A troca de tela tem um fade: o resultado já está lá.
     expect(find.byKey(const ValueKey('factory-result')), findsOneWidget);
   },
+  // O álbum fica na Bolsa (nos itens-chave).
   'Battle Factory (álbum)': (tester) async {
-    await _openTown(tester, 'factory-album');
+    await tester.tap(find.byKey(const ValueKey('factory-menu-bag')));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.byKey(const ValueKey('factory-bag-tab-key')));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.byKey(const ValueKey('factory-bag-item-album')));
+    await tester.pump(const Duration(milliseconds: 300));
+    tester.widget<InkWell>(find.descendant(of: find.byKey(const ValueKey('factory-bag-use')), matching: find.byType(InkWell)).first).onTap!();
+    await tester.pump(const Duration(milliseconds: 300));
     expect(find.byKey(const ValueKey('album')), findsOneWidget);
   },
   'Battle Factory (desafio fire)': (tester) async {
@@ -690,12 +691,10 @@ final Map<String, Future<void> Function(WidgetTester)> actions = {
     await _openTown(tester, 'town-deleter');
     expect(find.byKey(const ValueKey('deleter')), findsOneWidget);
   },
+  // Dentro da loja de departamentos (o lugar da cidade sorteado): o que tem nela e SAIR.
   'Battle Factory (cidade, Celadon)': (tester) async {
-    // Os lugares da cidade ficam no AÇÕES.
-    await tester.tap(find.byKey(const ValueKey('factory-actions')));
-    await tester.pump(const Duration(milliseconds: 300));
     expect(find.byKey(const ValueKey('town-store'), skipOffstage: false), findsOneWidget);
-    expect(find.byKey(const ValueKey('town-gift-0-133'), skipOffstage: false), findsOneWidget);
+    expect(find.byKey(const ValueKey('visit-leave'), skipOffstage: false), findsOneWidget);
   },
   'Battle Factory (vendedor na rota, comprando)': (tester) async {
     final buy = find.byKey(const ValueKey('factory-menu-buy'));
@@ -717,11 +716,6 @@ final Map<String, Future<void> Function(WidgetTester)> actions = {
     expect(tester.getRect(find.text('↩ ${tr('Voltar')}')).bottom, lessThanOrEqualTo(tester.view.physicalSize.height / tester.view.devicePixelRatio));
   },
   'Battle Factory (concurso, categorias, deitada)': (tester) async {
-    // Deitado, o Concurso fica dentro de AÇÕES.
-    if (find.byKey(const ValueKey('factory-actions')).evaluate().isNotEmpty) {
-      tester.widget<InkWell>(find.descendant(of: find.byKey(const ValueKey('factory-actions')), matching: find.byType(InkWell)).first).onTap!();
-      await tester.pump(const Duration(milliseconds: 400));
-    }
     tester.widget<InkWell>(find.descendant(of: find.byKey(const ValueKey('town-contest')), matching: find.byType(InkWell)).first).onTap!();
     await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.byKey(const ValueKey('contest-team-0')));
