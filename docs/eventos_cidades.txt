@@ -238,7 +238,7 @@ JOHTO — Gold/Silver
 ► Blackthorn City (cidade de montanha)
   ROTA    🛤️ Route 44 · Ice Path (icecave)
   ROTA    🕳️ Lake of Rage (lugar do caminho)
-  LENDA   🐉 {'Id': 130, 'Shiny': True} em Lake Of Rage
+  LENDA   🐉 ✨ Gyarados (sempre shiny) em Lake Of Rage
   RARO    🔁 Troca do morador: ele quer Dragonair e dá Dodrio
   RARO    🧓 Casa do tutor: Move Deleter
   LUGAR   🕳️ Dragon's Den
@@ -321,6 +321,7 @@ JOHTO — Crystal
   RARO    🏬 Goldenrod Department Store: Fire Stone, Water Stone, Thunder Stone, Leaf Stone, Hp Up, Protein, Iron, Calcium, Carbos, Tm Dig, Tm Body Slam, Tm Double Edge ...
   RARO    🎰 Goldenrod Game Corner: prêmios Abra (20 fichas), Cubone (80 fichas), Wobbuffet (150 fichas)
   SEMPRE  🎁 Presente: Eevee
+  SEMPRE  🎁 Presente: ovo misterioso: Pichu, Cleffa, Igglybuff, Tyrogue, Smoochum, Elekid, Magby (às vezes shiny)
   LUGAR   🕳️ Goldenrod Tunnel
   LUGAR   🕳️ Radio Tower
   LUGAR   🦹 Base da equipe vilã (antes do líder)
@@ -364,7 +365,7 @@ JOHTO — Crystal
 ► Blackthorn City (cidade de montanha)
   ROTA    🛤️ Route 44 · Ice Path (icecave)
   ROTA    🕳️ Lake of Rage (lugar do caminho)
-  LENDA   🐉 {'Id': 130, 'Shiny': True} em Lake Of Rage
+  LENDA   🐉 ✨ Gyarados (sempre shiny) em Lake Of Rage
   RARO    🔁 Troca do morador: ele quer Dragonair e dá Dodrio
   RARO    🧓 Casa do tutor: Move Deleter
   SEMPRE  🎁 Presente: Dratini — depois de Dragon S Den
@@ -871,7 +872,7 @@ JOHTO — HeartGold/SoulSilver
 ► Blackthorn City (cidade de montanha)
   ROTA    🛤️ Route 44 · Ice Path (icecave)
   ROTA    🕳️ Lake of Rage (lugar do caminho)
-  LENDA   🐉 {'Id': 130, 'Shiny': True} em Lake Of Rage
+  LENDA   🐉 ✨ Gyarados (sempre shiny) em Lake Of Rage
   RARO    🔁 Troca do morador: ele quer Dragonair e dá Dodrio
   RARO    🧓 Casa do tutor: Move Deleter e Move Reminder
   SEMPRE  🎁 Presente: Dratini — depois de Dragon S Den
@@ -1034,7 +1035,9 @@ UNOVA — Black 2/White 2
 ► Mistralton City (cidade de montanha)
   ROTA    🛤️ Route 6 (montanha)
   ROTA    🕳️ Chargestone Cave (lugar do caminho)
+  LENDA   🐉 ✨ Haxorus (sempre shiny) em Nature Preserve
   RARO    🧓 Casa do tutor: Move Deleter e Move Reminder
+  LUGAR   🕳️ Nature Preserve
   LUGAR   🦹 Base da equipe vilã (antes do líder)
 
 ► Opelucid City (cidade histórica)

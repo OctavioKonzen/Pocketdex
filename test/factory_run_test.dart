@@ -350,6 +350,54 @@ void main() {
       };
   int gameOf(String name) => data.bosses.indexWhere((b) => b['game'] == name);
 
+  group('os shiny de presente: eventos comemorativos, o Haxorus da Nature Preserve e o ovo misterioso de Crystal', () {
+    String day(DateTime d) => d.toIso8601String().substring(0, 10);
+    List keys(int y, int m, int d, String? country) => [for (final e in FactoryRun.giftEventsOn(y, m, d, country)) e['key']];
+    test('as datas mudam com o país e com o ano (igual ao site)', () {
+      expect([day(FactoryRun.easterOf(2026)), day(FactoryRun.easterOf(2026, 'GR')), day(FactoryRun.easterOf(2027)), day(FactoryRun.easterOf(2027, 'GR'))], ['2026-04-05', '2026-04-12', '2027-03-28', '2027-05-02']);
+      expect(keys(2026, 6, 12, 'BR'), ['namorados:2026']);
+      expect(keys(2026, 6, 12, 'US'), isEmpty);
+      expect(keys(2026, 2, 15, 'US'), ['ano-lunar:2026', 'namorados:2026']);
+      expect(keys(2027, 1, 2, 'BR'), ['ano-novo:2026']);
+      expect(keys(2026, 5, 5, 'JP'), ['criancas:2026']);
+      expect(keys(2026, 5, 5, 'US'), isEmpty);
+      expect(keys(2026, 10, 12, 'BR'), ['criancas:2026']);
+      expect(keys(2026, 4, 3, 'US'), ['pascoa:2026']);
+      expect(keys(2026, 4, 3, 'GR'), isEmpty);
+      expect(keys(2026, 4, 10, 'GR'), ['pascoa:2026']);
+      expect(keys(2026, 12, 2, null), isEmpty);
+    });
+    test('resgatar: vira inicial shiny uma vez por ano; antes do primeiro inicial, não dá (igual ao site)', () {
+      expect(FactoryRun.redeemGift(FactoryRun.empty(), data, 'criancas:2026'), isNull);
+      final f = {...FactoryRun.empty(), 'owned': [4]};
+      final got = FactoryRun.redeemGift(f, data, 'criancas:2026')!;
+      expect([got['owned'], got['shinies'], got['giftsTaken']], [[4, 129], [129], ['criancas:2026']]);
+      expect(FactoryRun.redeemGift(got, data, 'criancas:2026'), isNull);
+      expect(FactoryRun.redeemGift(got, data, 'criancas:2027')!['giftsTaken'], ['criancas:2026', 'criancas:2027']);
+      final mew = FactoryRun.redeemGift(f, data, 'dia-pokemon:2026')!;
+      expect([mew['shinies'], mew['legends']], [[151], [151]]);
+      expect((FactoryRun.startRun(mew, data, 151, 3, shiny: true)!['team'] as List).first['shiny'], isTrue);
+    });
+    test('o Haxorus shiny só na Nature Preserve de Black 2/White 2; o ovo misterioso só em Crystal (igual ao site)', () {
+      expect(FactoryRun.placeLegendOf(data, toCity(gameOf('Black 2/White 2'), 'Mistralton City'), 'nature-preserve'), {'id': 612, 'shiny': true});
+      expect(FactoryRun.placeLegendOf(data, toCity(gameOf('Black/White'), 'Mistralton City'), 'nature-preserve'), isNull);
+      Json town(String g, int seed) => FactoryRun.nextFloor(toCity(gameOf(g), 'Goldenrod City', {'floor': 1 + FactoryRun.routeLength, 'seed': seed}), data);
+      expect(FactoryRun.townGifts(data, town('Gold/Silver', 1)).any((g) => g['odd'] != null), isFalse);
+      final eggs = [
+        for (var s = 1; s <= 300; s++)
+          () {
+            final run = town('Crystal', s);
+            return ((FactoryRun.takeGift(run, data, FactoryRun.townGifts(data, run).firstWhere((g) => g['odd'] != null)['k'] as int)!['eggs'] as List).last as Map);
+          }(),
+      ];
+      expect(eggs.every((e) => e['mystery'] == true && const [172, 173, 174, 236, 238, 239, 240].contains(e['id'])), isTrue);
+      final shiny = eggs.where((e) => e['shiny'] == true).length / eggs.length;
+      expect(shiny, inInclusiveRange(0.07, 0.22));
+      // O mesmo sorteio no site.
+      expect([for (final e in eggs.take(12)) [e['id'], e['shiny'] == true ? 1 : 0]], [[236, 1], [173, 1], [236, 1], [174, 0], [172, 0], [173, 0], [173, 0], [239, 1], [240, 0], [236, 0], [174, 0], [236, 0]]);
+    });
+  });
+
   test('o mapa: as chaves são cidades de verdade e toda rota de praia ou de mar tem mar (igual ao site)', () {
     final cities = data.routes['cities'] as Map, features = data.routes['features'] as Map, rare = data.routes['rare'] as Map;
     for (final e in features.entries) {

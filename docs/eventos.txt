@@ -123,3 +123,29 @@ NA BOLSA (NÃO SÃO EVENTOS)
 
 SÓ UM AVISO NA TELA
   🙃 Inkay no nível: "Vire a tela! O Inkay evolui na próxima vitória." (evolui sozinho na próxima vitória)
+
+
+=====================================================================
+EVENTOS COMEMORATIVOS (FORA DA CORRIDA, NA ABA MISSÕES)
+=====================================================================
+Enquanto o evento está no ar, dá para resgatar o shiny dele: vira inicial shiny e já dá para começar com ele.
+Uma vez por evento a cada ano; precisa já ter o primeiro inicial. As datas são as do país do aparelho.
+  🎆 Ano Novo .................. 31/12 a 7/1 ..................... Eevee
+  🧧 Ano Novo Lunar ............ 3 dias antes a 7 depois (muda todo ano) .. Dratini
+  💘 Dia dos Namorados ......... 10/2 a 16/2 (Brasil: 9/6 a 15/6) .. Luvdisc
+  🎂 Dia do Pokémon ............ 24/2 a 2/3 ...................... Mew
+  🐣 Páscoa .................... a semana até a Páscoa (ortodoxa na Grécia, Rússia...) .. Togepi
+  🌍 Dia da Terra .............. 18/4 a 25/4 ..................... Celebi
+  🎏 Dia das Crianças .......... 29/5 a 4/6 (Japão e Coreia 2/5 a 8/5; Brasil 9/10 a 15/10;
+                                  México 27/4 a 3/5; Turquia 20/4 a 26/4; Índia 11/11 a 17/11) .. Magikarp
+  🎬 Filme de verão ............ 10/7 a 24/7 ..................... Jirachi
+  ⚡ Pikachu Outbreak .......... 8/8 a 14/8 ...................... Pichu
+  🏆 Campeonato Mundial ........ 20/8 a 31/8 ..................... Gible
+  🎃 Halloween ................. 25/10 a 2/11 .................... Gastly
+  🆕 Lançamento dos jogos novos  15/11 a 25/11 ................... Beldum
+  🎄 Natal ..................... 15/12 a 30/12 ................... Delibird
+
+SHINY GARANTIDO DOS JOGOS
+  🔴 Gyarados vermelho: Lake of Rage (Gold/Silver, Crystal, HeartGold/SoulSilver)
+  ✨ Haxorus: Nature Preserve, em Mistralton (Black 2/White 2)
+  ❔ Ovo misterioso: Creche de Goldenrod (Crystal), choca Pichu, Cleffa, Igglybuff, Tyrogue, Smoochum, Elekid ou Magby; 14% shiny

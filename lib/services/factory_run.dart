@@ -1726,7 +1726,7 @@ class FactoryRun {
       for (var k = 0; k < all.length; k++)
         if (!got.contains(k) &&
             ((all[k] as Map)['after'] == null || places.contains((all[k] as Map)['after'])) &&
-            [(all[k] as Map)['id'], ...(((all[k] as Map)['choose'] as List?) ?? const [])].any((id) => id != null && data.species[_int(id)] != null && _monoOk(run, data, _int(id))))
+            [(all[k] as Map)['id'], ...(((all[k] as Map)['choose'] as List?) ?? const []), ...(((all[k] as Map)['odd'] as List?) ?? const [])].any((id) => id != null && data.species[_int(id)] != null && _monoOk(run, data, _int(id))))
           {...Map<String, dynamic>.from(all[k] as Map), 'k': k},
     ];
   }
@@ -1961,6 +1961,8 @@ class FactoryRun {
   }
 
   /// Recebe o presente k (pick: qual, quando dá para escolher). Ovo vai junto como ovo; sem vaga, vai para o PC. null se não dá.
+  /// A chance de o ovo misterioso de Crystal (Odd Egg) chocar shiny (como no jogo, ~14%). Igual ao site.
+  static const oddEggShiny = 0.14;
   static Json? takeGift(Json run, FactoryData data, int k, [int? pick]) {
     final g = townGifts(data, run).where((x) => x['k'] == k).firstOrNull;
     if (g == null) return null;
@@ -1970,6 +1972,15 @@ class FactoryRun {
     final out = _copy(run);
     (out['town'] as Map)['gifts'] = [...(((run['town'] as Map)['gifts'] as List?) ?? const []), k];
     final rand = _dice(out);
+    // O ovo misterioso de Crystal (Odd Egg): um bebê sorteado, às vezes shiny.
+    if (g['odd'] is List) {
+      if ((out['team'] as List).length >= teamRoom(out)) return null;
+      final pool = [for (final x in g['odd'] as List) if (data.species[_int(x)] != null && _monoOk(run, data, _int(x))) _int(x)];
+      final baby = pool[(rand() * pool.length).floor()];
+      out['eggs'] = [...((out['eggs'] as List?) ?? const []), {'id': baby, 'left': eggBattles, 'mystery': true, if (rand() < oddEggShiny) 'shiny': true}];
+      out['gifted'] = _n(run, 'gifted') + 1;
+      return out;
+    }
     if (g['egg'] == true) {
       if ((out['team'] as List).length >= teamRoom(out)) return null;
       out['eggs'] = [...((out['eggs'] as List?) ?? const []), {'id': id, 'left': eggBattles}];
@@ -3764,6 +3775,84 @@ class FactoryRun {
       if (a <= b ? at >= a && at <= b : at >= a || at <= b) return e.key;
     }
     return null;
+  }
+
+  /// Os eventos comemorativos (como as distribuições oficiais): fora da corrida, enquanto o evento está no ar, dá para
+  /// resgatar um Pokémon shiny, que vira inicial shiny (uma vez por evento a cada ano). As datas são as do país do
+  /// aparelho; a Páscoa e o Ano Novo Lunar mudam todo ano. dates: {país: ((mês, dia), (mês, dia))}. Igual ao site.
+  static const giftEvents = <String, ({String icon, String label, int mon, (int, int)? from, (int, int)? to, bool easter, bool lunar, Map<String, ((int, int), (int, int))> dates})>{
+    'ano-novo': (icon: '🎆', label: 'Ano Novo', mon: 133, from: (12, 31), to: (1, 7), easter: false, lunar: false, dates: {}),
+    'ano-lunar': (icon: '🧧', label: 'Ano Novo Lunar', mon: 147, from: null, to: null, easter: false, lunar: true, dates: {}),
+    'namorados': (icon: '💘', label: 'Dia dos Namorados', mon: 370, from: (2, 10), to: (2, 16), easter: false, lunar: false, dates: {'BR': ((6, 9), (6, 15))}),
+    'dia-pokemon': (icon: '🎂', label: 'Dia do Pokémon', mon: 151, from: (2, 24), to: (3, 2), easter: false, lunar: false, dates: {}),
+    'pascoa': (icon: '🐣', label: 'Páscoa', mon: 175, from: null, to: null, easter: true, lunar: false, dates: {}),
+    'terra': (icon: '🌍', label: 'Dia da Terra', mon: 251, from: (4, 18), to: (4, 25), easter: false, lunar: false, dates: {}),
+    'criancas': (icon: '🎏', label: 'Dia das Crianças', mon: 129, from: (5, 29), to: (6, 4), easter: false, lunar: false, dates: {
+      'JP': ((5, 2), (5, 8)), 'KR': ((5, 2), (5, 8)), 'BR': ((10, 9), (10, 15)), 'MX': ((4, 27), (5, 3)), 'TR': ((4, 20), (4, 26)), 'IN': ((11, 11), (11, 17)),
+    }),
+    'filme': (icon: '🎬', label: 'Filme de verão', mon: 385, from: (7, 10), to: (7, 24), easter: false, lunar: false, dates: {}),
+    'pikachu': (icon: '⚡', label: 'Pikachu Outbreak', mon: 172, from: (8, 8), to: (8, 14), easter: false, lunar: false, dates: {}),
+    'mundial': (icon: '🏆', label: 'Campeonato Mundial', mon: 443, from: (8, 20), to: (8, 31), easter: false, lunar: false, dates: {}),
+    'halloween': (icon: '🎃', label: 'Halloween', mon: 92, from: (10, 25), to: (11, 2), easter: false, lunar: false, dates: {}),
+    'lancamento': (icon: '🆕', label: 'Lançamento dos jogos novos', mon: 374, from: (11, 15), to: (11, 25), easter: false, lunar: false, dates: {}),
+    'natal': (icon: '🎄', label: 'Natal', mon: 225, from: (12, 15), to: (12, 30), easter: false, lunar: false, dates: {}),
+  };
+  /// O Ano Novo Lunar de cada ano (mês, dia).
+  static const lunarNewYear = <int, (int, int)>{
+    2024: (2, 10), 2025: (1, 29), 2026: (2, 17), 2027: (2, 6), 2028: (1, 26), 2029: (2, 13), 2030: (2, 3), 2031: (1, 23), 2032: (2, 11),
+    2033: (1, 31), 2034: (2, 19), 2035: (2, 8), 2036: (1, 28), 2037: (2, 15), 2038: (2, 4), 2039: (1, 24), 2040: (2, 12),
+  };
+  /// Onde a Páscoa é a ortodoxa (o calendário juliano).
+  static const orthodox = ['GR', 'RU', 'UA', 'RO', 'BG', 'RS', 'CY', 'GE', 'MK', 'BY', 'MD', 'ME'];
+
+  /// A Páscoa do ano: a ocidental ou, nos países ortodoxos, a ortodoxa.
+  static DateTime easterOf(int year, [String? country]) {
+    if (orthodox.contains(country)) {
+      final a = year % 4, b = year % 7, c = year % 19, d = (19 * c + 15) % 30, e = (2 * a + 4 * b - d + 34) % 7;
+      // Juliano → gregoriano (13 dias, de 1900 a 2099).
+      return DateTime.utc(year, (d + e + 114) ~/ 31, (d + e + 114) % 31 + 1).add(const Duration(days: 13));
+    }
+    final a = year % 19, b = year ~/ 100, c = year % 100, d = b ~/ 4, e = b % 4, f = (b + 8) ~/ 25, g = (b - f + 1) ~/ 3;
+    final h = (19 * a + b - d - g + 15) % 30, i = c ~/ 4, k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = (a + 11 * h + 22 * l) ~/ 451;
+    return DateTime.utc(year, (h + l - 7 * m + 114) ~/ 31, (h + l - 7 * m + 114) % 31 + 1);
+  }
+
+  /// O começo e o fim do evento que começa no ano year, no país country.
+  static (DateTime, DateTime)? giftWindow(String id, int year, [String? country]) {
+    final e = giftEvents[id];
+    if (e == null) return null;
+    if (e.easter) {
+      final day = easterOf(year, country);
+      return (day.subtract(const Duration(days: 6)), day.add(const Duration(days: 1)));
+    }
+    if (e.lunar) {
+      final (m, d) = lunarNewYear[year] ?? (2, 1);
+      final day = DateTime.utc(year, m, d);
+      return (day.subtract(const Duration(days: 3)), day.add(const Duration(days: 7)));
+    }
+    final (from, to) = e.dates[country] ?? (e.from!, e.to!);
+    final wraps = to.$1 * 100 + to.$2 < from.$1 * 100 + from.$2;
+    return (DateTime.utc(year, from.$1, from.$2), DateTime.utc(wraps ? year + 1 : year, to.$1, to.$2));
+  }
+
+  /// Os eventos comemorativos no ar no dia (ano, mês, dia) no país: [{id, key, mon}] (key: o evento e o ano dele).
+  static List<Json> giftEventsOn(int year, int month, int day, [String? country]) {
+    final today = DateTime.utc(year, month, day);
+    return [
+      for (final id in giftEvents.keys)
+        for (final y in [year - 1, year].where((y) {
+          final w = giftWindow(id, y, country);
+          return w != null && !today.isBefore(w.$1) && !today.isAfter(w.$2);
+        }).take(1))
+          {'id': id, 'key': '$id:$y', 'mon': giftEvents[id]!.mon},
+    ];
+  }
+
+  /// Resgata o presente do evento (key de giftEventsOn): vira inicial shiny. null se já pegou, se ainda não tem inicial ou se não dá.
+  static Json? redeemGift(Json factory, FactoryData data, String key) {
+    final e = giftEvents[key.split(':').first];
+    if (e == null || data.species[e.mon] == null || freePick(factory) || ((factory['giftsTaken'] as List?) ?? const []).contains(key)) return null;
+    return {...unlockShiny(factory, data, {'id': e.mon, 'shiny': true}), 'giftsTaken': [...((factory['giftsTaken'] as List?) ?? const []), key]};
   }
 
   static Json encounterFor(FactoryData data, int floor, double Function() rand, [Json? boss, bool wild = false, Json? node]) {
@@ -6568,7 +6657,7 @@ class FactoryRun {
     final ready = captured ? -1 : eggs.indexWhere((e) => _int(e['left']) <= 0);
     if (ready >= 0) {
       final egg = eggs.removeAt(ready);
-      born = {'id': egg['id'], 'level': eggLevel, 'egg': true, if (egg['mystery'] == true) 'mystery': true, if (egg['parent'] != null) 'parent': egg['parent']};
+      born = {'id': egg['id'], 'level': eggLevel, 'egg': true, if (egg['mystery'] == true) 'mystery': true, if (egg['shiny'] == true) 'shiny': true, if (egg['parent'] != null) 'parent': egg['parent']};
     }
     out['eggs'] = eggs;
     return born;

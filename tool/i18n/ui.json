@@ -16491,5 +16491,101 @@
   "fr": "Retournez l'écran ! Sepiatop évolue à la prochaine victoire.",
   "es": "¡Gira la pantalla! Inkay evoluciona en la próxima victoria.",
   "pt": "Vire a tela! O Inkay evolui na próxima vitória."
+ },
+ "Ano Novo": {
+  "en": "New Year",
+  "fr": "Nouvel An",
+  "es": "Año Nuevo",
+  "pt": "Ano Novo"
+ },
+ "Ano Novo Lunar": {
+  "en": "Lunar New Year",
+  "fr": "Nouvel An lunaire",
+  "es": "Año Nuevo Lunar",
+  "pt": "Ano Novo Lunar"
+ },
+ "Dia do Pokémon": {
+  "en": "Pokémon Day",
+  "fr": "Journée Pokémon",
+  "es": "Día de Pokémon",
+  "pt": "Dia do Pokémon"
+ },
+ "Páscoa": {
+  "en": "Easter",
+  "fr": "Pâques",
+  "es": "Pascua",
+  "pt": "Páscoa"
+ },
+ "Dia da Terra": {
+  "en": "Earth Day",
+  "fr": "Jour de la Terre",
+  "es": "Día de la Tierra",
+  "pt": "Dia da Terra"
+ },
+ "Dia das Crianças": {
+  "en": "Children's Day",
+  "fr": "Journée des enfants",
+  "es": "Día del Niño",
+  "pt": "Dia das Crianças"
+ },
+ "Filme de verão": {
+  "en": "Summer movie",
+  "fr": "Film de l'été",
+  "es": "Película de verano",
+  "pt": "Filme de verão"
+ },
+ "Pikachu Outbreak": {
+  "en": "Pikachu Outbreak",
+  "fr": "Pikachu Outbreak",
+  "es": "Pikachu Outbreak",
+  "pt": "Pikachu Outbreak"
+ },
+ "Campeonato Mundial": {
+  "en": "World Championships",
+  "fr": "Championnats du monde",
+  "es": "Campeonato Mundial",
+  "pt": "Campeonato Mundial"
+ },
+ "Lançamento dos jogos novos": {
+  "en": "New games launch",
+  "fr": "Sortie des nouveaux jeux",
+  "es": "Lanzamiento de los juegos nuevos",
+  "pt": "Lançamento dos jogos novos"
+ },
+ "RESGATAR": {
+  "en": "REDEEM",
+  "fr": "RÉCUPÉRER",
+  "es": "CANJEAR",
+  "pt": "RESGATAR"
+ },
+ "Evento comemorativo": {
+  "en": "Celebration event",
+  "fr": "Événement spécial",
+  "es": "Evento de celebración",
+  "pt": "Evento comemorativo"
+ },
+ "Resgatado! Ele já está nos seus iniciais.": {
+  "en": "Redeemed! It's already among your starters.",
+  "fr": "Récupéré ! Il est déjà parmi vos starters.",
+  "es": "¡Canjeado! Ya está entre tus iniciales.",
+  "pt": "Resgatado! Ele já está nos seus iniciais."
+ },
+ "Um shiny de presente: vira inicial shiny e você já pode começar com ele.": {
+  "en": "A shiny gift: it becomes a shiny starter and you can start a run with it right away.",
+  "fr": "Un shiny en cadeau : il devient un starter shiny et vous pouvez commencer avec lui tout de suite.",
+  "es": "Un shiny de regalo: se vuelve inicial shiny y ya puedes empezar con él.",
+  "pt": "Um shiny de presente: vira inicial shiny e você já pode começar com ele."
+ },
+ "Escolha seu primeiro inicial para resgatar.": {
+  "en": "Pick your first starter to redeem it.",
+  "fr": "Choisissez votre premier starter pour le récupérer.",
+  "es": "Elige tu primer inicial para canjearlo.",
+  "pt": "Escolha seu primeiro inicial para resgatar."
+ },
+ "O ovo misterioso da Creche: de quem será? Às vezes choca shiny.": {
+  "en": "The Day Care's mystery egg: whose is it? Sometimes it hatches shiny.",
+  "fr": "L'œuf mystère de la Pension : à qui est-il ? Parfois il éclot shiny.",
+  "es": "El huevo misterioso de la Guardería: ¿de quién será? A veces nace shiny.",
+  "pt": "O ovo misterioso da Creche: de quem será? Às vezes choca shiny."
  }
 }

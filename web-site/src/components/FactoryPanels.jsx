@@ -23,7 +23,7 @@ import {
   factoryOf, freePick, gimmickOf, gimmicksOf, HEAL_SHARE, HELD_BOOST, isBattleNode, teamRoom, nextFloor, pokemonPrice, routeCities, setGimmick, setMainItem,
   shopOwned, shopPrice, skipCapture, startersOf, startRun, storyLine, sceneLines, bossCity, takeCard, teachMove, teamDown, applyBagItem, NUZLOCKE_RULES, NUZLOCKE_DEFAULT, atPc, pcOf, PC_SIZE, RARE_PLACES, shownScene, gameOf, tierOf, foeBoostAt, leagueAhead, unlockShiny, VITAMIN_EVS, VITAMINS,
   forSale, normalizeOwned, UPGRADES, upgradeLevel, upgradePrice, upgradeValue, buyUpgrade, upgradeNeeds, UPGRADE_BRANCHES, UPGRADE_TREE, UPGRADE_FX, MINOR_BASE, isMinor, isKeystone,
-  tradeMon, skipTrade, TRADE_LEVELS, levelCapOf, townTrade, townTradeable, legOf, rodOf, RODS, HONEY_FLOORS, takePhoto, photoNow, cancelEvolution, CONTEST_CATS, CONTEST_OF_TYPE, CONTEST_ROUNDS, contestOpen, startContest, contestAct, finishContest, SEASON_EVENTS, eventOn, eggMoves, withShinyCharm, SHINY_CHARM, radarShiny, followerMood, withLegends, legendQuest, QUEST_CLUES, QUEST_PRIZE, LEGEND_LAIRS, evolutionMoves, setNick, applyRepel, repelOn, repelLeft, REPEL_FLOORS, gymPuzzleOf, startPuzzle, puzzleAct, finishPuzzle, puzzleView, gymLocked, puzzleTitle, GYM_CHALLENGES, KEY_ITEMS, hasKey, townGifts, takeGift, cornerOf, buyCoins, spinSlots, cornerPrize, CORNER_PACK, CORNER_PACK_PRICE, CORNER_SPIN, storeOf, enterStore, tutorsOf, townReminder, reminderCost, forgetMove, daycareHere, safariAct, safariRates, leaveSafari, SAFARI_FEE, RELICS, cardLabel, cardText, progress, ACHIEVEMENTS, LUCKY_EGG, ESCAPE_HP, BALL_TIERS, rerollRoute, setLead, swapTeam, bossScene,
+  tradeMon, skipTrade, TRADE_LEVELS, levelCapOf, townTrade, townTradeable, legOf, rodOf, RODS, HONEY_FLOORS, takePhoto, photoNow, cancelEvolution, CONTEST_CATS, CONTEST_OF_TYPE, CONTEST_ROUNDS, contestOpen, startContest, contestAct, finishContest, SEASON_EVENTS, eventOn, eggMoves, withShinyCharm, SHINY_CHARM, radarShiny, followerMood, withLegends, legendQuest, QUEST_CLUES, QUEST_PRIZE, LEGEND_LAIRS, evolutionMoves, setNick, applyRepel, repelOn, repelLeft, REPEL_FLOORS, gymPuzzleOf, startPuzzle, puzzleAct, finishPuzzle, puzzleView, gymLocked, puzzleTitle, GYM_CHALLENGES, KEY_ITEMS, hasKey, townGifts, takeGift, cornerOf, buyCoins, spinSlots, cornerPrize, CORNER_PACK, CORNER_PACK_PRICE, CORNER_SPIN, storeOf, enterStore, tutorsOf, townReminder, reminderCost, forgetMove, GIFT_EVENTS, giftEventsOn, redeemGift, daycareHere, safariAct, safariRates, leaveSafari, SAFARI_FEE, RELICS, cardLabel, cardText, progress, ACHIEVEMENTS, LUCKY_EGG, ESCAPE_HP, BALL_TIERS, rerollRoute, setLead, swapTeam, bossScene,
   resolveChoice, regionLegend, sceneRegion, leaderType, villainTeam, rivalBoss, rocketBoss, placeInfo, routeInfo, DUNGEON_LENGTH, dungeonPos,
   weeklyOf, startWeekly, COSMETIC_BALLS, COSMETIC_FRAMES, hasCosmetic, buyCosmetic, equipCosmetic,
   boostOf, memberOf, learnMove, movesLearnedBetween,
@@ -750,6 +750,45 @@ function DailyMissions({ factory }) {
   )
 }
 
+/** O país do aparelho (para as datas dos eventos comemorativos): 'BR' de pt-BR. */
+const deviceCountry = () => {
+  try {
+    const tag = (navigator.languages ?? [navigator.language]).find((l) => l?.includes('-')) ?? ''
+    return tag.split('-').pop().toUpperCase() || null
+  } catch {
+    return null
+  }
+}
+/** Os eventos comemorativos no ar hoje: resgata o shiny, que vira inicial (uma vez por evento a cada ano). Igual ao app. */
+function GiftEvents({ factory, data, byId, onPick }) {
+  const now = new Date()
+  const events = giftEventsOn(now.getFullYear(), now.getMonth() + 1, now.getDate(), deviceCountry())
+  if (!events.length || !data) return null
+  return (
+    <div className="space-y-2 rounded-2xl bg-bg p-3 text-sm" data-testid="factory-gifts">
+      <p className="font-black">🎁 {t('Evento comemorativo')}</p>
+      {events.map(({ id, key, mon }) => {
+        const e = GIFT_EVENTS[id]
+        const taken = (factory.giftsTaken ?? []).includes(key)
+        const next = redeemGift(factory, data, key)
+        return (
+          <div key={key} className="flex items-center gap-2" data-testid={`gift-${id}`}>
+            <MonChip mon={{ id: mon, shiny: true }} byId={byId} />
+            <div className="min-w-0 flex-1">
+              <p className="font-bold">{e.icon} {t(e.label)}</p>
+              <p className="text-xs text-muted">{taken ? t('Resgatado! Ele já está nos seus iniciais.') : next ? t('Um shiny de presente: vira inicial shiny e você já pode começar com ele.') : t('Escolha seu primeiro inicial para resgatar.')}</p>
+            </div>
+            <button type="button" disabled={!next} data-testid={`gift-${id}-redeem`} onClick={() => { saveFactory(next); onPick?.({ id: mon, shiny: true }) }}
+              className="shrink-0 cursor-pointer rounded-xl bg-amber-500 px-3 py-2 text-xs font-black text-white disabled:cursor-default disabled:opacity-40">
+              {taken ? '✅' : t('RESGATAR')}
+            </button>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
 /** A galeria das melhores corridas: o andar, o time e o dia. */
 /** Os modos da corrida e o texto de cada um. Igual ao app. */
 const RUN_MODE_TEXTS = [
@@ -979,6 +1018,7 @@ export function FactoryHub({ onContinue, busy }) {
       </div>
 
       <DailyMissions factory={factory} />
+      {!run && <GiftEvents factory={factory} data={data} byId={byId} onPick={setPick} />}
       {factory.gallery?.length > 0 && <BestRuns gallery={factory.gallery} />}
 
       {run ? (
@@ -4286,8 +4326,8 @@ export function FactoryScreen({ onBattle, onExit, busy = false }) {
           const got = takeGift(run, data, g.k, id)
           return (
             <MenuButton key={`${g.k}-${id}`} testid={`town-gift-${g.k}-${id}`} disabled={busy || !got} onClick={() => save(got)}
-              sub={!got ? t('Sem vaga no time para o ovo.') : g.choose ? t('Um presente daqui: escolha só um dos dois.') : g.egg ? t('Vai no time como ovo e choca depois de {0} vitórias.').replace('{0}', EGG_BATTLES) : t('Um presente daqui: entra no time (ou vai para o PC).')}>
-              {g.egg ? '🥚' : '🎁'} {t(g.egg ? 'RECEBER O OVO DE {0}' : 'RECEBER {0}').replace('{0}', name(id))}
+              sub={!got ? t('Sem vaga no time para o ovo.') : g.odd ? t('O ovo misterioso da Creche: de quem será? Às vezes choca shiny.') : g.choose ? t('Um presente daqui: escolha só um dos dois.') : g.egg ? t('Vai no time como ovo e choca depois de {0} vitórias.').replace('{0}', EGG_BATTLES) : t('Um presente daqui: entra no time (ou vai para o PC).')}>
+              {g.odd ? `❔ ${t('RECEBER O OVO MISTERIOSO')}` : <>{g.egg ? '🥚' : '🎁'} {t(g.egg ? 'RECEBER O OVO DE {0}' : 'RECEBER {0}').replace('{0}', name(id))}</>}
             </MenuButton>
           )
         }))}

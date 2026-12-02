@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { seededRandom } from './league'
 import {
   learnMove,
@@ -3056,5 +3056,52 @@ describe('raridades e o que era do botão AÇÕES', () => {
     const left = F.leaveVisit(visiting, data)
     expect(left.floor).toBe(city.floor + 1)
     expect(F.visitOf(left)).toBe(null)
+  })
+})
+
+describe('os shiny de presente: eventos comemorativos, o Haxorus da Nature Preserve e o ovo misterioso de Crystal', () => {
+  let F
+  beforeAll(async () => { F = await import('./factoryRun') })
+  const game = (name) => data.bosses.findIndex((b) => b.game === name)
+  const toCity = (g, city, extra = {}) => ({ ...startRun(emptyFactory(), data, 1, 42), leg: 1, boss: { region: g, step: data.bosses[g].leaders.findIndex((l) => l.city === city) }, encounter: null, pending: null, ...extra })
+  const day = (ms) => new Date(ms).toISOString().slice(0, 10)
+  const keys = (y, m, d, country) => F.giftEventsOn(y, m, d, country).map((e) => e.key)
+  it('as datas mudam com o país e com o ano (igual ao app)', () => {
+    expect([day(F.easterOf(2026)), day(F.easterOf(2026, 'GR')), day(F.easterOf(2027)), day(F.easterOf(2027, 'GR'))]).toEqual(['2026-04-05', '2026-04-12', '2027-03-28', '2027-05-02'])
+    expect(keys(2026, 6, 12, 'BR')).toEqual(['namorados:2026'])
+    expect(keys(2026, 6, 12, 'US')).toEqual([])
+    expect(keys(2026, 2, 15, 'US')).toEqual(['ano-lunar:2026', 'namorados:2026'])
+    expect(keys(2027, 1, 2, 'BR')).toEqual(['ano-novo:2026'])
+    expect(keys(2026, 5, 5, 'JP')).toEqual(['criancas:2026'])
+    expect(keys(2026, 5, 5, 'US')).toEqual([])
+    expect(keys(2026, 10, 12, 'BR')).toEqual(['criancas:2026'])
+    expect(keys(2026, 4, 3, 'US')).toEqual(['pascoa:2026'])
+    expect(keys(2026, 4, 3, 'GR')).toEqual([])
+    expect(keys(2026, 4, 10, 'GR')).toEqual(['pascoa:2026'])
+    expect(keys(2026, 12, 2, null)).toEqual([])
+  })
+  it('resgatar: vira inicial shiny uma vez por ano; antes do primeiro inicial, não dá (igual ao app)', () => {
+    expect(F.redeemGift(emptyFactory(), data, 'criancas:2026')).toBe(null)
+    const f = { ...emptyFactory(), owned: [4] }
+    const got = F.redeemGift(f, data, 'criancas:2026')
+    expect([got.owned, got.shinies, got.giftsTaken]).toEqual([[4, 129], [129], ['criancas:2026']])
+    expect(F.redeemGift(got, data, 'criancas:2026')).toBe(null)
+    expect(F.redeemGift(got, data, 'criancas:2027').giftsTaken).toEqual(['criancas:2026', 'criancas:2027'])
+    const mew = F.redeemGift(f, data, 'dia-pokemon:2026')
+    expect([mew.shinies, mew.legends]).toEqual([[151], [151]])
+    expect(startRun(mew, data, 151, 3, true).team[0].shiny).toBe(true)
+  })
+  it('o Haxorus shiny só na Nature Preserve de Black 2/White 2; o ovo misterioso só em Crystal (igual ao app)', () => {
+    expect(F.placeLegendOf(data, toCity(game('Black 2/White 2'), 'Mistralton City'), 'nature-preserve')).toEqual({ id: 612, shiny: true })
+    expect(F.placeLegendOf(data, toCity(game('Black/White'), 'Mistralton City'), 'nature-preserve')).toBe(null)
+    const town = (g, seed) => nextFloor(toCity(game(g), 'Goldenrod City', { floor: 1 + ROUTE_LENGTH, seed }), data)
+    expect(F.townGifts(data, town('Gold/Silver', 1)).some((g) => g.odd)).toBe(false)
+    const eggs = Array.from({ length: 300 }, (_, s) => { const run = town('Crystal', s + 1); return F.takeGift(run, data, F.townGifts(data, run).find((g) => g.odd).k).eggs.at(-1) })
+    expect(eggs.every((e) => e.mystery && [172, 173, 174, 236, 238, 239, 240].includes(e.id))).toBe(true)
+    const shiny = eggs.filter((e) => e.shiny).length / eggs.length
+    expect(shiny).toBeGreaterThan(0.07)
+    expect(shiny).toBeLessThan(0.22)
+    // O mesmo sorteio no app.
+    expect(eggs.slice(0, 12).map((e) => [e.id, e.shiny ? 1 : 0])).toEqual([[236, 1], [173, 1], [236, 1], [174, 0], [172, 0], [173, 0], [173, 0], [239, 1], [240, 0], [236, 0], [174, 0], [236, 0]])
   })
 })

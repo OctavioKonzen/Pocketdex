@@ -1471,7 +1471,7 @@ export function townGifts(data, run) {
   if (!run.town || run.encounter || run.pending) return []
   const got = run.town.gifts ?? []
   return (featuresOf(data, run).gifts ?? []).map((g, k) => ({ ...g, k })).filter((g) => !got.includes(g.k) && (!g.after || (run.places ?? []).includes(g.after)))
-    .filter((g) => [g.id, ...(g.choose ?? [])].some((id) => id != null && data.species[id] && (!run.mono || (speciesOf(data, id)?.[4] ?? []).some((t) => run.mono.includes(t)))))
+    .filter((g) => [g.id, ...(g.choose ?? []), ...(g.odd ?? [])].some((id) => id != null && data.species[id] && (!run.mono || (speciesOf(data, id)?.[4] ?? []).some((t) => run.mono.includes(t)))))
 }
 /**
  * O ovo misterioso (como o ovo que um morador dá nos jogos): em algumas cidades (MYSTERY_EGG_CHANCE), alguém te
@@ -1667,6 +1667,8 @@ export function takeMysteryEgg(run, data) {
   return { ...run, town: { ...run.town, egg: true }, eggs: [...(run.eggs ?? []), { id, left: EGG_BATTLES, mystery: true }], gifted: (run.gifted ?? 0) + 1 }
 }
 /** Recebe o presente k (pick: qual, quando dá para escolher). Ovo vai junto como ovo; sem vaga, vai para o PC. null se não dá. */
+/** A chance de o ovo misterioso de Crystal (Odd Egg) chocar shiny (como no jogo, ~14%). */
+export const ODD_EGG_SHINY = 0.14
 export function takeGift(run, data, k, pick = null) {
   const g = townGifts(data, run).find((x) => x.k === k)
   if (!g) return null
@@ -1674,6 +1676,15 @@ export function takeGift(run, data, k, pick = null) {
   if (id == null) return null
   const out = { ...run, team: [...run.team], town: { ...run.town, gifts: [...(run.town.gifts ?? []), k] } }
   const rand = dice(out)
+  // O ovo misterioso de Crystal (Odd Egg): um bebê sorteado, às vezes shiny.
+  if (g.odd) {
+    if (out.team.length >= teamRoom(out)) return null
+    const pool = g.odd.filter((x) => data.species[x] && (!run.mono || (speciesOf(data, x)?.[4] ?? []).some((t) => run.mono.includes(t))))
+    const baby = pool[Math.floor(rand() * pool.length)]
+    out.eggs = [...(out.eggs ?? []), { id: baby, left: EGG_BATTLES, mystery: true, ...(rand() < ODD_EGG_SHINY ? { shiny: true } : {}) }]
+    out.gifted = (run.gifted ?? 0) + 1
+    return out
+  }
   if (g.egg) {
     if (out.team.length >= teamRoom(out)) return null
     out.eggs = [...(out.eggs ?? []), { id, left: EGG_BATTLES }]
@@ -3561,6 +3572,79 @@ export function eventOn(month, day) {
   }
   return null
 }
+/**
+ * Os eventos comemorativos (como as distribuições oficiais): fora da corrida, enquanto o evento está no ar, dá para
+ * resgatar um Pokémon shiny, que vira inicial shiny (uma vez por evento a cada ano). As datas são as do país do
+ * aparelho (o Dia das Crianças, o Dia dos Namorados, a Páscoa ortodoxa...); a Páscoa e o Ano Novo Lunar mudam todo
+ * ano. dates: { país: [[mês, dia], [mês, dia]] } troca a data só naquele país. Igual ao app.
+ */
+export const GIFT_EVENTS = {
+  'ano-novo': { icon: '🎆', label: 'Ano Novo', mon: 133, from: [12, 31], to: [1, 7] },
+  'ano-lunar': { icon: '🧧', label: 'Ano Novo Lunar', mon: 147, lunar: true },
+  namorados: { icon: '💘', label: 'Dia dos Namorados', mon: 370, from: [2, 10], to: [2, 16], dates: { BR: [[6, 9], [6, 15]] } },
+  'dia-pokemon': { icon: '🎂', label: 'Dia do Pokémon', mon: 151, from: [2, 24], to: [3, 2] },
+  pascoa: { icon: '🐣', label: 'Páscoa', mon: 175, easter: true },
+  terra: { icon: '🌍', label: 'Dia da Terra', mon: 251, from: [4, 18], to: [4, 25] },
+  criancas: { icon: '🎏', label: 'Dia das Crianças', mon: 129, from: [5, 29], to: [6, 4],
+    dates: { JP: [[5, 2], [5, 8]], KR: [[5, 2], [5, 8]], BR: [[10, 9], [10, 15]], MX: [[4, 27], [5, 3]], TR: [[4, 20], [4, 26]], IN: [[11, 11], [11, 17]] } },
+  filme: { icon: '🎬', label: 'Filme de verão', mon: 385, from: [7, 10], to: [7, 24] },
+  pikachu: { icon: '⚡', label: 'Pikachu Outbreak', mon: 172, from: [8, 8], to: [8, 14] },
+  mundial: { icon: '🏆', label: 'Campeonato Mundial', mon: 443, from: [8, 20], to: [8, 31] },
+  halloween: { icon: '🎃', label: 'Halloween', mon: 92, from: [10, 25], to: [11, 2] },
+  lancamento: { icon: '🆕', label: 'Lançamento dos jogos novos', mon: 374, from: [11, 15], to: [11, 25] },
+  natal: { icon: '🎄', label: 'Natal', mon: 225, from: [12, 15], to: [12, 30] },
+}
+/** O Ano Novo Lunar de cada ano ([mês, dia]). */
+export const LUNAR_NEW_YEAR = {
+  2024: [2, 10], 2025: [1, 29], 2026: [2, 17], 2027: [2, 6], 2028: [1, 26], 2029: [2, 13], 2030: [2, 3], 2031: [1, 23], 2032: [2, 11],
+  2033: [1, 31], 2034: [2, 19], 2035: [2, 8], 2036: [1, 28], 2037: [2, 15], 2038: [2, 4], 2039: [1, 24], 2040: [2, 12],
+}
+/** Onde a Páscoa é a ortodoxa (o calendário juliano). */
+export const ORTHODOX = ['GR', 'RU', 'UA', 'RO', 'BG', 'RS', 'CY', 'GE', 'MK', 'BY', 'MD', 'ME']
+const DAY_MS = 86400000
+/** A Páscoa do ano (dia em UTC): a ocidental ou, nos países ortodoxos, a ortodoxa. */
+export function easterOf(year, country = null) {
+  if (ORTHODOX.includes(country)) {
+    const a = year % 4, b = year % 7, c = year % 19, d = (19 * c + 15) % 30, e = (2 * a + 4 * b - d + 34) % 7
+    const month = Math.floor((d + e + 114) / 31), day = ((d + e + 114) % 31) + 1
+    // Juliano → gregoriano (13 dias, de 1900 a 2099).
+    return Date.UTC(year, month - 1, day) + 13 * DAY_MS
+  }
+  const a = year % 19, b = Math.floor(year / 100), c = year % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3)
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451)
+  const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1
+  return Date.UTC(year, month - 1, day)
+}
+/** O começo e o fim (dias em UTC) do evento que começa no ano year, no país country. */
+export function giftWindow(id, year, country = null) {
+  const e = GIFT_EVENTS[id]
+  if (!e) return null
+  if (e.easter) { const day = easterOf(year, country); return [day - 6 * DAY_MS, day + 1 * DAY_MS] }
+  if (e.lunar) { const [m, d] = LUNAR_NEW_YEAR[year] ?? [2, 1]; const day = Date.UTC(year, m - 1, d); return [day - 3 * DAY_MS, day + 7 * DAY_MS] }
+  const [from, to] = e.dates?.[country] ?? [e.from, e.to]
+  const start = Date.UTC(year, from[0] - 1, from[1])
+  const end = Date.UTC(to[0] * 100 + to[1] < from[0] * 100 + from[1] ? year + 1 : year, to[0] - 1, to[1])
+  return [start, end]
+}
+/** Os eventos comemorativos no ar no dia (ano, mês, dia) no país: [{ id, key, mon }] (key: o evento e o ano dele). */
+export function giftEventsOn(year, month, day, country = null) {
+  const today = Date.UTC(year, month - 1, day)
+  const out = []
+  for (const id of Object.keys(GIFT_EVENTS)) {
+    for (const y of [year - 1, year]) {
+      const w = giftWindow(id, y, country)
+      if (w && today >= w[0] && today <= w[1]) { out.push({ id, key: `${id}:${y}`, mon: GIFT_EVENTS[id].mon }); break }
+    }
+  }
+  return out
+}
+/** Resgata o presente do evento (key de giftEventsOn): vira inicial shiny. null se já pegou, se ainda não tem inicial ou se não dá. */
+export function redeemGift(factory, data, key) {
+  const id = key.split(':')[0], e = GIFT_EVENTS[id]
+  if (!e || !data.species[e.mon] || freePick(factory) || (factory.giftsTaken ?? []).includes(key)) return null
+  return { ...unlockShiny(factory, data, { id: e.mon, shiny: true }), giftsTaken: [...(factory.giftsTaken ?? []), key] }
+}
+
 export function encounterFor(data, floor, rand, boss = null, wild = false, node = null) {
   const level = Math.max(2, foeLevelAt(floor) + Math.floor(rand() * 2))
   const iv = foeIvsAt(floor), ev = foeEvsAt(floor)
@@ -4741,7 +4825,7 @@ function hatch(out, captured) {
   const eggs = out.eggs.map((e) => ({ ...e, left: Math.max(0, e.left - 1) }))
   const ready = captured ? -1 : eggs.findIndex((e) => e.left <= 0)
   const egg = ready >= 0 ? eggs.splice(ready, 1)[0] : null
-  const born = egg ? { id: egg.id, level: EGG_LEVEL, egg: true, ...(egg.mystery ? { mystery: true } : {}), ...(egg.parent ? { parent: egg.parent } : {}) } : null
+  const born = egg ? { id: egg.id, level: EGG_LEVEL, egg: true, ...(egg.mystery ? { mystery: true } : {}), ...(egg.shiny ? { shiny: true } : {}), ...(egg.parent ? { parent: egg.parent } : {}) } : null
   out.eggs = eggs
   return born
 }

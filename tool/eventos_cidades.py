@@ -56,7 +56,9 @@ for g in d['bosses']:
         if f.get('blocker'): rows.append(f"  ROTA    💤 {nm(f['blocker']['id'])} dormindo no caminho (precisa de {KEYS.get(f['blocker']['item'], f['blocker']['item'])})")
         if f.get('safari'): rows.append(f"  ROTA    🦒 {f['safari']}")
         if f.get('routeLegend'): rows.append(f"  ROTA    🐉 {nm(f['routeLegend'])} na rota para a Liga")
-        for place, mon in (f.get('legends') or {}).items(): rows.append(f"  LENDA   🐉 {nm(mon)} em {place.replace('-', ' ').title()}")
+        for place, mon in (f.get('legends') or {}).items():
+            shiny = isinstance(mon, dict) and mon.get('shiny')
+            rows.append(f"  LENDA   🐉 {'✨ ' if shiny else ''}{nm(mon['id'] if isinstance(mon, dict) else mon)}{' (sempre shiny)' if shiny else ''} em {place.replace('-', ' ').title()}")
         for place, k in (f.get('keys') or {}).items(): rows.append(f"  CHAVE   🔑 {place.replace('-', ' ').title()} pede {KEYS.get(k, k)}")
         if f.get('daycare'): rows.append('  RARO    🏡 Creche')
         if f.get('trade'):
@@ -68,8 +70,8 @@ for g in d['bosses']:
         if f.get('tutors'):
             rows.append('  RARO    🧓 Casa do tutor: ' + ' e '.join({'deleter': 'Move Deleter', 'reminder': 'Move Reminder'}.get(x, x) for x in f['tutors']))
         for gift in f.get('gifts', []):
-            what = ' ou '.join(nm(x) for x in gift.get('choose', [])) if gift.get('choose') else nm(gift.get('id'))
-            extra = (' (ovo)' if gift.get('egg') else '') + (f" — depois de {gift['after'].replace('-', ' ').title()}" if gift.get('after') else '')
+            what = ('ovo misterioso: ' + ', '.join(nm(x) for x in gift['odd']) + ' (às vezes shiny)') if gift.get('odd') else ' ou '.join(nm(x) for x in gift.get('choose', [])) if gift.get('choose') else nm(gift.get('id'))
+            extra = (' (ovo)' if gift.get('egg') and not gift.get('odd') else '') + (f" — depois de {gift['after'].replace('-', ' ').title()}" if gift.get('after') else '')
             rows.append(f'  SEMPRE  🎁 Presente: {what}{extra}')
         places = (info[3] if info and len(info) > 3 else []) or []
         for p in places:

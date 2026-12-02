@@ -1533,6 +1533,58 @@ class _TeamPagesState extends State<_TeamPages> {
 }
 
 /// O começo: corrida em andamento (continuar no mapa), ou escolher o inicial; e comprar Pokémon (e shiny) com as moedas.
+/// Os eventos comemorativos no ar hoje: resgata o shiny, que vira inicial (uma vez por evento a cada ano). As datas são
+/// as do país do aparelho. Igual ao site.
+Widget _giftEvents(BuildContext context, Json factory, FactoryData data, String Function(int) name, void Function(Json next, int mon) onRedeem) {
+  final c = SiteColors.of(context);
+  final now = DateTime.now();
+  final events = FactoryRun.giftEventsOn(now.year, now.month, now.day, WidgetsBinding.instance.platformDispatcher.locale.countryCode);
+  if (events.isEmpty) return const SizedBox.shrink();
+  return Container(
+    key: const ValueKey('factory-gifts'),
+    margin: const EdgeInsets.only(top: 8),
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(16)),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text('🎁 ${tr('Evento comemorativo')}', style: TextStyle(fontWeight: FontWeight.w900, color: c.text)),
+      for (final ev in events)
+        Builder(builder: (context) {
+          final e = FactoryRun.giftEvents[ev['id']]!;
+          final mon = ev['mon'] as int;
+          final taken = ((factory['giftsTaken'] as List?) ?? const []).contains(ev['key']);
+          final next = FactoryRun.redeemGift(factory, data, ev['key'] as String);
+          return Padding(
+            key: ValueKey('gift-${ev['id']}'),
+            padding: const EdgeInsets.only(top: 8),
+            child: Row(children: [
+              _mon(context, {'id': mon, 'shiny': true}, name: name(mon)),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('${e.icon} ${tr(e.label)}', style: TextStyle(fontWeight: FontWeight.bold, color: c.text)),
+                  Text(
+                      taken
+                          ? tr('Resgatado! Ele já está nos seus iniciais.')
+                          : next != null
+                              ? tr('Um shiny de presente: vira inicial shiny e você já pode começar com ele.')
+                              : tr('Escolha seu primeiro inicial para resgatar.'),
+                      style: TextStyle(color: c.muted, fontSize: 12)),
+                ]),
+              ),
+              const SizedBox(width: 8),
+              FilledButton(
+                key: ValueKey('gift-${ev['id']}-redeem'),
+                style: FilledButton.styleFrom(backgroundColor: Colors.amber.shade600, foregroundColor: Colors.white),
+                onPressed: next == null ? null : () => onRedeem(next, mon),
+                child: Text(taken ? '✅' : tr('RESGATAR'), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12)),
+              ),
+            ]),
+          );
+        }),
+    ]),
+  );
+}
+
 /// As missões de hoje, com o progresso e as moedas de cada uma.
 Widget _dailyMissions(BuildContext context, Json factory) {
   final c = SiteColors.of(context);
@@ -2245,7 +2297,18 @@ class _FactoryHubState extends State<FactoryHub> {
           index: _tab,
           onChanged: (k) => setState(() => _tab = k),
           tabs: [
-            ('📅', 'Missões', (context) => _dailyMissions(context, factory)),
+            (
+              '📅',
+              'Missões',
+              (context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    _dailyMissions(context, factory),
+                    if (run == null)
+                      _giftEvents(context, factory, data, _name, (next, mon) {
+                        _save(next);
+                        setState(() => _pick = (id: mon, shiny: true));
+                      }),
+                  ]),
+            ),
             if (run == null) ('🏆', 'Semanal', (context) => _WeeklyCard(factory: factory, data: data, names: _name, onContinue: widget.onContinue)),
             (
               '⬆️',
@@ -6788,12 +6851,14 @@ class _FactoryScreenState extends State<FactoryScreen> {
               for (final id in (g['choose'] as List?) ?? [g['id']])
                 Builder(builder: (context) {
                   final got = FactoryRun.takeGift(run, data, g['k'] as int, (id as num).toInt());
-                  final egg = g['egg'] == true;
+                  final egg = g['egg'] == true, odd = g['odd'] != null;
                   return _menuButton(
-                      '${egg ? '🥚' : '🎁'} ${tr(egg ? 'RECEBER O OVO DE {0}' : 'RECEBER {0}').replaceAll('{0}', _name(id))}',
+                      odd ? '❔ ${tr('RECEBER O OVO MISTERIOSO')}' : '${egg ? '🥚' : '🎁'} ${tr(egg ? 'RECEBER O OVO DE {0}' : 'RECEBER {0}').replaceAll('{0}', _name(id))}',
                       widget.busy || got == null ? null : () => _save(got),
                       sub: got == null
                           ? tr('Sem vaga no time para o ovo.')
+                          : odd
+                          ? tr('O ovo misterioso da Creche: de quem será? Às vezes choca shiny.')
                           : g['choose'] != null
                               ? tr('Um presente daqui: escolha só um dos dois.')
                               : egg
