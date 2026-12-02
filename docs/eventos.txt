@@ -1,0 +1,172 @@
+POCKETDEX — TODOS OS EVENTOS DO ANDAR
+=====================================
+
+COMO O ANDAR FUNCIONA
+---------------------
+- Todo andar da rota e da cidade sorteia 3 caminhos diferentes (nos 2 primeiros andares da corrida, só
+  "Pokémon selvagem" e "Treinador").
+- Cada caminho tem uma raridade, mostrada pela cor e pela etiqueta da carta:
+    COMUM (cinza)  ·  RARO (azul)  ·  ÉPICO (roxo)  ·  LENDÁRIO (dourado)
+- A "chance no andar" abaixo é a chance de o evento aparecer entre os 3 caminhos de um andar.
+- Nas bifurcações (andares 2, 5 e 8 da rota e da cidade), além dos 3 eventos podem aparecer os
+  lugares (cavernas, florestas, mar...) e os eventos especiais da lista mais abaixo.
+- O último andar da rota é sempre o chefe dela; o último andar da cidade é sempre o líder.
+
+
+=====================================================================
+1. EVENTOS DO SORTEIO — NA ROTA
+=====================================================================
+
+COMUNS
+  🌿 Pokémon selvagem ............ chance no andar ~72%
+      Batalha contra um selvagem do lugar; dá para capturar.
+  🧢 Treinador ................... ~67%
+      Batalha contra um treinador; paga o dobro de dinheiro.
+  ❓ Evento ...................... ~44%
+      Sem batalha. 60%: um achado (itens no chão, dinheiro perdido, frutas que curam 30%, ficha de
+      Move Tutor). 40%: uma escolha (ver a seção 5).
+
+RAROS
+  💪 Treinador forte ............. ~30%
+      Um Pokémon a mais e mais forte; sempre deixa um item.
+  🔁 Troca ....................... ~18%
+      Alguém troca um Pokémon com você; o que vem chega 3 níveis acima.
+  🧳 Comerciante viajante ........ ~18%   (sprite: Collector, com o saco de mercadorias)
+      Vende pouca coisa, mas sempre traz um item raro na mochila.
+  ⛺ Parada para descanso ........ ~11%   (o curandeiro da rota)
+      Alguém do caminho cura o time todo, até quem desmaiou.
+  🎒 Vendedor ambulante .......... ~11%   (sprite: mochileiro)
+      Vende o mesmo que o Poké Mart.
+  🐾 Pokémon fugido (cadeia) ..... ~11%   (ver a seção 4)
+
+ÉPICOS
+  🏡 Creche ...................... ~5,5%
+      Deixe um Pokémon (sobe um nível por andar; depois de um tempo, aparece um ovo) ou busque o seu.
+  👣 Pegadas misteriosas (cadeia)  ~7%    (ver a seção 4)
+
+LENDÁRIOS
+  🐉 Chefe sem treinador ......... ~3,7%
+      Uma Mega, um Gigantamax ou um lendário forte; dá para capturar.
+  🗺️ Mapa do tesouro (cadeia) .... ~2%    (ver a seção 4)
+
+
+=====================================================================
+2. EVENTOS DO SORTEIO — NA CIDADE
+=====================================================================
+
+COMUNS
+  🛒 Poké Mart ................... ~53%   (a loja da cidade)
+  🏥 Centro Pokémon .............. ~49%   (cura tudo e tem o PC)
+  🧢 Treinador ................... ~49%
+  🌿 Pokémon selvagem ............ ~28%
+  ❓ Evento ...................... ~28%
+
+RAROS
+  💪 Treinador forte ............. ~24%
+  🔁 Troca ....................... ~21%
+  🏡 Creche ...................... ~21%   (só nas cidades que têm Creche)
+  🧳 Comerciante viajante ........ ~15%
+
+ÉPICOS
+  🏆 Torneio relâmpago (cadeia) .. ~11%   (ver a seção 4)
+
+
+=====================================================================
+3. EVENTOS ESPECIAIS (FORA DO SORTEIO, COM RARIDADE)
+=====================================================================
+Aparecem em andares certos ou por condições da corrida.
+
+LENDÁRIOS
+  🌟 Covil do lendário (missão) .. na 2ª bifurcação, depois de juntar todas as pistas
+  👑 Lendário da região .......... na rota para a Liga (2ª bifurcação)
+  ✨ Pokémon mítico .............. ~2% por andar a partir do andar 8 (caminho único)
+
+ÉPICOS
+  🔴💎 Reide Dynamax / Tera ....... Galar e Paldea, última bifurcação (35%, 1× por rota)
+  🕳️ Hidden Grotto ............... rotas de mato, 2ª bifurcação (35%, 1× por rota)
+  🦒 Safari Zone ................. só nas rotas que têm Safari (Fuchsia, Cianwood, Mossdeep, Pastoria)
+  🏆 Revanche do Campeão ......... depois de virar Campeão, 1ª bifurcação
+  ⚡ Lendário que foge ........... (Raikou, Entei, Suicune...) 1ª bifurcação
+  🐉 Chefe sem treinador ......... 2ª bifurcação (40%)
+
+RAROS
+  🔍 Pista do lendário ........... 1ª ou 3ª bifurcação (50%)
+  📞 Ligação do Pokégear ......... revanche ou Pokémon raro, 1ª bifurcação (30%)
+  🕳️ Lugares (cavernas, floresta, mar, base vilã, balsa...) e lugares raros (5%)
+  🦹 Capanga do plano vilão ...... na cidade
+
+CAMINHO ÚNICO (TOMA O ANDAR INTEIRO)
+  ⚔️ Rival de surpresa ........... 20% por rota, a partir do andar 12
+  🚀 Jessie e James .............. 5%
+  ☄️ Chuva de meteoros ........... ~2% por andar a partir do andar 8 (Clefairy, mais shiny)
+  💤 Snorlax/Sudowoodo no caminho  1ª bifurcação (precisa do item, ou dá a volta)
+
+DENTRO DAS CAVERNAS ESCURAS (B1F, B2F...)
+  2 caminhos sem Flash (escondidos); 3 com Flash (visíveis).
+
+O QUE MUDA A BATALHA (acontece em cima de um selvagem ou treinador)
+  Pokémon Alfa (5%, andar 10+), Pokémon Dominante (Capitães de Alola), Ultra Beast (Alola, 7%, andar 15+),
+  Battle Frontier (Hoenn/Sinnoh/Johto, 16%, andar 18+: Arcade, Palace, Pyramid, Pike),
+  Black City / White Forest (Unova, 1× por corrida), Pokémon Sombrio (Orre, 45%), Batalha de Rotação
+  (Unova, 25%), dupla de treinadores, hordas, surto do dia.
+
+DEPOIS DE VENCER
+  💖 Cura de sorte ............... 1% das vitórias: alguém cura o time todo
+
+
+=====================================================================
+4. EVENTOS EM CADEIA (UM LEVA AO OUTRO; O ANDAR CONTA UMA VEZ SÓ)
+=====================================================================
+  🐾 Pokémon fugido (RARO, rota)
+     Ajudar → batalha com o Pokémon fugido → o treinador agradece com um item →
+     (40%) ele quer uma batalha amistosa → dinheiro.
+  👣 Pegadas misteriosas (ÉPICO, rota)
+     Seguir → 50%: um selvagem raro  |  50%: uma toca escura →
+       entrar → 50%: Pokémon com habilidade oculta  |  50%: um ninho com ovo.
+  🗺️ Mapa do tesouro (LENDÁRIO, rota)
+     Seguir → cavar → 40%: tesouro pequeno | 35%: um guardião forte → baú grande |
+     25%: outra pista → cavar de novo → baú grande.
+  🏆 Torneio relâmpago (ÉPICO, cidade)
+     Até 3 lutas seguidas sem curar (cada uma mais forte); dinheiro por rodada; vencendo as 3,
+     um prêmio grande. Dá para parar a qualquer momento.
+
+
+=====================================================================
+5. DENTRO DO "❓ EVENTO" (O COMUM)
+=====================================================================
+  Achados (60%): 2 bolas ou remédios · dinheiro perdido · frutas (time cura 30%) · ficha de Move Tutor.
+  Escolhas (40%): 🙋 ajudar um treinador (pagar) · 🐾 seguir um Pokémon ferido · 🕳️ caverna secreta
+  (só em cavernas/montanhas) · 🧳 mercador misterioso (um item raro caro) · 🎰 aposta (dobra ou perde) ·
+  🩹 Pokémon ferido na estrada (curar com poção e ele vem junto).
+
+
+=====================================================================
+6. O QUE AINDA NÃO ENTROU NO SORTEIO (HOJE FICA NO BOTÃO "AÇÕES")
+=====================================================================
+Proposta: tirar o botão AÇÕES e transformar cada coisa num evento do andar (com raridade), ou levar
+para outro lugar quando não faz sentido como evento.
+
+VIRAM EVENTOS DA ROTA
+  COMUM     🎣 Lugar de pesca ........... só com vara e onde tem água
+  COMUM     🌳 Árvore para sacudir ...... Headbutt
+  RARO      🍯 Árvore de mel ............ passar o mel / colher depois
+  RARO      🌱 Canteiro de frutas ....... plantar / colher
+  RARO      📶 Mato que se mexe ......... só com o Poké Radar
+  RARO      🍛 Acampamento .............. curry ou sanduíche
+  RARO      ✂️🪨💪 Caminho bloqueado ...... Cut / Rock Smash / Strength (só com a MO)
+
+VIRAM EVENTOS DA CIDADE
+  RARO      🔁 Troca do morador
+  RARO      🧠 Casa do tutor ............ Move Deleter e Move Reminder
+  RARO      🎪 Missão da Funfest
+  RARO      🏬 Department Store / 🎰 Game Corner / 🎀 Concurso (só onde existem)
+  ÉPICO     ❔ Ovo misterioso
+  GARANTIDO 🎁 Presente da cidade (Eevee de Celadon, Lapras...) e 🦴 Laboratório (com fóssil):
+            entram como caminho a mais no 1º andar da cidade, para não se perderem.
+
+VÃO PARA OUTRO LUGAR (NÃO SÃO EVENTOS)
+  🧴 Repelente ................... usar pela Bolsa
+  🙃 Inkay (virar a tela) ........ no resumo do Pokémon
+  📷 Álbum de fotos .............. no cartão do treinador
+  🎲 Sortear o caminho de novo ... botão próprio no mapa (só quando você tem)
+  🚲 Bicicleta ................... já é um caminho do mapa
