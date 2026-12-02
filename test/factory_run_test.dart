@@ -136,6 +136,8 @@ void main() {
       }
       // Na caverna escura, segue o primeiro caminho (o de sempre).
       run = _choose(run, data, FactoryRun.darkCave(run) ? 0 : i % options.length);
+      // Num lugar da cidade: sai logo (o andar conta).
+      if (run['visiting'] != null) run = {...run, 'floor': (run['floor'] as int) + 1, 'visiting': null};
       final encounter = run['encounter'] == null ? null : Map<String, dynamic>.from(run['encounter'] as Map);
       final foes = FactoryRun.foesOf(run);
       if (encounter != null) {
@@ -324,8 +326,8 @@ void main() {
     final traded = FactoryRun.teamOf(FactoryRun.tradeMon(run, 0, data)).first;
     expect(traded['id'], 19);
     expect(traded['level'], 13);
-    expect(traded['ivs'], {'hp': 26, 'atk': 16, 'def': 14, 'spa': 21, 'spd': 25, 'spe': 23});
-    expect(traded['nature'], 'Hardy');
+    expect(traded['ivs'], {'hp': 14, 'atk': 21, 'def': 25, 'spa': 23, 'spd': 10, 'spe': 20});
+    expect(traded['nature'], 'Calm');
     expect(traded['item'], 'leftovers');
     expect(FactoryRun.escapeRope(base, data, hp: [0]), isNull);
     final escaped = FactoryRun.escapeRope({...base, 'floor': 7, 'bag': {...base['bag'] as Map, 'escape-rope': 1}}, data, hp: [0])!;
@@ -521,6 +523,31 @@ void main() {
     for (var s = 1; s <= 80; s++) {
       expect((FactoryRun.routeOptions({...city, 'seed': s, 'floor': 15, 'tourneys': t['tourneys']}, data, League.seededRandom(s))['options'] as List).any((o) => o['chain'] == 'tourney'), isFalse);
     }
+  });
+
+  test('raridades e o que era do botão AÇÕES: Raro 25%, Épico 10%, Lendário 1%; pesca e loja viram eventos (igual ao site)', () {
+    final red = gameOf('Red/Blue');
+    final base = {...FactoryRun.startRun(FactoryRun.empty(), data, 1, 42)!, 'floor': 15, 'leg': 11, 'encounter': null, 'pending': null, 'boss': {'region': red, 'step': 2}};
+    final count = {'common': 0, 'rare': 0, 'epic': 0, 'legendary': 0};
+    var n = 0;
+    for (var s = 1; s <= 3000; s++) {
+      for (final o in FactoryRun.routeOptions({...base, 'seed': s}, data, League.seededRandom(s))['options'] as List) {
+        if (o['rarity'] == null) continue;
+        count[o['rarity'] as String] = count[o['rarity']]! + 1;
+        n++;
+      }
+    }
+    expect(count['legendary']! / n, inInclusiveRange(0.004, 0.02));
+    expect(count['epic']! / n, inInclusiveRange(0.06, 0.14));
+    expect(count['rare']! / n, inInclusiveRange(0.18, 0.32));
+    final celadon = (data.bosses[red]['leaders'] as List).indexWhere((l) => l['city'] == 'Celadon City');
+    final city = FactoryRun.nextFloor({...base, 'floor': 1 + FactoryRun.routeLength, 'leg': 1, 'boss': {'region': red, 'step': celadon}}, data);
+    final visiting = FactoryRun.chooseNode({...city, 'route': {...city['route'] as Map, 'options': [{'kind': 'visit', 'place': 'store'}]}}, data, 0);
+    expect(FactoryRun.visitOf(visiting), 'store');
+    expect(visiting['floor'], city['floor']);
+    final left = FactoryRun.leaveVisit(visiting, data)!;
+    expect(left['floor'], (city['floor'] as int) + 1);
+    expect(FactoryRun.visitOf(left), isNull);
   });
 
   test('rodada 18 igual ao site (test/fixtures/round18.json): os eventos em cadeia, até acabar', () {
@@ -2440,8 +2467,8 @@ void main() {
     // Fora da batalha a poção continua na Bolsa (e cura igual); da batalha volta só a conta das bolas.
     final used = FactoryRun.winFloor(full, data, bag: {...inBattle, 'poke-ball': 4});
     final plainUsed = FactoryRun.winFloor({...full, 'nuzRules': <String>[]}, data, bag: {...FactoryRun.bagOf(full), 'potion': 1, 'poke-ball': 4});
-    expect(FactoryRun.bagOf(used)['potion'], 3);
-    expect(FactoryRun.bagOf(plainUsed)['potion'], 1);
+    // (com as regras, as 3 poções ficam; sem elas, só a 1 que voltou; o resto é o que achou depois.) Igual ao site.
+    expect((FactoryRun.bagOf(used)['potion'] as num) - (FactoryRun.bagOf(plainUsed)['potion'] as num), 2);
     expect(FactoryRun.bagOf(used)['poke-ball'], FactoryRun.bagOf(plainUsed)['poke-ball']);
     // Cláusula do shiny: dá para capturar mesmo depois do primeiro da área, e não gasta o encontro.
     final shiny = {...route, 'encounter': {'kind': 'wild', 'foes': [{'id': 19, 'level': 5, 'shiny': true}]}};
