@@ -1228,6 +1228,7 @@ const NODE_INFO = {
   bossmega: { icon: '💠', label: 'Mega selvagem', help: 'Um Pokémon Mega Evoluído, forte; dá para capturar (e fica com a Mega Pedra).' },
   bossgmax: { icon: '🔴', label: 'Gigantamax selvagem', help: 'Um Pokémon Gigantamax, forte; dá para capturar.' },
   bosslegend: { icon: '🐉', label: 'Lendário selvagem', help: 'Um Pokémon lendário, muito forte; dá para capturar.' },
+  bossmythic: { icon: '✨', label: 'Mítico selvagem', help: 'Um Pokémon mítico, raríssimo e muito forte; dá para capturar.' },
   // Os reides (Galar e Paldea): o chefe gigante com 3 aliados. Igual ao app.
   raidmax: { icon: '🔴', label: 'Reide Dynamax', help: 'Uma toca com um Pokémon Gigantamax. 3 aliados lutam junto; vencendo, ele é seu.' },
   raidtera: { icon: '💎', label: 'Reide Tera', help: 'Um cristal com um Pokémon Terastalizado. 3 aliados lutam junto; vencendo, ele é seu e dá Tera Shards.' },

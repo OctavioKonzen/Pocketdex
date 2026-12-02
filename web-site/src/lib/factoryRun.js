@@ -967,7 +967,7 @@ export function withShedinja(run, before, after, rand) {
 
 /** Eventos raros na rota (a partir do andar RARE_FLOOR): chuva de meteoros (Clefairy, com mais chance de shiny) e um Pokémon mítico. */
 export const RARE_FLOOR = 8
-export const RARE_CHANCE = 0.04
+export const RARE_CHANCE = 0.02
 export const MYTHICS = [151, 251, 385, 386, 490, 491, 492, 494, 647, 648, 719, 720, 721, 801, 802, 807, 893]
 
 /** region: a região da perna da corrida (as evoluções de lá: Pikachu → Raichu de Alola, Stantler → Wyrdeer em Hisui). */
@@ -2809,8 +2809,8 @@ function chainBattle(out, data, rand, kind, extra = {}) {
 }
 /** Acaba a cadeia: o prêmio (o andar conta, se ainda não contou). */
 function chainEnd(out, info) {
-  if (!out.chain?.paid) out.floor += 1
-  out.chain = null
+  if (!out.saga?.paid) out.floor += 1
+  out.saga = null
   if (info.item) giveItem(out, info.item)
   if (info.money) out.money += info.money
   out.pending = { event: { kind: 'chain', ...info } }
@@ -2820,19 +2820,19 @@ function chainEnd(out, info) {
 export function resolveChain(run, data, k) {
   const step = run.pending?.chain
   const option = step?.options?.[k]
-  if (!option || !run.chain) return null
-  const out = { ...run, pending: null, chain: { ...run.chain } }
+  if (!option || !run.saga) return null
+  const out = { ...run, pending: null, saga: { ...run.saga } }
   const rand = dice(out)
   const id = step.id
   if (option === 'leave' || option === 'stop') return chainEnd(out, { id, end: option === 'stop' ? 'stopped' : 'left' })
-  if (id === 'lost' && step.step === 'ask') { chainBattle(out, data, rand, 'wild'); out.chain.next = 'thanks'; return out }
-  if (id === 'lost' && step.step === 'thanks') { chainBattle(out, data, rand, 'trainer', { levels: 2 }); out.chain.next = 'spar'; return out }
+  if (id === 'lost' && step.step === 'ask') { chainBattle(out, data, rand, 'wild'); out.saga.next = 'thanks'; return out }
+  if (id === 'lost' && step.step === 'thanks') { chainBattle(out, data, rand, 'trainer', { levels: 2 }); out.saga.next = 'spar'; return out }
   if (id === 'tracks' && step.step === 'ask') {
     if (followRoll(out, 1013904223) < 0.5) { out.pending = { chain: chainStep(out, id, 'den') }; return out }
-    chainBattle(out, data, rand, 'rare'); out.chain.next = 'done'; return out
+    chainBattle(out, data, rand, 'rare'); out.saga.next = 'done'; return out
   }
   if (id === 'tracks' && step.step === 'den') {
-    if (followRoll(out, 2654435769) < 0.5) { chainBattle(out, data, rand, 'ha'); out.chain.next = 'done'; return out }
+    if (followRoll(out, 2654435769) < 0.5) { chainBattle(out, data, rand, 'ha'); out.saga.next = 'done'; return out }
     // O ninho: um ovo (com vaga no time) ou, sem vaga, um Rare Candy.
     const pool = MYSTERY_EGGS.filter((x) => data.species[x])
     if (run.team.length < teamRoom(run) && pool.length) {
@@ -2846,24 +2846,24 @@ export function resolveChain(run, data, k) {
   if (id === 'treasure' && step.step === 'dig') {
     const r = followRoll(out, 3624372251)
     if (r < 0.4) return chainEnd(out, { id, end: 'treasure', item: pickOne(TREASURE_SMALL, rand) })
-    if (r < 0.75) { chainBattle(out, data, rand, 'boss', { levels: 3 }); out.chain.next = 'chest'; return out }
+    if (r < 0.75) { chainBattle(out, data, rand, 'boss', { levels: 3 }); out.saga.next = 'chest'; return out }
     out.pending = { chain: chainStep(out, id, 'deeper') }
     return out
   }
   if (id === 'treasure' && step.step === 'deeper') return chainEnd(out, { id, end: 'bigTreasure', item: pickOne(TREASURE_BIG, rand) })
   if (id === 'tourney') {
-    const round = (run.chain.round ?? 0) + 1
+    const round = (run.saga.round ?? 0) + 1
     chainBattle(out, data, rand, 'trainer', { levels: 2 * (round - 1) })
-    out.chain.round = round
-    out.chain.next = 'round'
+    out.saga.round = round
+    out.saga.next = 'round'
     return out
   }
   return null
 }
 /** Depois da vitória num passo da cadeia: o próximo passo ou o fim (com o prêmio). */
 function chainAfterWin(out, data, rand, fled) {
-  const chain = out.chain
-  out.chain = null
+  const chain = out.saga
+  out.saga = null
   if (fled || !chain) return null
   const id = chain.id
   const paid = { ...chain, paid: true }
@@ -2876,7 +2876,7 @@ function chainAfterWin(out, data, rand, fled) {
     const item = pickOne(ACE_REWARDS, rand)
     giveItem(out, item)
     // Às vezes, o treinador quer uma batalha amistosa para agradecer.
-    if (followRoll(out, 1597334677) < 0.4) { out.chain = paid; return { step: chainStep(out, id, 'thanks', { item }) } }
+    if (followRoll(out, 1597334677) < 0.4) { out.saga = paid; return { step: chainStep(out, id, 'thanks', { item }) } }
     return { end: { id, end: 'found', item } }
   }
   if (chain.next === 'spar') return end({ end: 'spar', money: Math.round(150 * priceScale(out.floor)) })
@@ -2886,7 +2886,7 @@ function chainAfterWin(out, data, rand, fled) {
     const money = Math.round(120 * round * priceScale(out.floor))
     if (round >= TOURNEY_ROUNDS) return end({ end: 'champion', money, item: pickOne(TREASURE_BIG, rand) })
     out.money += money
-    out.chain = paid
+    out.saga = paid
     return { step: chainStep(out, id, 'round', { round, money }) }
   }
   return { end: { id, end: 'tracked' } }
@@ -2894,23 +2894,41 @@ function chainAfterWin(out, data, rand, fled) {
 /** A chance de, no fim de uma vitória, alguém curar o time todo. */
 export const LUCKY_HEAL = 0.01
 export const RARITIES = ['common', 'rare', 'epic', 'legendary']
+/** A chance de cada caminho do andar ser de cada raridade (o Comum é o resto: 64%). */
+export const RARITY_ODDS = { rare: 0.25, epic: 0.1, legendary: 0.01 }
+/**
+ * Os eventos de cada lugar: [tipo, peso dentro da raridade, raridade]. Primeiro o caminho sorteia a raridade
+ * (RARITY_ODDS); depois, dentro dela, o evento pelo peso (os pesos de uma raridade são divididos entre os que dão
+ * para aparecer ali). Igual ao app.
+ */
 export const ROUTE_EVENTS = [
-  ['wild', 30, 'common'], ['trainer', 26, 'common'], ['event', 14, 'common'],
-  ['ace', 9, 'rare'], ['trade', 5, 'rare'], ['merchant', 5, 'rare'], ['center', 3, 'rare'], ['mart', 3, 'rare'],
-  ['daycare', 1.5, 'epic'], ['boss:mega', 1.2, 'epic'], ['boss:gmax', 0.8, 'epic'], ['boss:legend', 0.3, 'legendary'],
-  ['chain:lost', 3, 'rare'], ['chain:tracks', 2, 'epic'], ['chain:treasure', 0.6, 'legendary'],
+  // COMUM (64%)
+  ['wild', 40, 'common'], ['trainer', 35, 'common'], ['event', 20, 'common'],
+  ['act:fish', 10, 'common'], ['act:headbutt', 10, 'common'], ['act:flip', 10, 'common'],
+  // RARO (25%)
+  ['ace', 30, 'rare'], ['trade', 15, 'rare'], ['merchant', 15, 'rare'], ['chain:lost', 15, 'rare'],
+  ['center', 10, 'rare'], ['mart', 10, 'rare'], ['act:honey', 10, 'rare'], ['act:berry', 10, 'rare'], ['act:radar', 10, 'rare'],
+  ['act:camp', 10, 'rare'], ['act:bike', 10, 'rare'], ['act:cut', 10, 'rare'], ['act:smash', 10, 'rare'], ['act:strength', 10, 'rare'],
+  // ÉPICO (10%)
+  ['chain:tracks', 30, 'epic'], ['daycare', 25, 'epic'], ['chain:treasure', 20, 'epic'],
+  // LENDÁRIO (1%): Mega e Gigantamax 50, o lendário 25, o mítico 10
+  ['boss:mega', 50, 'legendary'], ['boss:gmax', 50, 'legendary'], ['boss:legend', 25, 'legendary'], ['boss:mythic', 10, 'legendary'],
 ]
 export const CITY_EVENTS = [
-  ['mart', 18, 'common'], ['center', 16, 'common'], ['trainer', 16, 'common'], ['wild', 8, 'common'], ['event', 8, 'common'],
-  ['ace', 7, 'rare'], ['trade', 6, 'rare'], ['daycare', 6, 'rare'], ['merchant', 4, 'rare'],
-  ['chain:tourney', 3, 'epic'],
+  // COMUM (64%)
+  ['mart', 30, 'common'], ['center', 30, 'common'], ['trainer', 25, 'common'], ['wild', 10, 'common'], ['event', 10, 'common'],
+  // RARO (25%) — os lugares só onde existem
+  ['ace', 25, 'rare'], ['daycare', 20, 'rare'], ['trade', 15, 'rare'], ['merchant', 15, 'rare'],
+  ['visit:trade', 15, 'rare'], ['visit:store', 15, 'rare'], ['visit:corner', 15, 'rare'], ['visit:tutor', 15, 'rare'], ['visit:funfest', 15, 'rare'],
+  // ÉPICO (10%)
+  ['chain:tourney', 40, 'epic'], ['visit:contest', 30, 'epic'], ['visit:egg', 30, 'epic'],
 ]
 /** A raridade de cada caminho (os especiais: o lendário e a missão são lendários; o reide e o Grotto, épicos). */
 export function rarityOf(node) {
   if (node?.rarity) return node.rarity
   if (node?.chain) return CHAINS[node.chain]?.rarity ?? 'epic'
   if (node?.legend != null || node?.quest || node?.mythic) return 'legendary'
-  if (node?.pick === 'legend') return 'legendary'
+  if (node?.pick) return 'legendary'
   if (node?.raid || node?.kind === 'grotto' || node?.kind === 'safari' || node?.kind === 'rematch' || node?.roam || node?.kind === 'wildboss') return 'epic'
   if (node?.kind === 'clue' || node?.call || node?.kind === 'dungeon' || node?.plot) return 'rare'
   return ROUTE_EVENTS.find(([k]) => k === node?.kind)?.[2] ?? 'common'
@@ -2923,6 +2941,55 @@ export const ONCE_EVENTS = ['mart', 'center', 'merchant']
 const usedKey = (run, city) => `${legOf(run)}:${city ? 'city' : 'route'}`
 /** Os eventos de uma vez só já usados aqui (nesta cidade ou nesta rota). */
 export const usedHere = (run, city) => (run.used?.key === usedKey(run, city) ? run.used.kinds : [])
+/**
+ * As ações da rota como eventos (o que antes ficava no botão AÇÕES): pescar, sacudir a árvore, o mel, o vaso de
+ * frutas, o Poké Radar, o acampamento, a bicicleta, Cut, Rock Smash, Strength e virar a tela (o Inkay). Só entram no
+ * sorteio quando dá para fazer ali. Igual ao app.
+ */
+export const ROUTE_ACTS = ['fish', 'headbutt', 'flip', 'honey', 'berry', 'radar', 'camp', 'bike', 'cut', 'smash', 'strength']
+/** A rota de teste (com caminhos) para ver se a ação dá para fazer neste andar. */
+const actProbe = (run, biome) => ({ ...run, encounter: null, pending: null, route: { floor: run.floor, biome, options: [{ kind: 'trainer' }, { kind: 'trainer' }] } })
+/** A ação dá para fazer aqui (neste andar da rota)? */
+export function actHere(run, data, act, biome) {
+  const p = actProbe(run, biome)
+  if (act === 'fish') return Boolean(fishPath(p, data))
+  if (act === 'headbutt') return Boolean(headbuttPath(p))
+  if (act === 'flip') return !run.flip && flipWaiting(data, run)
+  if (act === 'honey') return Boolean(slatherHoney(p) || honeyPath(p))
+  if (act === 'berry') return Boolean(plantBerry(p, data) || (berryReady(run) && harvestBerry(p)))
+  if (act === 'radar') return Boolean(radarPath(p))
+  if (act === 'camp') return Boolean(campMeal(p, 'curry') || campMeal(p, 'sandwich'))
+  if (act === 'bike') return Boolean(bikePath(p, data))
+  if (act === 'cut') return Boolean(cutPath(p))
+  if (act === 'smash') return Boolean(smashPath(p))
+  if (act === 'strength') return Boolean(strengthPath(p))
+  return false
+}
+/**
+ * Os lugares da cidade como eventos (antes no botão AÇÕES): a troca do morador, a Department Store, o Game Corner, a
+ * casa do tutor (Move Deleter e Reminder), a Funfest, o concurso e o ovo misterioso. Os presentes da cidade e o
+ * laboratório (com um fóssil) não entram no sorteio: aparecem sempre, como um caminho a mais. Igual ao app.
+ */
+export const CITY_VISITS = ['trade', 'store', 'corner', 'tutor', 'funfest', 'contest', 'egg', 'gift', 'fossil']
+export function visitHere(run, data, place) {
+  const p = { ...run, encounter: null, pending: null }
+  if (place === 'trade') return Boolean(run.town?.trade && !run.town.trade.done)
+  if (place === 'store') return Boolean(storeOf(data, p))
+  if (place === 'corner') return Boolean(cornerOf(data, p))
+  if (place === 'tutor') return tutorsOf(data, p).length > 0
+  if (place === 'funfest') return Boolean(funfestOffer(data, p))
+  if (place === 'contest') return contestOpen(p)
+  if (place === 'egg') return mysteryEgg(data, p) != null
+  if (place === 'gift') return townGifts(data, p).length > 0
+  if (place === 'fossil') return fossilReady(data, p) != null
+  return false
+}
+/** Os presentes da cidade e o laboratório (com fóssil): sempre um caminho a mais na cidade, até serem usados. */
+function cityExtras(run, data) {
+  return ['gift', 'fossil'].filter((place) => visitHere(run, data, place)).map((place) => ({ kind: 'visit', place, rarity: 'epic' }))
+}
+/** No lugar da cidade (o evento do andar): o que dá para fazer nele. */
+export const visitOf = (run) => (run.pending?.event?.kind === 'visit' ? run.pending.event.place : null)
 /** Sorteia os eventos do andar (sem repetir o tipo). Nos 2 primeiros andares, só selvagem e treinador. */
 function floorEvents(run, data, rand, city, biome) {
   const early = run.floor <= 2
@@ -2930,15 +2997,23 @@ function floorEvents(run, data, rand, city, biome) {
   const scared = INTIMIDATE.includes(leadOf(run)?.id)
   const pool = (city ? CITY_EVENTS : ROUTE_EVENTS)
     .filter(([kind]) => (!early || kind === 'wild' || kind === 'trainer') && (kind !== 'daycare' || !city || daycareHere(data, run)) && !usedHere(run, city).includes(kind) && (kind !== 'chain:tourney' || !(run.tourneys ?? []).includes(run.boss?.region)))
+    .filter(([kind]) => (!kind.startsWith('act:') || actHere(run, data, kind.slice(4), biome)) && (!kind.startsWith('visit:') || visitHere(run, data, kind.slice(6))))
     .map(([kind, w, rarity]) => [kind, kind === 'wild' && scared ? w / 2 : w, rarity])
   const options = []
-  const keyOf = (o) => (o.chain ? `chain:${o.chain}` : o.pick ? `boss:${o.pick}` : o.kind)
+  const keyOf = (o) => (o.chain ? `chain:${o.chain}` : o.pick ? `boss:${o.pick}` : o.act ? `act:${o.act}` : o.place ? `visit:${o.place}` : o.kind)
   while (options.length < FLOOR_EVENTS) {
     const left = pool.filter(([kind]) => !options.some((o) => keyOf(o) === kind))
     if (!left.length) break
-    let roll = rand() * left.reduce((sum, [, w]) => sum + w, 0)
-    const [kind, , rarity] = left.find(([, w]) => (roll -= w) < 0) ?? left[left.length - 1]
-    options.push(kind === 'wild' ? { kind, biome, rarity } : kind.startsWith('chain:') ? { kind: 'chain', chain: kind.slice(6), rarity } : kind.startsWith('boss:') ? { kind: 'wildboss', pick: kind.slice(5), rarity } : { kind, rarity })
+    // Primeiro a raridade do caminho (Lendário 1%, Épico 10%, Raro 25%, Comum o resto); sem nenhum dela aqui, a de baixo.
+    const tierRoll = rand()
+    const want = tierRoll < RARITY_ODDS.legendary ? 3 : tierRoll < RARITY_ODDS.legendary + RARITY_ODDS.epic ? 2 : tierRoll < RARITY_ODDS.legendary + RARITY_ODDS.epic + RARITY_ODDS.rare ? 1 : 0
+    let tier = []
+    for (let k = want; k >= 0 && !tier.length; k--) tier = left.filter(([, , r]) => r === RARITIES[k])
+    if (!tier.length) tier = left
+    // Dentro da raridade, o peso de cada um.
+    let roll = rand() * tier.reduce((sum, [, w]) => sum + w, 0)
+    const [kind, , rarity] = tier.find(([, w]) => (roll -= w) < 0) ?? tier[tier.length - 1]
+    options.push(kind === 'wild' ? { kind, biome, rarity } : kind.startsWith('chain:') ? { kind: 'chain', chain: kind.slice(6), rarity } : kind.startsWith('boss:') ? { kind: 'wildboss', pick: kind.slice(5), rarity } : kind.startsWith('act:') ? { kind: 'act', act: kind.slice(4), rarity } : kind.startsWith('visit:') ? { kind: 'visit', place: kind.slice(6), rarity } : { kind, rarity })
   }
   return options
 }
@@ -3019,9 +3094,8 @@ export function routeOptions(run, data, rand) {
     }
     // Evento raro: chuva de meteoros (à noite, Clefairy) ou um Pokémon mítico.
     if (!inside && !city && !base && run.floor >= RARE_FLOOR && rand() < RARE_CHANCE) {
-      const mythics = MYTHICS.filter((id) => data.species[id])
-      const meteor = rand() < 0.5
-      if (meteor || mythics.length) return only(meteor ? { kind: 'wild', biome, meteor: true } : { kind: 'wildboss', legend: pickOne(mythics, rand), mythic: true })
+      // (O Pokémon mítico agora é um evento lendário do sorteio.)
+      return only({ kind: 'wild', biome, meteor: true })
     }
     if (inside) {
       const r = rand()
@@ -3033,12 +3107,12 @@ export function routeOptions(run, data, rand) {
       return one(r < 0.55 ? wild() : r < 0.9 || run.floor <= 2 ? { kind: 'trainer' } : { kind: 'event' })
     }
     // Na rota e na cidade, todo andar tem os seus eventos (sem os lugares, que ficam nas bifurcações).
-    const events = floorEvents(run, data, rand, city, biome)
+    const events = [...floorEvents(run, data, rand, city, biome), ...(city ? cityExtras(run, data) : [])]
     // A Dowsing Machine apita em qualquer andar.
     dowse(run, events)
     return { floor: run.floor, biome, ...(city ? { town: true } : {}), options: events }
   }
-  const options = floorEvents(run, data, rand, city, biome)
+  const options = [...floorEvents(run, data, rand, city, biome), ...(city ? cityExtras(run, data) : [])]
   if (!city) {
     // Na rota para a Liga, o lendário da região espera num dos caminhos.
     if (pos === FORKS[1] && targetOf(data, run).kind === 'elite') {
@@ -3303,9 +3377,18 @@ export function chooseNode(run, data, index, clock = null) {
     out.encounter = { ...out.encounter, scene: shownScene(run, out.encounter.scene, data) }
     return out
   }
+  // As ações da rota que abrem um caminho (pescar, a árvore, o mel pronto, o Radar, a bicicleta, Cut, Rock Smash,
+  // Strength): o caminho aberto é o deste andar (escolhido na hora).
+  if (node.kind === 'act') {
+    const here = { ...run, route: { ...run.route, options: run.route.options.filter((o) => o !== node) } }
+    const opened = node.act === 'fish' ? fishPath(here, data) : node.act === 'headbutt' ? headbuttPath(here) : node.act === 'honey' ? honeyPath(here)
+      : node.act === 'radar' ? radarPath(here) : node.act === 'bike' ? bikePath(here, data) : node.act === 'cut' ? cutPath(here)
+        : node.act === 'smash' ? smashPath(here) : node.act === 'strength' ? strengthPath(here) : null
+    if (opened) return chooseNode(opened, data, opened.route.options.length - 1, clock)
+  }
   // O evento em cadeia: começa no mesmo andar (o andar só conta quando ele acaba).
   if (node.kind === 'chain' && CHAINS[node.chain]) {
-    out.chain = { id: node.chain }
+    out.saga = { id: node.chain }
     // O torneio relâmpago: uma vez por região (o prêmio pode ser uma Master Ball).
     if (node.chain === 'tourney') out.tourneys = [...(run.tourneys ?? []), run.boss?.region]
     out.pending = { chain: chainStep(out, node.chain, 'ask') }
@@ -3328,6 +3411,19 @@ export function chooseNode(run, data, index, clock = null) {
   } else if (node.kind === 'daycare') {
     // A Creche: dá para deixar um Pokémon (ou buscar o que está lá) neste andar.
     out.pending = { event: { kind: 'daycare' } }
+  } else if (node.kind === 'act') {
+    // As ações sem batalha: passar o mel, o vaso de frutas, o acampamento e virar a tela (o Inkay).
+    const here = { ...run, route: { ...run.route } }
+    let done = null
+    if (node.act === 'honey') done = slatherHoney(here)
+    else if (node.act === 'berry') done = berryReady(run) ? harvestBerry(here) : plantBerry(here, data)
+    else if (node.act === 'camp') done = campMeal(here, campMeal(here, 'curry') ? 'curry' : 'sandwich')
+    else if (node.act === 'flip') done = flipScreen(here)
+    if (done) for (const k of ['honey', 'honeyLeg', 'berry', 'harvested', 'stash', 'bag', 'tokens', 'campLeg', 'meal', 'team', 'flip']) if (done[k] !== here[k]) out[k] = done[k]
+    out.pending = { event: { kind: 'act', act: node.act, ...(node.act === 'berry' ? { harvest: berryReady(run) } : {}), ...(node.act === 'camp' && done ? { meal: done.meal.kind } : {}) } }
+  } else if (node.kind === 'visit') {
+    // Um lugar da cidade (a troca, a loja de departamentos, o cassino, o tutor...): o que dá para fazer nele fica neste andar.
+    out.pending = { event: { kind: 'visit', place: node.place } }
   } else if (node.kind === 'safari') {
     out.money = run.money - SAFARI_FEE
     out.safaris = (run.safaris ?? 0) + 1
@@ -3495,7 +3591,8 @@ export function encounterFor(data, floor, rand, boss = null, wild = false, node 
       // O chefe sem treinador: Mega (WILD_BOSS_ODDS.mega), Gigantamax (gmax) ou, mais raro, um lendário (o resto). Sem
       // Mega nem Gigantamax no nível (os primeiros andares), um Pokémon forte (nunca um lendário fora da vez).
       const want = node?.pick ?? (r < WILD_BOSS_ODDS.mega ? 'mega' : r < WILD_BOSS_ODDS.mega + WILD_BOSS_ODDS.gmax ? 'gmax' : 'legend')
-      const pick = want === 'mega' && megas.length ? 'mega' : want === 'gmax' && gmax.length ? 'gmax' : want === 'legend' ? 'legend' : megas.length ? 'mega' : gmax.length ? 'gmax' : 'strong'
+      const mythics = want === 'mythic' ? MYTHICS.filter((x) => data.species[x]) : []
+      const pick = want === 'mega' && megas.length ? 'mega' : want === 'gmax' && gmax.length ? 'gmax' : want === 'legend' ? 'legend' : want === 'mythic' && mythics.length ? 'mythic' : megas.length ? 'mega' : gmax.length ? 'gmax' : 'strong'
       if (pick === 'mega') {
         id = pickOne(megas, rand)
         const [stone] = pickOne(data.megas[id], rand)
@@ -3503,6 +3600,9 @@ export function encounterFor(data, floor, rand, boss = null, wild = false, node 
       } else if (pick === 'gmax') {
         id = pickOne(gmax, rand)
         extra = { gimmick: 'dmax', title: 'gmax' }
+      } else if (pick === 'mythic') {
+        id = pickOne(mythics, rand)
+        extra = { title: 'legend', mythic: true }
       } else if (pick === 'legend') {
         const legends = Object.entries(data.species).filter(([, info]) => info[2] === 1 || info[2] === 2).map(([k]) => Number(k))
         id = pickOne(legends, rand)
@@ -3969,7 +4069,7 @@ export function winFloor(run, data, after = {}) {
   out.money += money
   out.defeated += foes.length
   // No evento em cadeia, o andar conta uma vez só (na primeira vitória dele).
-  if (!run.chain?.paid) out.floor += 1
+  if (!run.saga?.paid) out.floor += 1
   let drop = null, story = null, scale = false
   if ((kind === 'boss' || kind === 'wildboss') && !fled) out.bosses = (out.bosses ?? 0) + 1
   const region = regionName(data, run)
@@ -4166,7 +4266,7 @@ export function winFloor(run, data, after = {}) {
   const shadowFoe = !fled && (kind === 'trainer' || kind === 'boss') ? foes.find((f) => f.shadow) : null
   const snag = shadowFoe ? { id: shadowFoe.id, level: shadowFoe.level, shadow: SHADOW_PURIFY, ...(shadowFoe.shiny ? { shiny: true } : {}) } : null
   // O evento em cadeia: vencendo, ele continua (o próximo passo) ou acaba (o prêmio).
-  const chainNext = run.chain ? chainAfterWin(out, data, rand, fled) : null
+  const chainNext = run.saga ? chainAfterWin(out, data, rand, fled) : null
   const born = hatch(out, after.captured && (kind === 'wild' || kind === 'wildboss'))
   // O museu revive um fóssil para quem vence o chefe dele (os de lá: Omanyte, Kabuto e Aerodactyl em Pewter...).
   const fossils = run.dungeon && kind === 'dboss' && !born ? (featuresOf(data, run).museum?.[run.dungeon.place] ?? []).filter((id) => data.species[id] && (!run.mono || (speciesOf(data, id)?.[4] ?? []).some((t) => run.mono.includes(t)))) : []
@@ -5563,7 +5663,7 @@ export function applyRepel(run) {
   return { ...out, route: repelled(out, run.route) }
 }
 export function nextFloor(run, data) {
-  const out = { ...run, pending: null, encounter: null, chain: null }
+  const out = { ...run, pending: null, encounter: null, saga: null }
   const rand = dice(out)
   // Chegou na cidade: o estoque do Poké Mart dela e o lugar com batalha perto dela.
   if (townHub(data, out) && out.town?.leg !== legOf(out)) {

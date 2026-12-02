@@ -88,17 +88,17 @@ void main() {
     expect(run['bag']['poke-ball'], 5);
     expect(jsonEncode(FactoryRun.startRun(f, data, 1, 42)), jsonEncode(run));
     // O mesmo que o site sorteia (web-site/src/lib/factoryRun.test.js): a corrida continua de um no outro.
-    expect(run['seed'], 503953318);
+    expect(run['seed'], 4167084944);
     expect(run['team'][0]['ivs'], {'hp': 25, 'atk': 22, 'def': 29, 'spa': 26, 'spd': 17, 'spe': 23});
     expect(run['team'][0]['nature'], 'Docile');
     expect(run['boss'], {'region': 14, 'step': 0});
     expect(run['encounter'], isNull);
     expect(run['route'], {
       'floor': 1, 'biome': 'grass',
-      'options': [{'kind': 'trainer', 'rarity': 'common'}, {'kind': 'wild', 'biome': 'grass', 'rarity': 'common'}],
+      'options': [{'kind': 'wild', 'biome': 'grass', 'rarity': 'common', 'hidden': 'escape-rope'}, {'kind': 'trainer', 'rarity': 'common'}],
     });
     expect(_choose(run, data, 0)['encounter'], {
-      'kind': 'trainer', 'foes': [{'id': 187, 'level': 2, 'iv': 0, 'ev': 3}], 'trainerSeed': 686612017, 'scene': 'grass',
+      'kind': 'wild', 'foes': [{'id': 401, 'level': 2, 'iv': 0, 'ev': 3}], 'biome': 'grass', 'scene': 'grass',
     });
   });
 
@@ -1391,7 +1391,7 @@ void main() {
     final eevee = FactoryRun.teamOf(got).last;
     expect([eevee['id'], eevee['level']], [133, max(5, FactoryRun.foeLevelAt(celadon['floor'] as int))]);
     // O mesmo sorteio do site (IVs e natureza iguais).
-    expect(eevee['ivs'], {'hp': 23, 'atk': 28, 'def': 20, 'spa': 22, 'spd': 15, 'spe': 15});
+    expect(eevee['ivs'], {'hp': 29, 'atk': 23, 'def': 28, 'spa': 20, 'spd': 22, 'spe': 15});
     expect(FactoryRun.townGifts(data, got), isEmpty);
     expect(FactoryRun.takeGift(got, data, 0), isNull);
     final saffron = inTown(red, 'Saffron City');
@@ -1419,7 +1419,7 @@ void main() {
       run = next;
     }
     expect(total, lessThan(400 * FactoryRun.cornerSpin));
-    expect(total, 752);
+    expect(total, 758);
     expect(FactoryRun.cornerPrize({...run, 'gcCoins': 0}, data, 137), isNull);
     final porygon = FactoryRun.cornerPrize({...run, 'gcCoins': 1000}, data, 137)!;
     expect(porygon['gcCoins'], 0);
