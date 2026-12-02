@@ -226,6 +226,9 @@ class FactoryRun {
   /// Nos andares 5, 15, 25...: chance de um chefe sem treinador (Mega, Gigantamax ou lendário).
   static const wildBossChance = 0.4;
 
+  /// O chefe sem treinador sorteado (sem um tipo pedido): a chance de cada um; o lendário é o mais raro.
+  static const wildBossOdds = {'mega': 0.5, 'gmax': 0.35, 'legend': 0.15};
+
   static Json _zero() => {for (final s in stats) s: 0};
   static Json _add(Map? a, Map? b) => {for (final s in stats) s: ((a?[s] as num?) ?? 0).toInt() + ((b?[s] as num?) ?? 0).toInt()};
   static Json _copy(Json j) => jsonDecode(jsonEncode(j)) as Json;
@@ -2380,7 +2383,7 @@ class FactoryRun {
   static const routeEvents = <(String, double, String)>[
     ('wild', 30, 'common'), ('trainer', 26, 'common'), ('event', 14, 'common'),
     ('ace', 9, 'rare'), ('trade', 5, 'rare'), ('merchant', 5, 'rare'), ('center', 3, 'rare'), ('mart', 3, 'rare'),
-    ('daycare', 1.5, 'epic'), ('wildboss', 1, 'legendary'),
+    ('daycare', 1.5, 'epic'), ('boss:mega', 1.2, 'epic'), ('boss:gmax', 0.8, 'epic'), ('boss:legend', 0.3, 'legendary'),
     ('chain:lost', 3, 'rare'), ('chain:tracks', 2, 'epic'), ('chain:treasure', 0.6, 'legendary'),
   ];
   static const cityEvents = <(String, double, String)>[
@@ -2395,10 +2398,19 @@ class FactoryRun {
     if (node?['chain'] != null) return chains[node!['chain']]?.rarity ?? 'epic';
     if (node?['legend'] != null || node?['quest'] == true || node?['mythic'] == true) return 'legendary';
     final kind = node?['kind'];
+    if (node?['pick'] == 'legend') return 'legendary';
     if (node?['raid'] != null || kind == 'grotto' || kind == 'safari' || kind == 'rematch' || node?['roam'] != null || kind == 'wildboss') return 'epic';
     if (kind == 'clue' || node?['call'] != null || kind == 'dungeon' || node?['plot'] != null) return 'rare';
     return routeEvents.where((e) => e.$1 == kind).firstOrNull?.$3 ?? 'common';
   }
+
+  /// O Poké Mart e o Centro da cidade, e o vendedor, o comerciante e a cura da rota: aparecem quantas vezes sair no
+  /// sorteio, mas só dá para usar uma vez em cada cidade (ou rota); usado, não aparece mais nela. Igual ao site.
+  static const onceEvents = ['mart', 'center', 'merchant'];
+  static String _usedKey(Json run, bool city) => '${legOf(run)}:${city ? 'city' : 'route'}';
+
+  /// Os eventos de uma vez só já usados aqui (nesta cidade ou nesta rota).
+  static List usedHere(Json run, bool city) => (run['used'] as Map?)?['key'] == _usedKey(run, city) ? (run['used']['kinds'] as List) : const [];
 
   /// Sorteia os eventos do andar (sem repetir o tipo). Nos 2 primeiros andares, só selvagem e treinador.
   static List<Json> _floorEvents(Json run, FactoryData data, double Function() rand, bool city, String biome) {
@@ -2407,10 +2419,10 @@ class FactoryRun {
     final scared = intimidate.contains(_leadOf(run)?['id']);
     final pool = [
       for (final e in city ? cityEvents : routeEvents)
-        if ((!early || e.$1 == 'wild' || e.$1 == 'trainer') && (e.$1 != 'daycare' || !city || daycareHere(data, run))) (e.$1, e.$1 == 'wild' && scared ? e.$2 / 2 : e.$2, e.$3),
+        if ((!early || e.$1 == 'wild' || e.$1 == 'trainer') && (e.$1 != 'daycare' || !city || daycareHere(data, run)) && !usedHere(run, city).contains(e.$1) && (e.$1 != 'chain:tourney' || !((run['tourneys'] as List?) ?? const []).contains(run['boss']?['region']))) (e.$1, e.$1 == 'wild' && scared ? e.$2 / 2 : e.$2, e.$3),
     ];
     final options = <Json>[];
-    String keyOf(Json o) => o['chain'] != null ? 'chain:${o['chain']}' : '${o['kind']}';
+    String keyOf(Json o) => o['chain'] != null ? 'chain:${o['chain']}' : o['pick'] != null ? 'boss:${o['pick']}' : '${o['kind']}';
     while (options.length < floorEventCount) {
       final left = [for (final e in pool) if (!options.any((o) => keyOf(o) == e.$1)) e];
       if (left.isEmpty) break;
@@ -2428,7 +2440,9 @@ class FactoryRun {
           ? {'kind': kind, 'biome': biome, 'rarity': pick.$3}
           : kind.startsWith('chain:')
               ? {'kind': 'chain', 'chain': kind.substring(6), 'rarity': pick.$3}
-              : {'kind': kind, 'rarity': pick.$3});
+              : kind.startsWith('boss:')
+                  ? {'kind': 'wildboss', 'pick': kind.substring(5), 'rarity': pick.$3}
+                  : {'kind': kind, 'rarity': pick.$3});
     }
     return options;
   }
@@ -3427,6 +3441,8 @@ class FactoryRun {
     // O evento em cadeia: começa no mesmo andar (o andar só conta quando ele acaba).
     if (node['kind'] == 'chain' && chains.containsKey(node['chain'])) {
       out['chain'] = {'id': node['chain']};
+      // O torneio relâmpago: uma vez por região (o prêmio pode ser uma Master Ball).
+      if (node['chain'] == 'tourney') out['tourneys'] = [...((run['tourneys'] as List?) ?? const []), run['boss']?['region']];
       out['pending'] = {'chain': chainStep(out, '${node['chain']}', 'ask')};
       return out;
     }
@@ -3436,6 +3452,8 @@ class FactoryRun {
     out['scene'] = shownScene(run, routeBiomeNow, data);
     // Na cidade, o Poké Mart é a loja dela (o estoque da cidade) e o Centro tem o PC.
     final inCity = run['route']?['town'] == true;
+    // Usou a loja, o comerciante ou a cura: não aparece mais nesta cidade (ou rota).
+    if (onceEvents.contains(node['kind'])) out['used'] = {'key': _usedKey(run, inCity), 'kinds': [...usedHere(run, inCity), node['kind']]};
     final cityShop = (run['town'] as Map?)?['shop'];
     if (node['kind'] == 'mart') {
       out['pending'] = {'mart': true, if (inCity) 'town': true, 'shop': inCity && cityShop != null ? cityShop : _pickShop(rand, data, floor, 10, run['townMap'] == true)};
@@ -3618,17 +3636,37 @@ class FactoryRun {
         final strongMons = [for (final e in data.species.entries) if (_int(e.value[2]) == 0 && _int(e.value[1]) >= 480 && fits(e.key)) e.key];
         id = _pick(strongMons.isNotEmpty ? strongMons : [for (final e in data.species.entries) if (_int(e.value[2]) == 0) e.key], rand);
         extra = {'gimmick': 'tera', 'tera': _pick(teraTypes, rand), 'title': 'tera'};
-      } else if (r < 0.4 && megas.isNotEmpty) {
-        id = _pick(megas, rand);
-        final stone = _pick(data.megas[id]!, rand)[0] as String;
-        extra = {'item': stone, 'gimmick': 'mega', 'title': 'mega'};
-      } else if (r >= 0.4 && r < 0.7 && gmax.isNotEmpty) {
-        id = _pick(gmax, rand);
-        extra = {'gimmick': 'dmax', 'title': 'gmax'};
       } else {
-        final legends = [for (final e in data.species.entries) if (_int(e.value[2]) == 1 || _int(e.value[2]) == 2) e.key];
-        id = _pick(legends, rand);
-        extra = {'title': 'legend'};
+        // O chefe sem treinador: Mega (wildBossOdds mega), Gigantamax (gmax) ou, mais raro, um lendário (o resto). Sem
+        // Mega nem Gigantamax no nível (os primeiros andares), um Pokémon forte (nunca um lendário fora da vez).
+        final want = node?['pick'] ?? (r < wildBossOdds['mega']! ? 'mega' : r < wildBossOdds['mega']! + wildBossOdds['gmax']! ? 'gmax' : 'legend');
+        final pick = want == 'mega' && megas.isNotEmpty
+            ? 'mega'
+            : want == 'gmax' && gmax.isNotEmpty
+                ? 'gmax'
+                : want == 'legend'
+                    ? 'legend'
+                    : megas.isNotEmpty
+                        ? 'mega'
+                        : gmax.isNotEmpty
+                            ? 'gmax'
+                            : 'strong';
+        if (pick == 'mega') {
+          id = _pick(megas, rand);
+          final stone = _pick(data.megas[id]!, rand)[0] as String;
+          extra = {'item': stone, 'gimmick': 'mega', 'title': 'mega'};
+        } else if (pick == 'gmax') {
+          id = _pick(gmax, rand);
+          extra = {'gimmick': 'dmax', 'title': 'gmax'};
+        } else if (pick == 'legend') {
+          final legends = [for (final e in data.species.entries) if (_int(e.value[2]) == 1 || _int(e.value[2]) == 2) e.key];
+          id = _pick(legends, rand);
+          extra = {'title': 'legend'};
+        } else {
+          final strongMons = [for (final e in data.species.entries) if (_int(e.value[2]) == 0 && _int(e.value[1]) >= 480 && fits(e.key)) e.key];
+          id = _pick(strongMons.isNotEmpty ? strongMons : [for (final e in data.species.entries) if (_int(e.value[2]) == 0) e.key], rand);
+          extra = {'title': 'strong'};
+        }
       }
       // O lendário do lugar e o que dorme no caminho vêm na forma deles (o Gyarados vermelho é Gyarados, o Snorlax é Snorlax).
       final lvl = math.max(_bossLevel(data, floor, id, level + 3), node?['legend'] != null ? minLevelOf(data, id) : 0) + (node?['raid'] != null ? 2 * _int(node!['stars'] ?? 1) : 0);

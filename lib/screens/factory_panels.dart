@@ -2501,6 +2501,10 @@ const _nodeInfo = <String, (String, String, String)>{
   'merchant': ('🧳', 'Comerciante viajante', 'Pouca coisa, mas sempre um item raro na mochila (sem batalha).'),
   'daycare': ('🏡', 'Creche', 'Deixe um Pokémon (ganha um nível por andar e, depois de um tempo, aparece um ovo) ou busque o que está lá.'),
   'chain': ('✨', 'Evento', ''),
+  // O chefe sem treinador sorteado no andar: Mega e Gigantamax (épicos) e o lendário (o mais raro). Igual ao site.
+  'bossmega': ('💠', 'Mega selvagem', 'Um Pokémon Mega Evoluído, forte; dá para capturar (e fica com a Mega Pedra).'),
+  'bossgmax': ('🔴', 'Gigantamax selvagem', 'Um Pokémon Gigantamax, forte; dá para capturar.'),
+  'bosslegend': ('🐉', 'Lendário selvagem', 'Um Pokémon lendário, muito forte; dá para capturar.'),
   'center': ('⛺', 'Parada para descanso', 'Alguém do caminho cura o time todo, até quem desmaiou (sem batalha).'),
   'event': ('❓', 'Evento', 'Itens, dinheiro, frutas ou uma ficha de Move Tutor (sem batalha).'),
   'trade': ('🔁', 'Troca', 'Alguém da rota troca um Pokémon com você: o que vem chega 3 níveis acima (com o item de quem foi) e ganha mais XP.'),
@@ -6685,7 +6689,7 @@ class _FactoryScreenState extends State<FactoryScreen> {
                             ? _roamInfo
                             : node['plot'] != null
                             ? _plotInfo
-                            : _hmPathInfo(node) ?? (node['quest'] == true ? ('🌟', _lairName(node['legend']), _questHelp) : node['legend'] != null ? _legendInfo : (town ? _nodeInfo['town${'${node['kind']}'[0].toUpperCase()}${'${node['kind']}'.substring(1)}'] : null) ?? _nodeInfo[node['kind']] ?? _nodeInfo['wild']!);
+                            : _hmPathInfo(node) ?? (node['quest'] == true ? ('🌟', _lairName(node['legend']), _questHelp) : node['legend'] != null ? _legendInfo : (node['pick'] != null ? _nodeInfo['boss${node['pick']}'] : null) ?? (town ? _nodeInfo['town${'${node['kind']}'[0].toUpperCase()}${'${node['kind']}'.substring(1)}'] : null) ?? _nodeInfo[node['kind']] ?? _nodeInfo['wild']!);
                 final placeLegend = node['placeLegend'] == true || node['routeLegend'] == true;
                 final b = _hmPathInfo(node) != null || node['quest'] == true ? null : _biomeInfo[node['biome']];
                 final isBoss = node['kind'] == 'boss';

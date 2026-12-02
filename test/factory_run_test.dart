@@ -500,6 +500,29 @@ void main() {
     expect(bags[1]!['x-sp-atk'], 1);
   });
 
+  test('loja, Centro e cura: uma vez por cidade (ou rota); o lendário selvagem é o mais raro (igual ao site)', () {
+    final red = gameOf('Red/Blue');
+    final city = {...FactoryRun.startRun(FactoryRun.empty(), data, 1, 42)!, 'floor': 14, 'leg': 1, 'encounter': null, 'pending': null, 'boss': {'region': red, 'step': 1}};
+    final route = FactoryRun.routeOptions(city, data, League.seededRandom(1));
+    final used = FactoryRun.chooseNode({...city, 'route': {...route, 'options': [{'kind': 'mart'}]}}, data, 0);
+    expect(used['used'], {'key': '${FactoryRun.legOf(city)}:city', 'kinds': ['mart']});
+    final both = FactoryRun.chooseNode({...used, 'pending': null, 'route': {...route, 'options': [{'kind': 'center'}]}}, data, 0);
+    expect(both['used']['kinds'], ['mart', 'center']);
+    for (var s = 1; s <= 60; s++) {
+      final r = FactoryRun.routeOptions({...city, 'seed': s, 'floor': 15, 'used': both['used']}, data, League.seededRandom(s));
+      expect((r['options'] as List).any((o) => o['kind'] == 'mart' || o['kind'] == 'center'), isFalse);
+    }
+    expect(FactoryRun.usedHere({...city, 'floor': 5, 'used': both['used']}, false), isEmpty);
+    expect(FactoryRun.wildBossOdds['legend']!, lessThan(FactoryRun.wildBossOdds['gmax']!));
+    expect(FactoryRun.rarityOf({'kind': 'wildboss', 'pick': 'legend'}), 'legendary');
+    // O torneio relâmpago: uma vez por região.
+    final t = FactoryRun.chooseNode({...city, 'route': {...route, 'options': [{'kind': 'chain', 'chain': 'tourney'}]}}, data, 0);
+    expect(t['tourneys'], [red]);
+    for (var s = 1; s <= 80; s++) {
+      expect((FactoryRun.routeOptions({...city, 'seed': s, 'floor': 15, 'tourneys': t['tourneys']}, data, League.seededRandom(s))['options'] as List).any((o) => o['chain'] == 'tourney'), isFalse);
+    }
+  });
+
   test('rodada 18 igual ao site (test/fixtures/round18.json): os eventos em cadeia, até acabar', () {
     final expected = jsonDecode(File('test/fixtures/round18.json').readAsStringSync()) as List;
     Object? norm(Object? v) => jsonDecode(jsonEncode(v));

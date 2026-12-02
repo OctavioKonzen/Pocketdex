@@ -2981,3 +2981,31 @@ describe('personalidade dos chefes', () => {
     expect(bags[1]['x-sp-atk']).toBe(1)
   })
 })
+
+describe('loja, Centro e cura: uma vez por cidade (ou rota)', () => {
+  it('usado, não aparece mais ali; na próxima cidade, volta; o chefe sem treinador: Mega, Gigantamax e o lendário mais raro (igual ao app)', async () => {
+    const F = await import('./factoryRun')
+    const red = data.bosses.findIndex((b) => b.game === 'Red/Blue')
+    const city = { ...F.startRun(F.emptyFactory(), data, 1, 42), floor: 14, leg: 1, encounter: null, pending: null, boss: { region: red, step: 1 } }
+    const route = F.routeOptions(city, data, seededRandom(1))
+    const used = F.chooseNode({ ...city, route: { ...route, options: [{ kind: 'mart' }] } }, data, 0)
+    expect(used.used).toEqual({ key: `${F.legOf(city)}:city`, kinds: ['mart'] })
+    const both = F.chooseNode({ ...used, pending: null, route: { ...route, options: [{ kind: 'center' }] } }, data, 0)
+    expect(both.used.kinds).toEqual(['mart', 'center'])
+    for (let s = 1; s <= 60; s++) {
+      const r = F.routeOptions({ ...city, seed: s, floor: 15, used: both.used }, data, seededRandom(s))
+      expect(r.options.some((o) => o.kind === 'mart' || o.kind === 'center')).toBe(false)
+    }
+    // Na rota (outro lugar), o vendedor e a cura continuam podendo aparecer.
+    expect(F.usedHere({ ...city, floor: 5, used: both.used }, false)).toEqual([])
+    expect(F.WILD_BOSS_ODDS.legend).toBeLessThan(F.WILD_BOSS_ODDS.gmax)
+    expect(F.WILD_BOSS_ODDS.legend).toBeLessThan(F.WILD_BOSS_ODDS.mega)
+    expect(F.rarityOf({ kind: 'wildboss', pick: 'legend' })).toBe('legendary')
+    expect(F.rarityOf({ kind: 'wildboss', pick: 'mega', rarity: 'epic' })).toBe('epic')
+    // O torneio relâmpago: uma vez por região.
+    const t = F.chooseNode({ ...city, route: { ...route, options: [{ kind: 'chain', chain: 'tourney' }] } }, data, 0)
+    expect(t.tourneys).toEqual([red])
+    for (let s = 1; s <= 80; s++) expect(F.routeOptions({ ...city, seed: s, floor: 15, tourneys: t.tourneys }, data, seededRandom(s)).options.some((o) => o.chain === 'tourney')).toBe(false)
+    expect(Array.from({ length: 80 }, (_, s) => F.routeOptions({ ...city, seed: s + 1, floor: 15 }, data, seededRandom(s + 1)).options.some((o) => o.chain === 'tourney')).some(Boolean)).toBe(true)
+  })
+})

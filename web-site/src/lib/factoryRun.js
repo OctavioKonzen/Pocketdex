@@ -97,6 +97,8 @@ export const ROTATION_REGIONS = ['Unova']
 export const BOSS_EVERY = 10
 /** Nos andares 5, 15, 25...: chance de um chefe sem treinador (Mega, Gigantamax ou lendário). */
 export const WILD_BOSS_CHANCE = 0.4
+/** O chefe sem treinador sorteado (sem um tipo pedido): a chance de cada um; o lendário é o mais raro. */
+export const WILD_BOSS_ODDS = { mega: 0.5, gmax: 0.35, legend: 0.15 }
 
 const zero = () => Object.fromEntries(STATS.map((s) => [s, 0]))
 const addStats = (a, b) => Object.fromEntries(STATS.map((s) => [s, (a?.[s] ?? 0) + (b?.[s] ?? 0)]))
@@ -2895,7 +2897,7 @@ export const RARITIES = ['common', 'rare', 'epic', 'legendary']
 export const ROUTE_EVENTS = [
   ['wild', 30, 'common'], ['trainer', 26, 'common'], ['event', 14, 'common'],
   ['ace', 9, 'rare'], ['trade', 5, 'rare'], ['merchant', 5, 'rare'], ['center', 3, 'rare'], ['mart', 3, 'rare'],
-  ['daycare', 1.5, 'epic'], ['wildboss', 1, 'legendary'],
+  ['daycare', 1.5, 'epic'], ['boss:mega', 1.2, 'epic'], ['boss:gmax', 0.8, 'epic'], ['boss:legend', 0.3, 'legendary'],
   ['chain:lost', 3, 'rare'], ['chain:tracks', 2, 'epic'], ['chain:treasure', 0.6, 'legendary'],
 ]
 export const CITY_EVENTS = [
@@ -2908,26 +2910,35 @@ export function rarityOf(node) {
   if (node?.rarity) return node.rarity
   if (node?.chain) return CHAINS[node.chain]?.rarity ?? 'epic'
   if (node?.legend != null || node?.quest || node?.mythic) return 'legendary'
+  if (node?.pick === 'legend') return 'legendary'
   if (node?.raid || node?.kind === 'grotto' || node?.kind === 'safari' || node?.kind === 'rematch' || node?.roam || node?.kind === 'wildboss') return 'epic'
   if (node?.kind === 'clue' || node?.call || node?.kind === 'dungeon' || node?.plot) return 'rare'
   return ROUTE_EVENTS.find(([k]) => k === node?.kind)?.[2] ?? 'common'
 }
+/**
+ * O Poké Mart e o Centro da cidade, e o vendedor, o comerciante e a cura da rota: aparecem quantas vezes sair no
+ * sorteio, mas só dá para usar uma vez em cada cidade (ou rota); usado, não aparece mais nela. Igual ao app.
+ */
+export const ONCE_EVENTS = ['mart', 'center', 'merchant']
+const usedKey = (run, city) => `${legOf(run)}:${city ? 'city' : 'route'}`
+/** Os eventos de uma vez só já usados aqui (nesta cidade ou nesta rota). */
+export const usedHere = (run, city) => (run.used?.key === usedKey(run, city) ? run.used.kinds : [])
 /** Sorteia os eventos do andar (sem repetir o tipo). Nos 2 primeiros andares, só selvagem e treinador. */
 function floorEvents(run, data, rand, city, biome) {
   const early = run.floor <= 2
   // Intimidate em quem vai na frente: os selvagens fogem mais (aparecem menos).
   const scared = INTIMIDATE.includes(leadOf(run)?.id)
   const pool = (city ? CITY_EVENTS : ROUTE_EVENTS)
-    .filter(([kind]) => (!early || kind === 'wild' || kind === 'trainer') && (kind !== 'daycare' || !city || daycareHere(data, run)))
+    .filter(([kind]) => (!early || kind === 'wild' || kind === 'trainer') && (kind !== 'daycare' || !city || daycareHere(data, run)) && !usedHere(run, city).includes(kind) && (kind !== 'chain:tourney' || !(run.tourneys ?? []).includes(run.boss?.region)))
     .map(([kind, w, rarity]) => [kind, kind === 'wild' && scared ? w / 2 : w, rarity])
   const options = []
-  const keyOf = (o) => (o.chain ? `chain:${o.chain}` : o.kind)
+  const keyOf = (o) => (o.chain ? `chain:${o.chain}` : o.pick ? `boss:${o.pick}` : o.kind)
   while (options.length < FLOOR_EVENTS) {
     const left = pool.filter(([kind]) => !options.some((o) => keyOf(o) === kind))
     if (!left.length) break
     let roll = rand() * left.reduce((sum, [, w]) => sum + w, 0)
     const [kind, , rarity] = left.find(([, w]) => (roll -= w) < 0) ?? left[left.length - 1]
-    options.push(kind === 'wild' ? { kind, biome, rarity } : kind.startsWith('chain:') ? { kind: 'chain', chain: kind.slice(6), rarity } : { kind, rarity })
+    options.push(kind === 'wild' ? { kind, biome, rarity } : kind.startsWith('chain:') ? { kind: 'chain', chain: kind.slice(6), rarity } : kind.startsWith('boss:') ? { kind: 'wildboss', pick: kind.slice(5), rarity } : { kind, rarity })
   }
   return options
 }
@@ -3295,6 +3306,8 @@ export function chooseNode(run, data, index, clock = null) {
   // O evento em cadeia: começa no mesmo andar (o andar só conta quando ele acaba).
   if (node.kind === 'chain' && CHAINS[node.chain]) {
     out.chain = { id: node.chain }
+    // O torneio relâmpago: uma vez por região (o prêmio pode ser uma Master Ball).
+    if (node.chain === 'tourney') out.tourneys = [...(run.tourneys ?? []), run.boss?.region]
     out.pending = { chain: chainStep(out, node.chain, 'ask') }
     return out
   }
@@ -3304,6 +3317,8 @@ export function chooseNode(run, data, index, clock = null) {
   out.scene = shownScene(run, run.route.biome ?? 'grass', data)
   // Na cidade, o Poké Mart é a loja dela (o estoque da cidade) e o Centro tem o PC.
   const inCity = Boolean(run.route?.town)
+  // Usou a loja, o comerciante ou a cura: não aparece mais nesta cidade (ou rota).
+  if (ONCE_EVENTS.includes(node.kind)) out.used = { key: usedKey(run, inCity), kinds: [...usedHere(run, inCity), node.kind] }
   if (node.kind === 'mart') out.pending = { mart: true, ...(inCity ? { town: true } : {}), shop: inCity && run.town?.shop ? run.town.shop : pickShop(rand, data, run.floor, 10, Boolean(run.townMap)) }
   else if (node.kind === 'merchant') {
     // O comerciante ambulante: poucas coisas, mas sempre um item raro (o da mochila dele).
@@ -3476,17 +3491,27 @@ export function encounterFor(data, floor, rand, boss = null, wild = false, node 
       const strongMons = Object.entries(data.species).filter(([k, info]) => info[2] === 0 && info[1] >= 480 && fits(Number(k))).map(([k]) => Number(k))
       id = pickOne(strongMons.length ? strongMons : Object.keys(data.species).map(Number).filter((k) => data.species[k][2] === 0), rand)
       extra = { gimmick: 'tera', tera: pickOne(TERA_TYPES, rand), title: 'tera' }
-    } else if (r < 0.4 && megas.length) {
-      id = pickOne(megas, rand)
-      const [stone] = pickOne(data.megas[id], rand)
-      extra = { item: stone, gimmick: 'mega', title: 'mega' }
-    } else if (r >= 0.4 && r < 0.7 && gmax.length) {
-      id = pickOne(gmax, rand)
-      extra = { gimmick: 'dmax', title: 'gmax' }
     } else {
-      const legends = Object.entries(data.species).filter(([, info]) => info[2] === 1 || info[2] === 2).map(([k]) => Number(k))
-      id = pickOne(legends, rand)
-      extra = { title: 'legend' }
+      // O chefe sem treinador: Mega (WILD_BOSS_ODDS.mega), Gigantamax (gmax) ou, mais raro, um lendário (o resto). Sem
+      // Mega nem Gigantamax no nível (os primeiros andares), um Pokémon forte (nunca um lendário fora da vez).
+      const want = node?.pick ?? (r < WILD_BOSS_ODDS.mega ? 'mega' : r < WILD_BOSS_ODDS.mega + WILD_BOSS_ODDS.gmax ? 'gmax' : 'legend')
+      const pick = want === 'mega' && megas.length ? 'mega' : want === 'gmax' && gmax.length ? 'gmax' : want === 'legend' ? 'legend' : megas.length ? 'mega' : gmax.length ? 'gmax' : 'strong'
+      if (pick === 'mega') {
+        id = pickOne(megas, rand)
+        const [stone] = pickOne(data.megas[id], rand)
+        extra = { item: stone, gimmick: 'mega', title: 'mega' }
+      } else if (pick === 'gmax') {
+        id = pickOne(gmax, rand)
+        extra = { gimmick: 'dmax', title: 'gmax' }
+      } else if (pick === 'legend') {
+        const legends = Object.entries(data.species).filter(([, info]) => info[2] === 1 || info[2] === 2).map(([k]) => Number(k))
+        id = pickOne(legends, rand)
+        extra = { title: 'legend' }
+      } else {
+        const strongMons = Object.entries(data.species).filter(([k, info]) => info[2] === 0 && info[1] >= 480 && fits(Number(k))).map(([k]) => Number(k))
+        id = pickOne(strongMons.length ? strongMons : Object.keys(data.species).map(Number).filter((k) => data.species[k][2] === 0), rand)
+        extra = { title: 'strong' }
+      }
     }
     // O lendário do lugar e o que dorme no caminho vêm na forma deles (o Gyarados vermelho é Gyarados, o Snorlax é Snorlax).
     const lvl = Math.max(bossLevel(data, floor, id, level + 3), node?.legend != null ? minLevelOf(data, id) : 0) + (node?.raid ? 2 * (node.stars ?? 1) : 0)

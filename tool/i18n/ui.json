@@ -16153,5 +16153,41 @@
   "fr": "🔄 Change souvent",
   "es": "🔄 Cambia mucho",
   "pt": "🔄 Troca muito"
+ },
+ "Mega selvagem": {
+  "en": "Wild Mega",
+  "fr": "Méga sauvage",
+  "es": "Mega salvaje",
+  "pt": "Mega selvagem"
+ },
+ "Um Pokémon Mega Evoluído, forte; dá para capturar (e fica com a Mega Pedra).": {
+  "en": "A strong Mega Evolved Pokémon; you can catch it (and keep the Mega Stone).",
+  "fr": "Un Pokémon Méga-Évolué et puissant ; vous pouvez le capturer (et garder la Méga-Gemme).",
+  "es": "Un Pokémon Megaevolucionado y fuerte; puedes capturarlo (y quedarte con la Megapiedra).",
+  "pt": "Um Pokémon Mega Evoluído, forte; dá para capturar (e fica com a Mega Pedra)."
+ },
+ "Gigantamax selvagem": {
+  "en": "Wild Gigantamax",
+  "fr": "Gigamax sauvage",
+  "es": "Gigamax salvaje",
+  "pt": "Gigantamax selvagem"
+ },
+ "Um Pokémon Gigantamax, forte; dá para capturar.": {
+  "en": "A strong Gigantamax Pokémon; you can catch it.",
+  "fr": "Un Pokémon Gigamax puissant ; vous pouvez le capturer.",
+  "es": "Un Pokémon Gigamax fuerte; puedes capturarlo.",
+  "pt": "Um Pokémon Gigantamax, forte; dá para capturar."
+ },
+ "Lendário selvagem": {
+  "en": "Wild Legendary",
+  "fr": "Légendaire sauvage",
+  "es": "Legendario salvaje",
+  "pt": "Lendário selvagem"
+ },
+ "Um Pokémon lendário, muito forte; dá para capturar.": {
+  "en": "A very strong Legendary Pokémon; you can catch it.",
+  "fr": "Un Pokémon légendaire très puissant ; vous pouvez le capturer.",
+  "es": "Un Pokémon legendario muy fuerte; puedes capturarlo.",
+  "pt": "Um Pokémon lendário, muito forte; dá para capturar."
  }
 }
