@@ -1,0 +1,151 @@
+POCKETDEX — TODOS OS EVENTOS DO ANDAR
+=====================================
+
+COMO O SORTEIO FUNCIONA
+-----------------------
+- Todo andar da rota e da cidade tem 3 caminhos diferentes (nos 2 primeiros andares, só selvagem e treinador).
+- Cada caminho sorteia em DUAS etapas:
+    1º a RARIDADE:  Comum 64% · Raro 25% · Épico 10% · Lendário 1%
+    2º o EVENTO dentro da raridade, pelo peso de cada um (a % abaixo é quando todos dão para aparecer ali;
+       os que não dão, por exemplo a pesca sem vara, saem da conta e os outros ficam com a parte deles).
+- Se a raridade sorteada não tem nenhum evento possível ali, desce para a de baixo (Lendário → Épico → Raro → Comum).
+- Não existe mais o botão AÇÕES: tudo o que ficava nele virou evento do sorteio (ou foi para a Bolsa).
+- USO ÚNICO: Poké Mart e Centro da cidade; vendedor, comerciante e parada para descanso da rota. Usou, não aparece
+  mais naquela cidade (ou rota).
+- Os lugares da cidade (troca do morador, loja de departamentos, Game Corner, tutor, Funfest, concurso, ovo
+  misterioso, presentes, laboratório): você entra, faz o que quiser lá e toca em SAIR (o andar conta ao sair).
+- Sempre aparecem na cidade, fora do sorteio, até serem usados: 🎁 Presente da cidade e 🦴 Laboratório (com fóssil).
+
+
+=====================================================================
+NA ROTA
+=====================================================================
+COMUM — 64% de cada caminho
+  🌿 Pokémon selvagem                                   peso  40 · 34.8% da raridade · ~22.26% do caminho
+  🧢 Treinador                                          peso  35 · 30.4% da raridade · ~19.48% do caminho
+  ❓ Evento (itens, dinheiro, frutas ou uma escolha)    peso  20 · 17.4% da raridade · ~11.13% do caminho
+  🎣 Lugar de pesca (com vara, onde tem água)           peso  10 ·  8.7% da raridade · ~5.57% do caminho
+  🌳 Árvore para sacudir (Headbutt)                     peso  10 ·  8.7% da raridade · ~5.57% do caminho
+
+RARO — 25% de cada caminho
+  💪 Treinador forte                                    peso  30 · 17.1% da raridade · ~4.29% do caminho
+  🔁 Troca                                              peso  15 ·  8.6% da raridade · ~2.14% do caminho
+  🧳 Comerciante viajante (uso único)                   peso  15 ·  8.6% da raridade · ~2.14% do caminho
+  🐾 Pokémon fugido (cadeia)                            peso  15 ·  8.6% da raridade · ~2.14% do caminho
+  ⛺ Parada para descanso (uso único)                   peso  10 ·  5.7% da raridade · ~1.43% do caminho
+  🎒 Vendedor ambulante (uso único)                     peso  10 ·  5.7% da raridade · ~1.43% do caminho
+  🍯 Árvore de mel                                      peso  10 ·  5.7% da raridade · ~1.43% do caminho
+  🌱 Canteiro de frutas                                 peso  10 ·  5.7% da raridade · ~1.43% do caminho
+  📶 Mato que se mexe (Poké Radar)                      peso  10 ·  5.7% da raridade · ~1.43% do caminho
+  🍛 Acampamento (com Sitrus/Lum Berry)                 peso  10 ·  5.7% da raridade · ~1.43% do caminho
+  🚲 Bicicleta                                          peso  10 ·  5.7% da raridade · ~1.43% do caminho
+  ✂️ Árvore pequena (Cut)                              peso  10 ·  5.7% da raridade · ~1.43% do caminho
+  🪨 Rocha rachada (Rock Smash)                         peso  10 ·  5.7% da raridade · ~1.43% do caminho
+  💪 Pedra grande (Strength)                            peso  10 ·  5.7% da raridade · ~1.43% do caminho
+
+ÉPICO — 10% de cada caminho
+  👣 Pegadas misteriosas (cadeia)                       peso  30 · 40.0% da raridade · ~4.00% do caminho
+  🏡 Creche                                             peso  25 · 33.3% da raridade · ~3.33% do caminho
+  🗺️ Mapa do tesouro (cadeia)                          peso  20 · 26.7% da raridade · ~2.67% do caminho
+
+LENDÁRIO — 1% de cada caminho
+  💠 Mega selvagem                                      peso  50 · 37.0% da raridade · ~0.37% do caminho
+  🔴 Gigantamax selvagem                                peso  50 · 37.0% da raridade · ~0.37% do caminho
+  🐉 Lendário selvagem                                  peso  25 · 18.5% da raridade · ~0.19% do caminho
+  ✨ Mítico selvagem                                    peso  10 ·  7.4% da raridade · ~0.07% do caminho
+
+
+=====================================================================
+NA CIDADE
+=====================================================================
+COMUM — 64% de cada caminho
+  🛒 Poké Mart (uso único na cidade)                    peso  30 · 28.6% da raridade · ~18.29% do caminho
+  🏥 Centro Pokémon (uso único na cidade)               peso  30 · 28.6% da raridade · ~18.29% do caminho
+  🧢 Treinador                                          peso  25 · 23.8% da raridade · ~15.24% do caminho
+  🌿 Pokémon selvagem                                   peso  10 ·  9.5% da raridade · ~6.10% do caminho
+  ❓ Evento                                             peso  10 ·  9.5% da raridade · ~6.10% do caminho
+
+RARO — 25% de cada caminho
+  💪 Treinador forte                                    peso  25 · 16.7% da raridade · ~4.17% do caminho
+  🏡 Creche (onde tem)                                  peso  20 · 13.3% da raridade · ~3.33% do caminho
+  🔁 Troca                                              peso  15 · 10.0% da raridade · ~2.50% do caminho
+  🧳 Comerciante viajante (uso único)                   peso  15 · 10.0% da raridade · ~2.50% do caminho
+  🔁 Troca do morador                                   peso  15 · 10.0% da raridade · ~2.50% do caminho
+  🏬 Loja de departamentos (onde tem)                   peso  15 · 10.0% da raridade · ~2.50% do caminho
+  🎰 Game Corner (onde tem)                             peso  15 · 10.0% da raridade · ~2.50% do caminho
+  🧓 Casa do tutor (onde tem)                           peso  15 · 10.0% da raridade · ~2.50% do caminho
+  🎪 Missão da Funfest                                  peso  15 · 10.0% da raridade · ~2.50% do caminho
+
+ÉPICO — 10% de cada caminho
+  🏆 Torneio relâmpago (cadeia, 1× por região)          peso  40 · 40.0% da raridade · ~4.00% do caminho
+  🎀 Concurso Pokémon                                   peso  30 · 30.0% da raridade · ~3.00% do caminho
+  ❔ Ovo misterioso                                     peso  30 · 30.0% da raridade · ~3.00% do caminho
+
+LENDÁRIO — 1% de cada caminho
+  (nenhum na cidade: cai para Épico)
+
+=====================================================================
+EVENTOS ESPECIAIS (FORA DO SORTEIO)
+=====================================================================
+  🌟 Covil do lendário (missão) .. 2ª bifurcação, com todas as pistas
+  👑 Lendário da região .......... na rota para a Liga (2ª bifurcação)
+  🔴💎 Reide Dynamax / Tera ....... Galar e Paldea, última bifurcação (35%, 1× por rota)
+  🕳️ Hidden Grotto ............... rotas de mato, 2ª bifurcação (35%, 1× por rota)
+  🦒 Safari Zone ................. só nas rotas que têm Safari
+  🏆 Revanche do Campeão ......... depois de virar Campeão, 1ª bifurcação
+  ⚡ Lendário que foge ........... 1ª bifurcação
+  🐉 Chefe sem treinador ......... 2ª bifurcação (40%): Mega 50% · Gigantamax 35% · lendário 15%
+  🔍 Pista do lendário ........... 1ª ou 3ª bifurcação (50%)
+  📞 Ligação do Pokégear ......... 1ª bifurcação (30%)
+  🕳️ Lugares (cavernas, floresta, mar, base vilã, balsa...) nas bifurcações
+  ⚔️ Rival de surpresa / 🚀 Jessie e James / ☄️ Chuva de meteoros (2%) / 💤 Snorlax no caminho: tomam o andar
+  💖 Cura de sorte: 1% das vitórias
+
+DENTRO DAS CAVERNAS ESCURAS: 2 caminhos sem Flash (escondidos), 3 com Flash.
+
+O QUE MUDA A BATALHA: Alfa, Dominante (Alola), Ultra Beast (Alola), Battle Frontier, Black City/White Forest,
+Sombrio (Orre), Rotação, dupla de treinadores, hordas, surto do dia, personalidade do chefe.
+
+
+=====================================================================
+EVENTOS EM CADEIA
+=====================================================================
+  🐾 Pokémon fugido (RARO): ajudar → batalha → item → (40%) batalha amistosa → dinheiro.
+  👣 Pegadas misteriosas (ÉPICO): selvagem raro, ou toca → Pokémon com habilidade oculta ou ninho com ovo.
+  🗺️ Mapa do tesouro (ÉPICO): cavar → tesouro pequeno (40%), guardião → baú grande (35%) ou pista → baú grande (25%).
+  🏆 Torneio relâmpago (ÉPICO, cidade, 1× por região): até 3 lutas sem curar; vencendo as 3, prêmio grande.
+
+
+=====================================================================
+NA BOLSA (NÃO SÃO EVENTOS)
+=====================================================================
+  🧴 Repelente · 🎲 Sortear o caminho de novo · 📷 Álbum da corrida
+
+SÓ UM AVISO NA TELA
+  🙃 Inkay no nível: "Vire a tela! O Inkay evolui na próxima vitória." (evolui sozinho na próxima vitória)
+
+
+=====================================================================
+EVENTOS COMEMORATIVOS (FORA DA CORRIDA, NA ABA MISSÕES)
+=====================================================================
+Enquanto o evento está no ar, dá para resgatar o shiny dele: vira inicial shiny e já dá para começar com ele.
+Uma vez por evento a cada ano; precisa já ter o primeiro inicial. As datas são as do país do aparelho.
+  🎆 Ano Novo .................. 31/12 a 7/1 ..................... Eevee
+  🧧 Ano Novo Lunar ............ 3 dias antes a 7 depois (muda todo ano) .. Dratini
+  💘 Dia dos Namorados ......... 10/2 a 16/2 (Brasil: 9/6 a 15/6) .. Luvdisc
+  🎂 Dia do Pokémon ............ 24/2 a 2/3 ...................... Mew
+  🐣 Páscoa .................... a semana até a Páscoa (ortodoxa na Grécia, Rússia...) .. Togepi
+  🌍 Dia da Terra .............. 18/4 a 25/4 ..................... Celebi
+  🎏 Dia das Crianças .......... 29/5 a 4/6 (Japão e Coreia 2/5 a 8/5; Brasil 9/10 a 15/10;
+                                  México 27/4 a 3/5; Turquia 20/4 a 26/4; Índia 11/11 a 17/11) .. Magikarp
+  🎬 Filme de verão ............ 10/7 a 24/7 ..................... Jirachi
+  ⚡ Pikachu Outbreak .......... 8/8 a 14/8 ...................... Pichu
+  🏆 Campeonato Mundial ........ 20/8 a 31/8 ..................... Gible
+  🎃 Halloween ................. 25/10 a 2/11 .................... Gastly
+  🆕 Lançamento dos jogos novos  15/11 a 25/11 ................... Beldum
+  🎄 Natal ..................... 15/12 a 30/12 ................... Delibird
+
+SHINY GARANTIDO DOS JOGOS
+  🔴 Gyarados vermelho: Lake of Rage (Gold/Silver, Crystal, HeartGold/SoulSilver)
+  ✨ Haxorus: Nature Preserve, em Mistralton (Black 2/White 2)
+  ❔ Ovo misterioso: Creche de Goldenrod (Crystal), choca Pichu, Cleffa, Igglybuff, Tyrogue, Smoochum, Elekid ou Magby; 14% shiny
