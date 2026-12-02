@@ -2053,14 +2053,17 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
                   : moveAnim(e.slug, e.type, e.category);
           final variant = entry is List ? (entry[2] as num).toInt() : 0;
           // A animação nova (como no Black & White): câmera, fases, efeitos desenhados saindo da boca ou da frente.
-          if (_fxReady && AppSettings.instance.battleAnims) {
+          // (Só com os Pokémon no lugar do port: sem o sprite animado de um deles, eles ficam onde ficavam antes e o
+          // golpe novo, que mira o lugar do port, erraria o alvo. Aí vai a animação de antes, que mira onde eles estão.)
+          final near = _form[0] ?? _b.teams[0][_active[0]].id, far = _form[1] ?? _b.teams[1][_active[1]].id;
+          if (_fxReady && AppSettings.instance.battleAnims && _portStage(near, far, _b.teams[0][_active[0]].shiny, _b.teams[1][_active[1]].shiny) != null) {
             final p = BattleFx.plan(
               slug: e.slug,
               type: e.type,
               category: e.category,
               from: e.side,
-              near: _form[0] ?? _b.teams[0][_active[0]].id,
-              far: _form[1] ?? _b.teams[1][_active[1]].id,
+              near: near,
+              far: far,
               self: self,
               entry: entry is List ? entry : null,
               seed: _turnNo,
