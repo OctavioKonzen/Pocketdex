@@ -3,7 +3,8 @@ POCKETDEX — TODOS OS EVENTOS DO ANDAR
 
 COMO O SORTEIO FUNCIONA
 -----------------------
-- Todo andar da rota e da cidade tem 3 caminhos diferentes (nos 2 primeiros andares, só selvagem e treinador).
+- Todo andar da rota e da cidade tem 3 caminhos diferentes (nos 2 primeiros andares: selvagem, treinador e evento).
+  Se os de uso único já foram usados e não sobra evento, completa com selvagem, treinador e evento.
 - Cada caminho sorteia em DUAS etapas:
     1º a RARIDADE:  Comum 64% · Raro 25% · Épico 10% · Lendário 1%
     2º o EVENTO dentro da raridade, pelo peso de cada um (a % abaixo é quando todos dão para aparecer ali;

@@ -2443,7 +2443,7 @@ class FactoryRun {
   /// Os eventos de uma vez só já usados aqui (nesta cidade ou nesta rota).
   static List usedHere(Json run, bool city) => (run['used'] as Map?)?['key'] == _usedKey(run, city) ? (run['used']['kinds'] as List) : const [];
 
-  /// Sorteia os eventos do andar (sem repetir o tipo). Nos 2 primeiros andares, só selvagem e treinador.
+  /// Sorteia os eventos do andar (sem repetir o tipo): sempre 3. Nos 2 primeiros andares, selvagem, treinador e evento.
   /// As ações da rota como eventos (o que antes ficava no botão AÇÕES): pescar, sacudir a árvore, o mel, o vaso de
   /// frutas, o Poké Radar, o acampamento, a bicicleta, Cut, Rock Smash, Strength e virar a tela (o Inkay). Só entram no
   /// sorteio quando dá para fazer ali. Igual ao site.
@@ -2525,13 +2525,15 @@ class FactoryRun {
     return nextFloor({..._copy(run), 'floor': _int(run['floor']) + 1, 'visiting': null}, data);
   }
 
+  /// O básico do andar: nos 2 primeiros andares, só eles; e completam os 3 caminhos quando falta evento. Igual ao site.
+  static const basicEvents = ['wild', 'trainer', 'event'];
   static List<Json> _floorEvents(Json run, FactoryData data, double Function() rand, bool city, String biome) {
     final early = _int(run['floor']) <= 2;
     // Intimidate em quem vai na frente: os selvagens fogem mais (aparecem menos).
     final scared = intimidate.contains(_leadOf(run)?['id']);
     final pool = [
       for (final e in city ? cityEvents : routeEvents)
-        if ((!early || e.$1 == 'wild' || e.$1 == 'trainer') && (e.$1 != 'daycare' || !city || daycareHere(data, run)) && !usedHere(run, city).contains(e.$1) && (e.$1 != 'chain:tourney' || !((run['tourneys'] as List?) ?? const []).contains(run['boss']?['region'])) &&
+        if ((!early || basicEvents.contains(e.$1)) && (e.$1 != 'daycare' || !city || daycareHere(data, run)) && !usedHere(run, city).contains(e.$1) && (e.$1 != 'chain:tourney' || !((run['tourneys'] as List?) ?? const []).contains(run['boss']?['region'])) &&
             (!e.$1.startsWith('act:') || actHere(run, data, e.$1.substring(4), biome)) &&
             (!e.$1.startsWith('visit:') || visitHere(run, data, e.$1.substring(6))))
           (e.$1, e.$1 == 'wild' && scared ? e.$2 / 2 : e.$2, e.$3),
@@ -2585,6 +2587,11 @@ class FactoryRun {
                       : kind.startsWith('visit:')
                           ? {'kind': 'visit', 'place': kind.substring(6), 'rarity': pick.$3}
                           : {'kind': kind, 'rarity': pick.$3});
+    }
+    // Sempre 3 caminhos: faltando (usou os de uso único...), completa com selvagem, treinador e evento.
+    for (final kind in basicEvents) {
+      if (options.length >= floorEventCount) break;
+      if (!options.any((o) => o['kind'] == kind)) options.add({'kind': kind, if (kind == 'wild') 'biome': biome, 'rarity': 'common'});
     }
     return options;
   }

@@ -3007,13 +3007,15 @@ export function leaveVisit(run, data) {
   if (!run.visiting || run.encounter || run.pending) return null
   return nextFloor({ ...run, floor: run.floor + 1, visiting: null }, data)
 }
-/** Sorteia os eventos do andar (sem repetir o tipo). Nos 2 primeiros andares, só selvagem e treinador. */
+/** O básico do andar: nos 2 primeiros andares, só eles; e completam os 3 caminhos quando falta evento. Igual ao app. */
+export const BASIC_EVENTS = ['wild', 'trainer', 'event']
+/** Sorteia os eventos do andar (sem repetir o tipo): sempre 3. Nos 2 primeiros andares, selvagem, treinador e evento. */
 function floorEvents(run, data, rand, city, biome) {
   const early = run.floor <= 2
   // Intimidate em quem vai na frente: os selvagens fogem mais (aparecem menos).
   const scared = INTIMIDATE.includes(leadOf(run)?.id)
   const pool = (city ? CITY_EVENTS : ROUTE_EVENTS)
-    .filter(([kind]) => (!early || kind === 'wild' || kind === 'trainer') && (kind !== 'daycare' || !city || daycareHere(data, run)) && !usedHere(run, city).includes(kind) && (kind !== 'chain:tourney' || !(run.tourneys ?? []).includes(run.boss?.region)))
+    .filter(([kind]) => (!early || BASIC_EVENTS.includes(kind)) && (kind !== 'daycare' || !city || daycareHere(data, run)) && !usedHere(run, city).includes(kind) && (kind !== 'chain:tourney' || !(run.tourneys ?? []).includes(run.boss?.region)))
     .filter(([kind]) => (!kind.startsWith('act:') || actHere(run, data, kind.slice(4), biome)) && (!kind.startsWith('visit:') || visitHere(run, data, kind.slice(6))))
     .map(([kind, w, rarity]) => [kind, kind === 'wild' && scared ? w / 2 : w, rarity])
   const options = []
@@ -3031,6 +3033,11 @@ function floorEvents(run, data, rand, city, biome) {
     let roll = rand() * tier.reduce((sum, [, w]) => sum + w, 0)
     const [kind, , rarity] = tier.find(([, w]) => (roll -= w) < 0) ?? tier[tier.length - 1]
     options.push(kind === 'wild' ? { kind, biome, rarity } : kind.startsWith('chain:') ? { kind: 'chain', chain: kind.slice(6), rarity } : kind.startsWith('boss:') ? { kind: 'wildboss', pick: kind.slice(5), rarity } : kind.startsWith('act:') ? { kind: 'act', act: kind.slice(4), rarity } : kind.startsWith('visit:') ? { kind: 'visit', place: kind.slice(6), rarity } : { kind, rarity })
+  }
+  // Sempre 3 caminhos: faltando (usou os de uso único...), completa com selvagem, treinador e evento.
+  for (const kind of BASIC_EVENTS) {
+    if (options.length >= FLOOR_EVENTS) break
+    if (!options.some((o) => o.kind === kind)) options.push({ kind, ...(kind === 'wild' ? { biome } : {}), rarity: 'common' })
   }
   return options
 }

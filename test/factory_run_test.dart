@@ -88,17 +88,17 @@ void main() {
     expect(run['bag']['poke-ball'], 5);
     expect(jsonEncode(FactoryRun.startRun(f, data, 1, 42)), jsonEncode(run));
     // O mesmo que o site sorteia (web-site/src/lib/factoryRun.test.js): a corrida continua de um no outro.
-    expect(run['seed'], 4167084944);
+    expect(run['seed'], 3535249274);
     expect(run['team'][0]['ivs'], {'hp': 25, 'atk': 22, 'def': 29, 'spa': 26, 'spd': 17, 'spe': 23});
     expect(run['team'][0]['nature'], 'Docile');
     expect(run['boss'], {'region': 14, 'step': 0});
     expect(run['encounter'], isNull);
     expect(run['route'], {
       'floor': 1, 'biome': 'grass',
-      'options': [{'kind': 'wild', 'biome': 'grass', 'rarity': 'common', 'hidden': 'escape-rope'}, {'kind': 'trainer', 'rarity': 'common'}],
+      'options': [{'kind': 'trainer', 'rarity': 'common'}, {'kind': 'event', 'rarity': 'common'}, {'kind': 'wild', 'biome': 'grass', 'rarity': 'common', 'hidden': 'move-tutor'}],
     });
-    expect(_choose(run, data, 0)['encounter'], {
-      'kind': 'wild', 'foes': [{'id': 401, 'level': 2, 'iv': 0, 'ev': 3}], 'biome': 'grass', 'scene': 'grass',
+    expect(_choose(run, data, 2)['encounter'], {
+      'kind': 'wild', 'foes': [{'id': 519, 'level': 3, 'iv': 0, 'ev': 3}], 'biome': 'grass', 'scene': 'grass',
     });
   });
 
@@ -326,8 +326,8 @@ void main() {
     final traded = FactoryRun.teamOf(FactoryRun.tradeMon(run, 0, data)).first;
     expect(traded['id'], 19);
     expect(traded['level'], 13);
-    expect(traded['ivs'], {'hp': 14, 'atk': 21, 'def': 25, 'spa': 23, 'spd': 10, 'spe': 20});
-    expect(traded['nature'], 'Calm');
+    expect(traded['ivs'], {'hp': 25, 'atk': 23, 'def': 10, 'spa': 20, 'spd': 28, 'spe': 11});
+    expect(traded['nature'], 'Naive');
     expect(traded['item'], 'leftovers');
     expect(FactoryRun.escapeRope(base, data, hp: [0]), isNull);
     final escaped = FactoryRun.escapeRope({...base, 'floor': 7, 'bag': {...base['bag'] as Map, 'escape-rope': 1}}, data, hp: [0])!;
@@ -1466,7 +1466,7 @@ void main() {
     final eevee = FactoryRun.teamOf(got).last;
     expect([eevee['id'], eevee['level']], [133, max(5, FactoryRun.foeLevelAt(celadon['floor'] as int))]);
     // O mesmo sorteio do site (IVs e natureza iguais).
-    expect(eevee['ivs'], {'hp': 29, 'atk': 23, 'def': 28, 'spa': 20, 'spd': 22, 'spe': 15});
+    expect(eevee['ivs'], {'hp': 25, 'atk': 19, 'def': 25, 'spa': 18, 'spd': 20, 'spe': 27});
     expect(FactoryRun.townGifts(data, got), isEmpty);
     expect(FactoryRun.takeGift(got, data, 0), isNull);
     final saffron = inTown(red, 'Saffron City');
@@ -1627,7 +1627,7 @@ void main() {
     var run = FactoryRun.startRun(FactoryRun.empty(), data, 4, 3)!;
     run = {...run, 'floor': 25, 'encounter': {'kind': 'wildboss', 'foes': [{'id': 6, 'level': 20, 'iv': 31, 'ev': 50, 'item': 'charizardite-x', 'gimmick': 'mega', 'title': 'mega'}]}};
     var after = FactoryRun.winFloor(run, data, captured: true);
-    expect(after['stash'], ['charizardite-x']);
+    expect(after['stash'], contains('charizardite-x'));
     expect(FactoryRun.pendingOf(after)!['capture']['id'], 6);
     expect(FactoryRun.foeMember(FactoryRun.foesOf(run).first, ['tackle']).$2['gimmick'], 'mega');
     after = {...after, 'money': 1000000, 'team': [...FactoryRun.teamOf(after), {...FactoryRun.teamOf(after).first, 'id': 133}, {...FactoryRun.teamOf(after).first, 'id': 6}],

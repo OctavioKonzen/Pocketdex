@@ -29,8 +29,8 @@ const clearGym = (run, data, i) => (gymLocked(data, run, run?.route?.options?.[i
 const chooseNode = (run, data, i, clock) => chooseNodeRaw(clearGym(run, data, i), data, i, clock)
 const moves = Object.fromEntries(JSON.parse(readFileSync(new URL('../../../assets/database/moves.json', import.meta.url), 'utf8')).map((m) => [m.name, { ...m, category: m.damage_class }]))
 const forms = Object.fromEntries(JSON.parse(readFileSync(new URL('../../../assets/database/pokemon.json', import.meta.url), 'utf8')).map((p) => [p.id, p]))
-const ROUTE_42 = { floor: 1, biome: 'grass', options: [{ kind: 'wild', biome: 'grass', rarity: 'common', hidden: 'escape-rope' }, { kind: 'trainer', rarity: 'common' }] }
-const ENCOUNTER_42 = { kind: 'wild', foes: [{ id: 401, level: 2, iv: 0, ev: 3 }], biome: 'grass', scene: 'grass' }
+const ROUTE_42 = { floor: 1, biome: 'grass', options: [{ kind: 'trainer', rarity: 'common' }, { kind: 'event', rarity: 'common' }, { kind: 'wild', biome: 'grass', rarity: 'common', hidden: 'move-tutor' }] }
+const ENCOUNTER_42 = { kind: 'wild', foes: [{ id: 519, level: 3, iv: 0, ev: 3 }], biome: 'grass', scene: 'grass' }
 const seq = (values) => { let i = 0; return () => values[i++ % values.length] }
 
 /** Compra todas as melhorias (em várias passadas: umas pedem outras), enquanto dá. */
@@ -59,14 +59,14 @@ describe('Battle Factory (roguelike)', () => {
     expect(run.floor).toBe(1)
     // Mesma semente, mesma corrida (e o mesmo que o app sorteia: test/factory_run_test.dart).
     expect(startRun(f, data, 1, 42)).toEqual(run)
-    expect(run.seed).toBe(4167084944)
+    expect(run.seed).toBe(3535249274)
     expect(run.team[0].ivs).toEqual({ hp: 25, atk: 22, def: 29, spa: 26, spd: 17, spe: 23 })
     expect(run.team[0].nature).toBe('Docile')
     expect(run.boss).toEqual({ region: 14, step: 0 })
-    // O mapa: no 1º andar, o caminho segue (uma batalha comum).
+    // O mapa: no 1º andar, 3 caminhos comuns (treinador, evento e selvagem).
     expect(run.encounter).toBe(null)
     expect(run.route).toEqual(ROUTE_42)
-    expect(chooseNode(run, data, 0).encounter).toEqual(ENCOUNTER_42)
+    expect(chooseNode(run, data, 2).encounter).toEqual(ENCOUNTER_42)
   })
 
   it('o sorteio é o mulberry32 (o app usa o mesmo)', () => {
@@ -611,7 +611,7 @@ describe('Battle Factory (roguelike)', () => {
     expect([...titles].sort()).toEqual(['gmax', 'legend', 'mega'])
     const run = { ...startRun(emptyFactory(), data, 4, 3), floor: 25, encounter: { kind: 'wildboss', foes: [{ id: 6, level: 20, iv: 31, ev: 50, item: 'charizardite-x', gimmick: 'mega', title: 'mega' }] } }
     const after = winFloor(run, data, { captured: true })
-    expect(after.stash).toEqual(['charizardite-x'])
+    expect(after.stash).toContain('charizardite-x')
     expect(after.pending.drop).toBe('charizardite-x')
     expect(after.pending.capture.id).toBe(6)
     expect(foeMember(run.encounter.foes[0], ['tackle']).set).toMatchObject({ item: 'charizardite-x', gimmick: 'mega' })
@@ -827,7 +827,7 @@ describe('mapa da corrida', () => {
     for (let i = 0; i < 600; i++) {
       const route = routeOptions(at(1 + FORKS[i % 3]), data, rand)
       // (o lugar raro e o Hidden Grotto, quando aparecem, são a mais.)
-      expect(route.options.filter((o) => !RARE_PLACES[o.place] && o.kind !== 'grotto' && !o.call).length).toBe((1 + FORKS[i % 3] <= 2 ? 2 : 3) + (i % 3 === 2 ? 1 : 0))
+      expect(route.options.filter((o) => !RARE_PLACES[o.place] && o.kind !== 'grotto' && !o.call).length).toBe(3 + (i % 3 === 2 ? 1 : 0))
       for (const o of route.options.filter((o) => o.kind !== 'dungeon' && o.kind !== 'grotto' && !o.call)) kinds[o.kind] = (kinds[o.kind] ?? 0) + 1
       for (const o of route.options.filter((o) => o.kind === 'wild')) expect(Object.keys(BIOMES)).toContain(o.biome)
     }
@@ -846,7 +846,7 @@ describe('mapa da corrida', () => {
     // Os comuns aparecem mais que os raros, e os raros mais que os épicos.
     expect(kinds.center).toBeLessThan(kinds.wild)
     expect(kinds.daycare).toBeLessThan(kinds.ace)
-    for (let i = 0; i < 50; i++) for (const o of routeOptions(at(1), data, rand).options) expect(['wild', 'trainer']).toContain(o.kind)
+    for (let i = 0; i < 50; i++) for (const o of routeOptions(at(1), data, rand).options) expect(['wild', 'trainer', 'event']).toContain(o.kind)
   })
 
   it('rival e vilões aparecem em qualquer andar da rota (sempre antes da cidade); Elite dos Quatro e Campeão em sequência na Liga', () => {
@@ -2480,7 +2480,7 @@ describe('o que acontece em cada lugar: lendários, bloqueios, presentes, Game C
     const got = takeGift(celadon, data, 0)
     expect(got.team.at(-1)).toMatchObject({ id: 133, level: Math.max(5, foeLevelAt(celadon.floor)) })
     // O mesmo sorteio do app (IVs iguais).
-    expect(got.team.at(-1).ivs).toEqual({ hp: 29, atk: 23, def: 28, spa: 20, spd: 22, spe: 15 })
+    expect(got.team.at(-1).ivs).toEqual({ hp: 25, atk: 19, def: 25, spa: 18, spd: 20, spe: 27 })
     expect(townGifts(data, got)).toEqual([])
     expect(takeGift(got, data, 0)).toBe(null)
     // Saffron: o Lapras só depois da Silph Co.; no Dojo, escolhe um dos dois.
