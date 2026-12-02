@@ -762,6 +762,8 @@ function factoryTrace(F, data) {
     const pick = F.darkCave(run) ? 0 : i % options.length
     if (F.gymLocked(data, run, options[pick])) run = { ...run, gymEdge: { leg: F.legOf(run), won: true } }
     run = F.chooseNode(run, data, pick)
+    // Num lugar da cidade: sai logo (o andar conta).
+    if (run.visiting) run = { ...run, floor: run.floor + 1, visiting: null }
     const encounter = run.encounter
     if (encounter) run = F.winFloor(run, data, { hp: run.team.map((_, k) => (k === 0 ? 0.7 : 1)), captured: i % 3 === 0 })
     // O evento em cadeia: sempre a primeira escolha, até acabar.
@@ -3006,5 +3008,45 @@ describe('loja, Centro e cura: uma vez por cidade (ou rota)', () => {
     expect(t.tourneys).toEqual([red])
     for (let s = 1; s <= 80; s++) expect(F.routeOptions({ ...city, seed: s, floor: 15, tourneys: t.tourneys }, data, seededRandom(s)).options.some((o) => o.chain === 'tourney')).toBe(false)
     expect(Array.from({ length: 80 }, (_, s) => F.routeOptions({ ...city, seed: s + 1, floor: 15 }, data, seededRandom(s + 1)).options.some((o) => o.chain === 'tourney')).some(Boolean)).toBe(true)
+  })
+})
+
+describe('raridades e o que era do botão AÇÕES', () => {
+  it('cada caminho: Raro 25%, Épico 10%, Lendário 1%; a pesca e a loja de departamentos viram eventos (igual ao app)', async () => {
+    const F = await import('./factoryRun')
+    const red = data.bosses.findIndex((b) => b.game === 'Red/Blue')
+    const base = { ...F.startRun(F.emptyFactory(), data, 1, 42), floor: 15, leg: 11, encounter: null, pending: null, boss: { region: red, step: 2 } }
+    const count = { common: 0, rare: 0, epic: 0, legendary: 0 }
+    let n = 0
+    for (let s = 1; s <= 3000; s++) {
+      for (const o of F.routeOptions({ ...base, seed: s }, data, seededRandom(s)).options) {
+        if (!o.rarity) continue
+        count[o.rarity]++
+        n++
+      }
+    }
+    expect(count.legendary / n).toBeGreaterThan(0.004)
+    expect(count.legendary / n).toBeLessThan(0.02)
+    expect(count.epic / n).toBeGreaterThan(0.06)
+    expect(count.epic / n).toBeLessThan(0.14)
+    expect(count.rare / n).toBeGreaterThan(0.18)
+    expect(count.rare / n).toBeLessThan(0.32)
+    // A pesca: com a vara, onde tem água, vira um evento; escolhendo, já é a batalha com o Pokémon de Água.
+    const water = { ...base, keys: ['old-rod', 'good-rod', 'super-rod'], route: { floor: 15, biome: 'beach', options: [{ kind: 'act', act: 'fish' }, { kind: 'trainer' }] } }
+    expect(F.actHere(water, data, 'fish', 'beach')).toBe(F.rodOf(water) >= 0)
+    if (F.rodOf(water) >= 0) {
+      const fished = F.chooseNode(water, data, 0)
+      expect(fished.encounter.kind).toBe('wild')
+      expect(fished.fishLeg).toBe(water.leg)
+    }
+    // O lugar da cidade: entra (o andar ainda não conta) e, saindo, vem o próximo andar.
+    const celadon = data.bosses[red].leaders.findIndex((l) => l.city === 'Celadon City')
+    const city = F.nextFloor({ ...base, floor: 1 + F.ROUTE_LENGTH, leg: 1, boss: { region: red, step: celadon } }, data)
+    const visiting = F.chooseNode({ ...city, route: { ...city.route, options: [{ kind: 'visit', place: 'store' }] } }, data, 0)
+    expect(F.visitOf(visiting)).toBe('store')
+    expect(visiting.floor).toBe(city.floor)
+    const left = F.leaveVisit(visiting, data)
+    expect(left.floor).toBe(city.floor + 1)
+    expect(F.visitOf(left)).toBe(null)
   })
 })

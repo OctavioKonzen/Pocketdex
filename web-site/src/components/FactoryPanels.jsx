@@ -19,18 +19,18 @@ import { getFactoryData, getMoves, getSpecies, shinyPath, spriteUrl } from '../l
 import { learnsetOf, movesFor } from '../lib/factoryBattle'
 import { battleMons } from '../lib/battleSetup'
 import {
-  BAG_ITEMS, GIMMI_COINS, setTera, TERA_SHARD_COST, badgeArt, feedPuff, habitatOf, campMeal, mealLeft, flipWaiting, flipScreen, itemFormsOf, formItemOf, setForm, FORM_ITEM_NAMES, FORM_LABELS, runSummary, dexBook, HUNT_MAX, HUNT_STEP, huntBase, huntMultOf, setHunt, bossOf, regionOf, genderOf, piecesOf, pieceOf, upgradePieces, tradePieces, PIECE_ITEMS, PIECE_TRADE, capturedMon, isRegionalForm, emptyFactory, unequipItem, ROUTE_LENGTH, CITY_LENGTH, routePos, targetOf, BOTTLE_CAP_IVS, buyItem, buyPokemon, canEvolveWith, capture, CARDS, chooseNode, claimStarter, endRun, equipFromStash,
+  BAG_ITEMS, GIMMI_COINS, setTera, TERA_SHARD_COST, badgeArt, feedPuff, habitatOf, mealLeft, flipWaiting, flipScreen, itemFormsOf, formItemOf, setForm, FORM_ITEM_NAMES, FORM_LABELS, runSummary, dexBook, HUNT_MAX, HUNT_STEP, huntBase, huntMultOf, setHunt, bossOf, regionOf, genderOf, piecesOf, pieceOf, upgradePieces, tradePieces, PIECE_ITEMS, PIECE_TRADE, capturedMon, isRegionalForm, emptyFactory, unequipItem, ROUTE_LENGTH, CITY_LENGTH, routePos, targetOf, BOTTLE_CAP_IVS, buyItem, buyPokemon, canEvolveWith, capture, CARDS, chooseNode, claimStarter, endRun, equipFromStash,
   factoryOf, freePick, gimmickOf, gimmicksOf, HEAL_SHARE, HELD_BOOST, isBattleNode, teamRoom, nextFloor, pokemonPrice, routeCities, setGimmick, setMainItem,
   shopOwned, shopPrice, skipCapture, startersOf, startRun, storyLine, sceneLines, bossCity, takeCard, teachMove, teamDown, applyBagItem, NUZLOCKE_RULES, NUZLOCKE_DEFAULT, atPc, pcOf, PC_SIZE, RARE_PLACES, shownScene, gameOf, tierOf, foeBoostAt, leagueAhead, unlockShiny, VITAMIN_EVS, VITAMINS,
   forSale, normalizeOwned, UPGRADES, upgradeLevel, upgradePrice, upgradeValue, buyUpgrade, upgradeNeeds, UPGRADE_BRANCHES, UPGRADE_TREE, UPGRADE_FX, MINOR_BASE, isMinor, isKeystone,
-  tradeMon, skipTrade, TRADE_LEVELS, levelCapOf, townTrade, townTradeable, legOf, fishPath, rodOf, RODS, headbuttPath, slatherHoney, honeyReady, honeyPath, HONEY_FLOORS, plantBerry, berryReady, harvestBerry, bikePath, takePhoto, photoNow, cancelEvolution, CONTEST_CATS, CONTEST_OF_TYPE, CONTEST_ROUNDS, contestOpen, startContest, contestAct, finishContest, SEASON_EVENTS, eventOn, eggMoves, withShinyCharm, SHINY_CHARM, radarPath, radarShiny, followerMood, withLegends, legendQuest, QUEST_CLUES, QUEST_PRIZE, LEGEND_LAIRS, evolutionMoves, setNick, applyRepel, repelOn, repelLeft, REPEL_FLOORS, gymPuzzleOf, startPuzzle, puzzleAct, finishPuzzle, puzzleView, gymLocked, puzzleTitle, GYM_CHALLENGES, KEY_ITEMS, hasKey, townGifts, takeGift, cornerOf, buyCoins, spinSlots, cornerPrize, CORNER_PACK, CORNER_PACK_PRICE, CORNER_SPIN, storeOf, enterStore, tutorsOf, townReminder, reminderCost, forgetMove, daycareHere, safariAct, safariRates, leaveSafari, SAFARI_FEE, RELICS, cardLabel, cardText, progress, ACHIEVEMENTS, LUCKY_EGG, ESCAPE_HP, BALL_TIERS, rerollRoute, setLead, swapTeam, bossScene,
+  tradeMon, skipTrade, TRADE_LEVELS, levelCapOf, townTrade, townTradeable, legOf, rodOf, RODS, HONEY_FLOORS, takePhoto, photoNow, cancelEvolution, CONTEST_CATS, CONTEST_OF_TYPE, CONTEST_ROUNDS, contestOpen, startContest, contestAct, finishContest, SEASON_EVENTS, eventOn, eggMoves, withShinyCharm, SHINY_CHARM, radarShiny, followerMood, withLegends, legendQuest, QUEST_CLUES, QUEST_PRIZE, LEGEND_LAIRS, evolutionMoves, setNick, applyRepel, repelOn, repelLeft, REPEL_FLOORS, gymPuzzleOf, startPuzzle, puzzleAct, finishPuzzle, puzzleView, gymLocked, puzzleTitle, GYM_CHALLENGES, KEY_ITEMS, hasKey, townGifts, takeGift, cornerOf, buyCoins, spinSlots, cornerPrize, CORNER_PACK, CORNER_PACK_PRICE, CORNER_SPIN, storeOf, enterStore, tutorsOf, townReminder, reminderCost, forgetMove, daycareHere, safariAct, safariRates, leaveSafari, SAFARI_FEE, RELICS, cardLabel, cardText, progress, ACHIEVEMENTS, LUCKY_EGG, ESCAPE_HP, BALL_TIERS, rerollRoute, setLead, swapTeam, bossScene,
   resolveChoice, regionLegend, sceneRegion, leaderType, villainTeam, rivalBoss, rocketBoss, placeInfo, routeInfo, DUNGEON_LENGTH, dungeonPos,
   weeklyOf, startWeekly, COSMETIC_BALLS, COSMETIC_FRAMES, hasCosmetic, buyCosmetic, equipCosmetic,
   boostOf, memberOf, learnMove, movesLearnedBetween,
-  cutPath, smashPath, strengthPath, weatherOf, outbreakOf, ROAM_TURNS, nodeBlocked, hmNeeded, hasHm, clockOf, healerOf, inTown, DARK_BIOMES, dexOf, dexRewardFor, leaveDaycare, takeDaycare, DAYCARE_EGG, EGG_BATTLES, withSeen,
+  weatherOf, outbreakOf, ROAM_TURNS, nodeBlocked, hmNeeded, hasHm, clockOf, healerOf, inTown, DARK_BIOMES, dexOf, dexRewardFor, leaveDaycare, takeDaycare, DAYCARE_EGG, EGG_BATTLES, withSeen,
   mapMusic,
   heartsOf, FRIEND_HEARTS, roamerSeen, villainPlot, fieldOf, mysteryEgg, takeMysteryEgg, MINTS, ABILITY_CAPSULE, ABILITY_PATCH, fossilReady, reviveFossil, FOSSILS, X_BAG, EXP_CANDIES, eatCandy, UNOWN_LETTERS, unownLetter, LEAGUE_FLAWLESS,
-  expAt, bossStyleOf, darkCave, rarityOf, atDaycare, resolveChain, CHAINS, TOURNEY_ROUNDS, pikeDoors, pikeDoor, funfestOffer, acceptFunfest,
+  expAt, leaveVisit, bossStyleOf, darkCave, rarityOf, atDaycare, resolveChain, CHAINS, TOURNEY_ROUNDS, pikeDoors, pikeDoor, funfestOffer, acceptFunfest,
 } from '../lib/factoryRun'
 import { playCry, playSound, startMusic, stopMusic } from '../lib/battleSound'
 import { REGION_MAPS, regionMap } from '../lib/regionMaps'
@@ -122,7 +122,7 @@ const itemName = (id) => (id.startsWith('tm:') ? `TM ${prettySlug(id.slice(3))}`
 function itemIcon(id) {
   if (id.startsWith('tm:')) return spriteUrl('items/tm-normal.png')
   if (id.startsWith('evo:')) return spriteUrl(`items/${id.slice(4)}.png`)
-  const own = { 'move-tutor': 'tm-case', 'move-reminder': 'heart-scale', 'dynamax-band': 'wishing-piece', 'tera-orb': 'tera-orb' }[id]
+  const own = { 'move-tutor': 'tm-case', 'move-reminder': 'heart-scale', 'dynamax-band': 'wishing-piece', 'tera-orb': 'tera-orb', reroll: 'loaded-dice', album: 'photo-album' }[id]
   return spriteUrl(`items/${own ?? (id.endsWith('-z') ? `${id}--held` : id)}.png`)
 }
 const hide = (e) => { e.currentTarget.style.visibility = 'hidden' }
@@ -192,7 +192,7 @@ const pocketOf = (id) => (BALL_TIERS.includes(id) || id.endsWith('-ball') ? 'bal
  * A Bolsa fora da batalha, separada em bolsos: remédios em quem está ferido,
  * Revive em quem desmaiou, segurar os itens guardados e ensinar os TMs.
  */
-function BagPanel({ run, byId, save, onClose }) {
+function BagPanel({ run, data, byId, save, onClose, onAlbum }) {
   const [selected, setSelected] = useState(null)
   const [using, setUsing] = useState(null) // { kind, id }: falta escolher em quem
   const [teaching, setTeaching] = useState(null)
@@ -213,6 +213,16 @@ function BagPanel({ run, byId, save, onClose }) {
   for (const [token, n] of Object.entries(run.tokens ?? {})) {
     if (n > 0) items.tms.push({ id: token, name: prettySlug(token), count: n, icon: itemIcon(token), help: itemHelp(token), use: t('ENSINAR'), onUse: () => setUsing({ kind: 'teach' }) })
   }
+  // O que antes ficava no botão AÇÕES e não é evento: o Repelente, sortear o caminho de novo e o álbum. Igual ao app.
+  if ((run.repels ?? 0) > 0) {
+    const next = applyRepel(run)
+    items.items.push({ id: 'repel', name: 'Repel', count: run.repels, icon: spriteUrl('items/repel.png'), help: itemHelp('repel'), use: t('USAR'), disabled: !next, onUse: () => { if (next) { save(next); onClose() } } })
+  }
+  if ((run.rerolls ?? 0) > 0) {
+    const next = data ? rerollRoute(run, data) : null
+    items.key.push({ id: 'reroll', name: t('Sortear o caminho de novo'), count: run.rerolls, icon: itemIcon('reroll'), help: t('Sorteia de novo os caminhos deste andar (antes de escolher).'), use: t('USAR'), disabled: !next, onUse: () => { if (next) { save(next); onClose() } } })
+  }
+  if ((run.photos ?? []).length > 0) items.key.push({ id: 'album', name: t('Álbum da corrida'), count: run.photos.length, icon: itemIcon('album'), help: t('As fotos da corrida: o lugar, o Pokémon e o andar.'), use: t('VER'), onUse: onAlbum })
   for (const [flag, id] of [['townMap', 'town-map'], ['dmax', 'dynamax-band'], ['tera', 'tera-orb'], ['expShare', 'exp-share']]) {
     if (run[flag]) items.key.push({ id, name: prettySlug(id), icon: itemIcon(id), help: itemHelp(id) })
   }
@@ -1229,6 +1239,27 @@ const NODE_INFO = {
   bossgmax: { icon: '🔴', label: 'Gigantamax selvagem', help: 'Um Pokémon Gigantamax, forte; dá para capturar.' },
   bosslegend: { icon: '🐉', label: 'Lendário selvagem', help: 'Um Pokémon lendário, muito forte; dá para capturar.' },
   bossmythic: { icon: '✨', label: 'Mítico selvagem', help: 'Um Pokémon mítico, raríssimo e muito forte; dá para capturar.' },
+  // O que antes ficava no botão AÇÕES: as ações da rota e os lugares da cidade, agora no sorteio. Igual ao app.
+  act_fish: { icon: '🎣', label: 'Lugar de pesca', help: 'Pesca um Pokémon de Água (quem vem depende da vara).' },
+  act_headbutt: { icon: '🌳', label: 'Árvore para sacudir', help: 'Sacode a árvore e cai um Pokémon que vive nela.' },
+  act_flip: { icon: '🙃', label: 'Virar a tela', help: 'Vira a tela: o Inkay evolui na próxima vitória.' },
+  act_honey: { icon: '🍯', label: 'Árvore de mel', help: 'Passa mel na árvore; uns andares depois, um Pokémon raro vem lamber (se já passou, veja quem veio).' },
+  act_berry: { icon: '🌱', label: 'Canteiro de frutas', help: 'Planta uma fruta e colhe várias depois (com chuva, cresce mais rápido).' },
+  act_radar: { icon: '📶', label: 'Mato que se mexe', help: 'Poké Radar: a corrente de Pokémon da mesma espécie (mais chance de shiny).' },
+  act_camp: { icon: '🍛', label: 'Acampamento', help: 'Cozinha com uma fruta guardada: curry (Sitrus Berry) ou sanduíche (Lum Berry).' },
+  act_bike: { icon: '🚲', label: 'Bicicleta', help: 'Passa o andar pedalando, sem batalha.' },
+  act_cut: { icon: '✂️', label: 'Árvore pequena', help: 'Cut: corta a árvore e aparece um Pokémon raro do lugar.' },
+  act_smash: { icon: '🪨', label: 'Rocha rachada', help: 'Rock Smash: quebra a rocha e aparece um Pokémon raro do lugar.' },
+  act_strength: { icon: '💪', label: 'Pedra grande', help: 'Strength: empurra a pedra; atrás dela, um treinador forte (sempre deixa um item).' },
+  visit_trade: { icon: '🔁', label: 'Troca do morador', help: 'Um morador quer trocar um Pokémon com você.' },
+  visit_store: { icon: '🏬', label: 'Loja de departamentos', help: 'Uma loja grande, com o que só tem nesta cidade.' },
+  visit_corner: { icon: '🎰', label: 'Game Corner', help: 'Fichas, caça-níqueis e os prêmios de lá.' },
+  visit_tutor: { icon: '🧓', label: 'Casa do tutor', help: 'Move Deleter e Move Reminder.' },
+  visit_funfest: { icon: '🎪', label: 'Missão da Funfest', help: 'Uma missão rápida com prazo: dinheiro e um item.' },
+  visit_contest: { icon: '🎀', label: 'Concurso Pokémon', help: 'Mostre um Pokémon e ganhe uma fita.' },
+  visit_egg: { icon: '❔', label: 'Ovo misterioso', help: 'Um morador quer que você cuide de um ovo. De quem será?' },
+  visit_gift: { icon: '🎁', label: 'Presente da cidade', help: 'Um presente desta cidade (sempre aparece até você pegar).' },
+  visit_fossil: { icon: '🦴', label: 'Laboratório', help: 'Revive o fóssil que você achou (sempre aparece até reviver).' },
   // Os reides (Galar e Paldea): o chefe gigante com 3 aliados. Igual ao app.
   raidmax: { icon: '🔴', label: 'Reide Dynamax', help: 'Uma toca com um Pokémon Gigantamax. 3 aliados lutam junto; vencendo, ele é seu.' },
   raidtera: { icon: '💎', label: 'Reide Tera', help: 'Um cristal com um Pokémon Terastalizado. 3 aliados lutam junto; vencendo, ele é seu e dá Tera Shards.' },
@@ -1377,9 +1408,15 @@ const EVENT_TEXT = {
   noPotion: 'Sem nenhuma poção na Bolsa, não deu para curar o Pokémon ferido.',
   pikeHeal: 'Atrás da porta, uma enfermeira curou o seu time!',
   daycare: 'Você chegou à Creche: dá para deixar um Pokémon aqui ou buscar o que está com eles.',
+  'act.honey': 'Você passou mel na árvore. Daqui a uns andares, algum Pokémon vai vir lamber!',
+  'act.berry': 'Você plantou uma fruta no canteiro. Daqui a uns andares, dá para colher.',
+  'act.berryHarvest': 'Você colheu as frutas do canteiro!',
+  'act.camp.curry': 'Hora do acampamento: curry! O time recuperou HP e está mais forte por uns andares.',
+  'act.camp.sandwich': 'Hora do acampamento: sanduíche! Mais chance de shiny e captura mais fácil por uns andares.',
+  'act.flip': 'Você virou a tela: o Inkay evolui na próxima vitória.',
   pikeItem: 'Atrás da porta havia um item: {0}!',
 }
-const EVENT_ICON = { grotto: '🕳️', clue: '🔍', bike: '🚲', money: '💰', berries: '🍒', tutor: '📀', declined: '👣', helped: '🤝', secretFound: '💎', secretEmpty: '🕳️', bought: '🧳', betWon: '🎰', betLost: '🎰', injuredJoined: '💚', noPotion: '🩹', pike: '🐍', daycare: '🏡' }
+const EVENT_ICON = { grotto: '🕳️', clue: '🔍', bike: '🚲', money: '💰', berries: '🍒', tutor: '📀', declined: '👣', helped: '🤝', secretFound: '💎', secretEmpty: '🕳️', bought: '🧳', betWon: '🎰', betLost: '🎰', injuredJoined: '💚', noPotion: '🩹', pike: '🐍', daycare: '🏡', act: '🌿' }
 /** O símbolo de cada melhoria (no círculo da árvore). */
 const UPGRADE_ICONS = {
   level: '🎓', ivs: '🧬', balls: '⚪', potions: '🧪', revive: '💖', money: '💰', shop: '🏷️', exp: '✨',
@@ -1609,6 +1646,7 @@ function eventText(event) {
   if (event.kind === 'clue') return `${t(QUEST_CLUE_TEXT[Math.min(QUEST_CLUE_TEXT.length, event.clues) - 1])} (${t('pista')} ${event.clues}/${QUEST_CLUES})`.replace('{0}', event.lair)
   if (event.kind === 'secretFound') return t(EVENT_TEXT.secretFound).replace('{0}', item).replace('{1}', event.money)
   if (event.kind === 'chain') return chainEndText(event)
+  if (event.kind === 'act') return t(EVENT_TEXT[event.act === 'berry' && event.harvest ? 'act.berryHarvest' : event.act === 'camp' ? `act.camp.${event.meal}` : `act.${event.act}`] ?? '')
   if (event.kind === 'pike') return t(EVENT_TEXT[event.door === 'heal' ? 'pikeHeal' : 'pikeItem']).replace('{0}', item)
   return t(EVENT_TEXT[event.kind]).replace('{0}', item).replace('{1}', event.count ?? '')
 }
@@ -2658,6 +2696,7 @@ const CARD_COLORS = {
   mart: ['#3b82f6', '#1d4ed8'], center: ['#ec4899', '#be185d'], event: ['#eab308', '#a16207'], trade: ['#06b6d4', '#0e7490'],
   safari: ['#84cc16', '#4d7c0f'], meteor: ['#f59e0b', '#b45309'], mythic: ['#f0abfc', '#a21caf'], bike: ['#14b8a6', '#0f766e'], clue: ['#a78bfa', '#6d28d9'], grotto: ['#78716c', '#44403c'],
   rematch: ['#facc15', '#a16207'], leave: ['#64748b', '#334155'], dungeon: ['#78716c', '#44403c'],
+  act: ['#16a34a', '#14532d'], visit: ['#0ea5e9', '#075985'], chain: ['#f97316', '#9a3412'], merchant: ['#3b82f6', '#1d4ed8'], daycare: ['#ec4899', '#9d174d'],
   raidmax: ['#dc2626', '#7f1d1d'], raidtera: ['#06b6d4', '#155e75'],
 }
 
@@ -2677,7 +2716,7 @@ function RarityTag({ rarity }) {
 }
 /** Um caminho como carta: o ícone grande, o nome e o que tem nele; virada (❔) quando, sem o Mapa, não dá para saber. */
 function PathCard({ children, sub, onClick, disabled = false, testid, kind, hidden = false, i = 0, rarity = null }) {
-  const [c1, c2] = hidden ? ['#475569', '#1e293b'] : CARD_COLORS[kind] ?? ['#64748b', '#334155']
+  const [c1, c2] = hidden ? ['#475569', '#1e293b'] : CARD_COLORS[kind] ?? CARD_COLORS[String(kind).split('_')[0].replace(/^boss.*/, 'wildboss')] ?? ['#64748b', '#334155']
   const tier = rarity ? RARITY_INFO[rarity] : null
   return (
     <button type="button" onClick={onClick} disabled={disabled} data-testid={testid} data-rarity={rarity ?? undefined}
@@ -3002,6 +3041,8 @@ function BattleFrame({ field, run, byId, data = null, frame = null, text, menu, 
             {(run.keyItems ?? []).map((k) => <span key={k} title={KEY_ITEMS[k]} data-testid={`factory-key-${k}`}>{KEY_INFO[k]?.icon}</span>)}
             {(run.gcCoins ?? 0) > 0 && <span title={t('Fichas do Game Corner')} data-testid="factory-coins">🎰 {run.gcCoins}</span>}
             {(run.gimmiCoins ?? 0) > 0 && <span title={t('Moedas de Gimmighoul: com {0}, o Gimmighoul vira Gholdengo').replace('{0}', GIMMI_COINS)} data-testid="factory-gimmi">🪙 {run.gimmiCoins}/{GIMMI_COINS}</span>}
+            {mealLeft(run) > 0 && <span title={t(run.meal.kind === 'curry' ? 'Curry: +5% em tudo' : 'Sanduíche: 2× shiny e captura mais fácil')} data-testid="factory-meal">{run.meal.kind === 'curry' ? '🍛' : '🥪'}{mealLeft(run)}</span>}
+            {run.flip && flipWaiting(data, run) && <span title={t('Tela virada: o Inkay evolui na próxima vitória')} data-testid="factory-flip">🙃</span>}
             {run.funfest && <span title={`${t('Missão da Funfest')}: ${funfestGoal(run.funfest).replace('{n}', Math.max(0, run.funfest.until - run.floor))}`} data-testid="factory-funfest">🎪{run.funfest.done}/{run.funfest.need}</span>}
             {repelOn(run) && <span title={t('Repelente')} data-testid="factory-repel-on">🧴{repelLeft(run)}</span>}
             {SEASON_EVENTS[run.event] && <span title={`${t(SEASON_EVENTS[run.event].label)}: ${t(SEASON_EVENTS[run.event].help)}`} data-testid="factory-event">{SEASON_EVENTS[run.event].icon}</span>}
@@ -3186,7 +3227,7 @@ export function FactoryScreen({ onBattle, onExit, busy = false }) {
     ) : panel === 'help' ? (
       <HelpPanel data={data} run={run} charm={Boolean(factory.charm)} unown={factory.unown ?? []} askNick={Boolean(factory.askNick)} onAskNick={() => saveFactory({ ...factory, askNick: !factory.askNick })} onDex={() => setPanel('dex')} onClose={() => setPanel(null)} onExit={onExit} onGiveUp={() => window.confirm(t('Desistir da corrida? A pontuação vira moedas.')) && saveFactory(endRun(factory, run))} />
     ) : panel === 'bag' ? (
-      <BagPanel run={run} byId={byId} save={save} onClose={() => setPanel(null)} />
+      <BagPanel run={run} data={data} byId={byId} save={save} onClose={() => setPanel(null)} onAlbum={() => setPanel('album')} />
     ) : (
       // O time com o tamanho do campo (sem rolar): a lista e as páginas cabem nele.
       <div className="flex h-full flex-col">
@@ -4056,9 +4097,6 @@ export function FactoryScreen({ onBattle, onExit, busy = false }) {
     // Sem o Mapa: nada do mapa e, na bifurcação, segue às cegas.
     // Na caverna escura, só o Flash ilumina (o Mapa não ajuda no escuro).
     const hasMap = darkCave(run) ? hasHm(run, 'flash') : Boolean(run.townMap) || (hasHm(run, 'flash') && DARK_BIOMES.includes(route.biome))
-    const cut = !meeting && !town ? cutPath(run) : null
-    const smash = !meeting && !town ? smashPath(run) : null
-    const strength = !meeting && !town ? strengthPath(run) : null
     const forecast = town ? '' : weatherOf(run, shownScene(run, route.biome, data), clock.season, data)
     const burst = outbreakOf(data, clock.day)
     // O andar (pequeno, num canto): na rota, até a cidade; num lugar, até o chefe dele.
@@ -4098,7 +4136,7 @@ export function FactoryScreen({ onBattle, onExit, busy = false }) {
         ))) || []),
       ...(((hasMap || !fork) && route.options.map((node, k) => {
           if (node.kind === 'dungeon') return placeButton(node, k)
-          const info = node.raid ? { ...NODE_INFO[`raid${node.raid}`], label: `${NODE_INFO[`raid${node.raid}`].label} ${'★'.repeat(node.stars ?? 1)}` } : node.area ? NODE_INFO.area : node.mythic ? NODE_INFO.mythic : node.meteor ? NODE_INFO.meteor : node.roam ? ROAM_INFO : node.plot ? PLOT_INFO : hmPathInfo(node) ?? (node.quest ? { icon: '🌟', label: LEGEND_LAIR_NAME(node.legend), help: QUEST_HELP } : node.legend != null ? LEGEND_INFO : (node.pick && NODE_INFO[`boss${node.pick}`]) || (town && NODE_INFO[`town${node.kind[0].toUpperCase()}${node.kind.slice(1)}`]) || NODE_INFO[node.kind])
+          const info = node.raid ? { ...NODE_INFO[`raid${node.raid}`], label: `${NODE_INFO[`raid${node.raid}`].label} ${'★'.repeat(node.stars ?? 1)}` } : node.area ? NODE_INFO.area : node.mythic ? NODE_INFO.mythic : node.meteor ? NODE_INFO.meteor : node.roam ? ROAM_INFO : node.plot ? PLOT_INFO : hmPathInfo(node) ?? (node.quest ? { icon: '🌟', label: LEGEND_LAIR_NAME(node.legend), help: QUEST_HELP } : node.legend != null ? LEGEND_INFO : (node.pick && NODE_INFO[`boss${node.pick}`]) || (node.act && NODE_INFO[`act_${node.act}`]) || (node.place && NODE_INFO[`visit_${node.place}`]) || (town && NODE_INFO[`town${node.kind[0].toUpperCase()}${node.kind.slice(1)}`]) || NODE_INFO[node.kind])
           const b = node.biome && !hmPathInfo(node) && !node.quest ? BIOME_INFO[node.biome] : null
           const noSurf = nodeBlocked(run, node)
           // O desafio do ginásio é obrigatório: no lugar do líder, a carta do desafio (vencendo, o líder aparece). Igual ao app.
@@ -4112,7 +4150,7 @@ export function FactoryScreen({ onBattle, onExit, busy = false }) {
             )
           }
           return (
-            <Btn key={k} i={k} kind={node.raid ? `raid${node.raid}` : node.kind} rarity={route.options.length > 1 ? rarityOf(node) : null} testid={`map-node-${k}`} disabled={busy || (isBattleNode(node) && down) || noSurf} onClick={() => pickNode(k)}
+            <Btn key={k} i={k} kind={node.raid ? `raid${node.raid}` : node.act ? `act_${node.act}` : node.place ? `visit_${node.place}` : node.pick ? `boss${node.pick}` : node.kind} rarity={route.options.length > 1 ? rarityOf(node) : null} testid={`map-node-${k}`} disabled={busy || (isBattleNode(node) && down) || noSurf} onClick={() => pickNode(k)}
               sub={noSurf ? hmHint(run, node) : node.kind === 'boss' ? `${bossKindLabel(boss.kind)}${CITY_KIND_SET.has(boss.kind) ? ` · ${to}` : ''} · ${t(BOSS_STYLE_LABEL[bossStyleOf(boss.name)])}` : node.kind === 'dboss' ? (inside ? t('O chefe do lugar: vencendo, volta para {0}.').replace('{0}', backTo) : t('O chefe da rota: vencendo, você chega em {0}.').replace('{0}', to)) : node.hidden ? `📡 ${t('A Dowsing Machine apita: tem um item escondido aqui!')}` : node.quest ? t(QUEST_HELP).replace('{0}', QUEST_PRIZE) : t(node.placeLegend || node.routeLegend ? PLACE_LEGEND_HELP : info.help).replace('{0}', ROAM_TURNS)}>
               {route.options.length > 1 && !asCards && <RarityTag rarity={rarityOf(node)} />}{route.options.length === 1 && !['boss', 'rival', 'dboss'].includes(node.kind) ? `${t('SEGUIR')}: ` : ''}{node.biome === 'underwater' && route.biome !== 'underwater' ? `🤿 ${t('MERGULHAR')}: ` : ''}{town && node.kind === 'boss' ? '🏟️' : b ? b.icon : info.icon} {node.kind === 'boss' || (node.kind === 'rival' && rival) ? <span data-no-translate>{(node.kind === 'rival' ? rival : boss).name}</span> : t(info.label).replace('{0}', node.blocker ? name(node.legend) : '')}{node.quest ? <span data-no-translate> · {name(node.legend)}</span> : node.roam || node.placeLegend || node.routeLegend ? <span data-no-translate> · {node.forceShiny ? '✨ ' : ''}{name(node.legend)}</span> : ''}{b && !node.quest ? ` · ${t(b.label)}` : ''}{node.hidden ? ' 📡' : ''}
             </Btn>
@@ -4201,20 +4239,20 @@ export function FactoryScreen({ onBattle, onExit, busy = false }) {
     )
     menu = (
       <>
-        {!asCards && pathItems}
+        {!asCards && !run.visiting && pathItems}
         {/* Na cidade: o Poké Mart, o Centro Pokémon e a Creche (cada um no seu lugar). */}
-        {town && (
+        {run.visiting === 'contest' && (
           <div className="contents">
             {contestOpen(run) && <MenuButton testid="town-contest" disabled={busy} onClick={() => setPanel(String(panel ?? '').startsWith('contest') ? null : 'contest')} active={String(panel ?? '').startsWith('contest')}>🎀 {t('CONCURSO')}</MenuButton>}
           </div>
         )}
         {/* O que só esta cidade tem (como nos jogos): a Department Store, o Game Corner, o Move Deleter e o Move Reminder. */}
-        {town && (storeOf(data, run) || cornerOf(data, run) || tutorsOf(data, run).length > 0) && (
+        {['store', 'corner', 'tutor'].includes(run.visiting) && (storeOf(data, run) || cornerOf(data, run) || tutorsOf(data, run).length > 0) && (
           <div className="contents">
-            {storeOf(data, run) && <MenuButton testid="town-store" disabled={busy} onClick={() => save(enterStore(run, data))}>🏬 <span data-no-translate>{storeOf(data, run).name}</span></MenuButton>}
-            {cornerOf(data, run) && <MenuButton testid="town-corner" disabled={busy} onClick={() => setPanel(panel === 'corner' ? null : 'corner')} active={panel === 'corner'}>🎰 <span data-no-translate>{cornerOf(data, run).name}</span></MenuButton>}
-            {tutorsOf(data, run).includes('deleter') && <MenuButton testid="town-deleter" disabled={busy} onClick={() => setPanel(String(panel).startsWith('deleter') ? null : 'deleter')} active={String(panel).startsWith('deleter')}>🧓 Move Deleter</MenuButton>}
-            {tutorsOf(data, run).includes('reminder') && (
+            {run.visiting === 'store' && storeOf(data, run) && <MenuButton testid="town-store" disabled={busy} onClick={() => save(enterStore(run, data))}>🏬 <span data-no-translate>{storeOf(data, run).name}</span></MenuButton>}
+            {run.visiting === 'corner' && cornerOf(data, run) && <MenuButton testid="town-corner" disabled={busy} onClick={() => setPanel(panel === 'corner' ? null : 'corner')} active={panel === 'corner'}>🎰 <span data-no-translate>{cornerOf(data, run).name}</span></MenuButton>}
+            {run.visiting === 'tutor' && tutorsOf(data, run).includes('deleter') && <MenuButton testid="town-deleter" disabled={busy} onClick={() => setPanel(String(panel).startsWith('deleter') ? null : 'deleter')} active={String(panel).startsWith('deleter')}>🧓 Move Deleter</MenuButton>}
+            {run.visiting === 'tutor' && tutorsOf(data, run).includes('reminder') && (
               <MenuButton testid="town-reminder" disabled={busy || !townReminder(run, data)} onClick={() => save(townReminder(run, data))}>
                 💭 Move Reminder{run.town?.reminded ? ' ✓' : reminderCost(data, run) ? (run.scales ? ' · 💗 Heart Scale' : ` · 💰${reminderCost(data, run)}`) : ''}
               </MenuButton>
@@ -4222,13 +4260,13 @@ export function FactoryScreen({ onBattle, onExit, busy = false }) {
           </div>
         )}
         {/* O fóssil achado na rota: o laboratório da cidade revive. */}
-        {town && fossilReady(data, run) && (
+        {run.visiting === 'fossil' && fossilReady(data, run) && (
           <MenuButton testid="town-fossil" disabled={busy} onClick={() => save(reviveFossil(run, data) ?? run)} sub={t('O laboratório revive o {0}: vem {1}.').replace('{0}', prettySlug(fossilReady(data, run))).replace('{1}', name(FOSSILS[fossilReady(data, run)]))}>
             🦴 {t('REVIVER O FÓSSIL')}
           </MenuButton>
         )}
         {/* A missão da Funfest (Black 2 / White 2): um objetivo rápido com prazo. Igual ao app. */}
-        {town && funfestOffer(data, run) && (() => {
+        {run.visiting === 'funfest' && funfestOffer(data, run) && (() => {
           const o = funfestOffer(data, run)
           return (
             <MenuButton testid="town-funfest" disabled={busy} onClick={() => save(acceptFunfest(run, data) ?? run)} sub={funfestGoal(o).replace('{n}', o.floors)}>
@@ -4237,13 +4275,13 @@ export function FactoryScreen({ onBattle, onExit, busy = false }) {
           )
         })()}
         {/* O ovo misterioso: um morador te dá um ovo sem dizer de quem é. */}
-        {town && mysteryEgg(data, run) != null && (
+        {run.visiting === 'egg' && mysteryEgg(data, run) != null && (
           <MenuButton testid="town-mystery-egg" disabled={busy} onClick={() => save(takeMysteryEgg(run, data))} sub={t('Um morador quer que você cuide de um ovo. De quem será? Choca depois de {0} vitórias.').replace('{0}', EGG_BATTLES)}>
             ❔ {t('RECEBER O OVO MISTERIOSO')}
           </MenuButton>
         )}
         {/* Os presentes da cidade (o Eevee de Celadon, o Lapras da Silph Co., o ovo de Togepi...). */}
-        {town && townGifts(data, run).map((g) => (g.choose ?? [g.id]).map((id) => {
+        {run.visiting === 'gift' && townGifts(data, run).map((g) => (g.choose ?? [g.id]).map((id) => {
           const got = takeGift(run, data, g.k, id)
           return (
             <MenuButton key={`${g.k}-${id}`} testid={`town-gift-${g.k}-${id}`} disabled={busy || !got} onClick={() => save(got)}
@@ -4252,7 +4290,7 @@ export function FactoryScreen({ onBattle, onExit, busy = false }) {
             </MenuButton>
           )
         }))}
-        {town && run.town?.trade && (run.town.trade.done ? (
+        {run.visiting === 'trade' && run.town?.trade && (run.town.trade.done ? (
           <MenuButton testid="town-trade" disabled>🔁 {t('Troca feita: chegou {0}!').replace('{0}', name(run.town.trade.got ?? run.town.trade.give))}</MenuButton>
         ) : (
           <MenuButton testid="town-trade" disabled={busy || !townTradeable(run, data).length} onClick={() => setPanel(panel === 'towntrade' ? null : 'towntrade')} active={panel === 'towntrade'}
@@ -4261,51 +4299,8 @@ export function FactoryScreen({ onBattle, onExit, busy = false }) {
           </MenuButton>
         ))}
         {/* As ações da rota, numa grade: pescar, sacudir a árvore, o mel, o vaso de frutas, a bicicleta e o álbum. */}
-        {(() => {
-          const acts = [
-            !meeting && fishPath(run, data) && ['factory-fish', `🎣 ${t('PESCAR')}`, () => save(fishPath(run, data))],
-            !meeting && headbuttPath(run) && ['factory-headbutt', `🌳 ${t('SACUDIR A ÁRVORE')}`, () => save(headbuttPath(run))],
-            !meeting && slatherHoney(run) && ['factory-honey-put', `🍯 ${t('PASSAR MEL')}`, () => save(slatherHoney(run))],
-            !meeting && honeyPath(run) && ['factory-honey-go', `🍯 ${t('VER O MEL')}`, () => save(honeyPath(run))],
-            !meeting && !town && plantBerry(run, data) && ['factory-berry-plant', `🌱 ${t('PLANTAR FRUTA')}`, () => save(plantBerry(run, data))],
-            berryReady(run) && harvestBerry(run) && ['factory-berry-pick', `🍓 ${t('COLHER {0}× {1}').replace('{0}', run.berry.count).replace('{1}', itemName(run.berry.item))}`, () => save(harvestBerry(run))],
-            !meeting && bikePath(run, data) && ['factory-bike', '🚲 Bicycle', () => save(bikePath(run, data))],
-            !meeting && radarPath(run) && ['factory-radar', '📶 Poké Radar', () => save(radarPath(run))],
-            !meeting && applyRepel(run) && ['factory-repel', `🧴 ${t('REPELENTE')} (${run.repels})`, () => save(applyRepel(run))],
-            // O Inkay no nível: virar a tela (o celular de cabeça para baixo ou o botão) e ele evolui na próxima vitória. Igual ao app.
-            flipWaiting(data, run) && (run.flip ? ['factory-flip', `🙃 ${t('Tela virada: o Inkay evolui na próxima vitória')}`, null] : ['factory-flip', `🙃 ${t('VIRAR A TELA')}`, () => save(flipScreen(run))]),
-            // O acampamento: curry (Sitrus Berry) ou sanduíche (Lum Berry), uma vez por rota. Igual ao app.
-            !meeting && campMeal(run, 'curry') && ['factory-curry', `🍛 ${t('FAZER CURRY')} (Sitrus Berry)`, () => save(campMeal(run, 'curry'))],
-            !meeting && campMeal(run, 'sandwich') && ['factory-sandwich', `🥪 ${t('FAZER SANDUÍCHE')} (Lum Berry)`, () => save(campMeal(run, 'sandwich'))],
-            mealLeft(run) > 0 && ['factory-meal', `${run.meal.kind === 'curry' ? `🍛 ${t('Curry: +5% em tudo')}` : `🥪 ${t('Sanduíche: 2× shiny e captura mais fácil')}`} · ${t('mais {0} andares').replace('{0}', mealLeft(run))}`, null],
-            (run.photos ?? []).length > 0 && ['factory-album', `📷 ${t('ÁLBUM')} (${run.photos.length})`, () => setPanel(panel === 'album' ? null : 'album')],
-          ].filter(Boolean)
-          return acts.length > 0 && (
-            <div className="grid grid-cols-1 gap-1" data-testid="route-actions">
-              {acts.map(([id, label, go]) => <MenuButton key={id} testid={id} disabled={busy || !go} onClick={go ?? undefined} active={id === 'factory-album' && panel === 'album'}>{label}</MenuButton>)}
-            </div>
-          )
-        })()}
-        {cut && (
-          <MenuButton testid="factory-cut" disabled={busy} onClick={() => save(cut)} sub={t(HM_INFO.cut.help)}>
-            ✂️ {t('USAR {0}').replace('{0}', 'Cut')}
-          </MenuButton>
-        )}
-        {smash && (
-          <MenuButton testid="factory-smash" disabled={busy} onClick={() => save(smash)} sub={t(HM_INFO['rock-smash'].help)}>
-            🪨 {t('USAR {0}').replace('{0}', 'Rock Smash')}
-          </MenuButton>
-        )}
-        {strength && (
-          <MenuButton testid="factory-strength" disabled={busy} onClick={() => save(strength)} sub={t(HM_INFO.strength.help)}>
-            💪 {t('USAR {0}').replace('{0}', 'Strength')}
-          </MenuButton>
-        )}
-        {(run.rerolls ?? 0) > 0 && !meeting && !town && hasMap && (
-          <MenuButton testid="factory-reroll" disabled={busy} onClick={() => { const next = rerollRoute(run, data); if (next) save(next) }} sub={t('Restam {0} nesta corrida').replace('{0}', run.rerolls)}>
-            🎲 {t('SORTEAR O CAMINHO DE NOVO')}
-          </MenuButton>
-        )}
+        {/* Sair do lugar da cidade: o andar conta e vem o próximo. Igual ao app. */}
+        {run.visiting && <MenuButton testid="visit-leave" disabled={busy} onClick={() => { const next = leaveVisit(run, data); if (next) save(next) }}>🚪 {t('SAIR')}</MenuButton>}
       </>
     )
     toolRow = true
@@ -4320,18 +4315,11 @@ export function FactoryScreen({ onBattle, onExit, busy = false }) {
       toolRow = false
       const cards = (
         <div key={`cards-${run.floor}`} className="choice-wait absolute left-[3%] right-[3%] top-[16%] bottom-[37%] z-20 flex gap-[2%]" data-testid="path-cards">
-          <div className="flex min-w-0 flex-1 items-stretch justify-center gap-[2.5%]">{pathItems}</div>
-          {/* O que dá para fazer aqui (árvore, mel, fruta...): um botão só, que abre a lista por cima. Igual ao app. */}
-          {rest.length > 0 && (
-            <div className="port-extras flex max-h-full w-[26%] shrink-0 flex-col gap-1 self-start">
-              <MenuButton testid="factory-actions" disabled={busy} active={panel === 'actions'} onClick={() => setPanel(panel === 'actions' ? null : 'actions')}>
-                ✨ {t('AÇÕES')} ({rest.reduce((n, el) => n + (el.type === 'div' || el.type === Fragment ? Children.toArray(el.props.children).length : 1), 0)})
-              </MenuButton>
-              {/* A lista pequena, logo abaixo do botão (tocando de novo, fecha). Igual ao app. */}
-              {panel === 'actions' && (
-                <div className="grid min-h-0 content-start gap-1 overflow-y-auto rounded-md border-2 border-[#8b93a1] bg-[#15181ff0] p-1 [&_[data-testid=route-actions]]:gap-1" data-testid="actions-panel">{rest}</div>
-              )}
-            </div>
+          {/* Os caminhos em cartas; dentro de um lugar da cidade, o que dá para fazer nele (e SAIR). Sem botão AÇÕES. Igual ao app. */}
+          {run.visiting ? (
+            <div className="grid min-h-0 flex-1 content-start gap-1 overflow-y-auto rounded-md border-2 border-[#8b93a1] bg-[#15181ff0] p-1" data-testid="visit-panel">{rest}</div>
+          ) : (
+            <div className="flex min-w-0 flex-1 items-stretch justify-center gap-[2.5%]">{pathItems}</div>
           )}
         </div>
       )
@@ -4494,7 +4482,7 @@ function itemHelp(id) {
   if (id === 'lucky-egg') return t('Quem segura ganha +{0}% de XP (como extra, +{1}%)').replace('{0}', Math.round((LUCKY_EGG.held - 1) * 100)).replace('{1}', Math.round((LUCKY_EGG.extra - 1) * 100))
   if (id === 'exp-share') return t('O time todo ganha XP (quem não lutou, a metade)')
   if (id === 'town-map') return t('Mostra o mapa da rota e deixa escolher o caminho nas bifurcações (sem ele, vai às cegas)')
-  if (id === 'repel') return t('Use em AÇÕES: os caminhos de selvagens somem por {0} andares').replace('{0}', REPEL_FLOORS)
+  if (id === 'repel') return t('Use pela Bolsa: os caminhos de selvagens somem por {0} andares').replace('{0}', REPEL_FLOORS)
   if (id === 'revive') return t('Revive com metade do HP')
   // Os itens X (vão para a Bolsa e são usados na batalha). Igual ao app.
   if (id === 'dire-hit') return t('Na batalha: aumenta a chance de golpe crítico de quem está em campo')

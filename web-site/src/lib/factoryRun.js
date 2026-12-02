@@ -2988,8 +2988,13 @@ export function visitHere(run, data, place) {
 function cityExtras(run, data) {
   return ['gift', 'fossil'].filter((place) => visitHere(run, data, place)).map((place) => ({ kind: 'visit', place, rarity: 'epic' }))
 }
-/** No lugar da cidade (o evento do andar): o que dá para fazer nele. */
-export const visitOf = (run) => (run.pending?.event?.kind === 'visit' ? run.pending.event.place : null)
+/** O lugar da cidade em que você está (o evento do andar): o que dá para fazer nele. */
+export const visitOf = (run) => run.visiting ?? null
+/** Sai do lugar da cidade: o andar conta e vem o próximo. */
+export function leaveVisit(run, data) {
+  if (!run.visiting || run.encounter || run.pending) return null
+  return nextFloor({ ...run, floor: run.floor + 1, visiting: null }, data)
+}
 /** Sorteia os eventos do andar (sem repetir o tipo). Nos 2 primeiros andares, só selvagem e treinador. */
 function floorEvents(run, data, rand, city, biome) {
   const early = run.floor <= 2
@@ -3386,6 +3391,9 @@ export function chooseNode(run, data, index, clock = null) {
         : node.act === 'smash' ? smashPath(here) : node.act === 'strength' ? strengthPath(here) : null
     if (opened) return chooseNode(opened, data, opened.route.options.length - 1, clock)
   }
+  // Um lugar da cidade (a troca, a loja de departamentos, o cassino, o tutor, os presentes...): você entra nele neste
+  // andar e faz o que tem lá; o andar conta quando sai (leaveVisit).
+  if (node.kind === 'visit') return { ...run, visiting: node.place }
   // O evento em cadeia: começa no mesmo andar (o andar só conta quando ele acaba).
   if (node.kind === 'chain' && CHAINS[node.chain]) {
     out.saga = { id: node.chain }
@@ -3421,9 +3429,7 @@ export function chooseNode(run, data, index, clock = null) {
     else if (node.act === 'flip') done = flipScreen(here)
     if (done) for (const k of ['honey', 'honeyLeg', 'berry', 'harvested', 'stash', 'bag', 'tokens', 'campLeg', 'meal', 'team', 'flip']) if (done[k] !== here[k]) out[k] = done[k]
     out.pending = { event: { kind: 'act', act: node.act, ...(node.act === 'berry' ? { harvest: berryReady(run) } : {}), ...(node.act === 'camp' && done ? { meal: done.meal.kind } : {}) } }
-  } else if (node.kind === 'visit') {
-    // Um lugar da cidade (a troca, a loja de departamentos, o cassino, o tutor...): o que dá para fazer nele fica neste andar.
-    out.pending = { event: { kind: 'visit', place: node.place } }
+
   } else if (node.kind === 'safari') {
     out.money = run.money - SAFARI_FEE
     out.safaris = (run.safaris ?? 0) + 1
@@ -5663,7 +5669,7 @@ export function applyRepel(run) {
   return { ...out, route: repelled(out, run.route) }
 }
 export function nextFloor(run, data) {
-  const out = { ...run, pending: null, encounter: null, saga: null }
+  const out = { ...run, pending: null, encounter: null, saga: null, visiting: null }
   const rand = dice(out)
   // Chegou na cidade: o estoque do Poké Mart dela e o lugar com batalha perto dela.
   if (townHub(data, out) && out.town?.leg !== legOf(out)) {
