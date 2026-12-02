@@ -288,8 +288,8 @@ final screens = <String, Widget Function()>{
   // Celadon: a Department Store, o Game Corner, o Eevee de presente e a Pokémon Tower fechada (falta o Silph Scope).
   'Battle Factory (cidade, Celadon)': () => _factory(null, {'floor': 14, 'biome': 'city', 'town': true, 'options': [{'kind': 'boss'}, {'kind': 'dungeon', 'place': 'rocket-hideout', 'scene': 'base-rocket'}, {'kind': 'dungeon', 'place': 'pok-mon-tower', 'scene': 'tower', 'needs': 'silph-scope'}]}, {'leg': 1, 'visiting': 'store', 'boss': {'region': 0, 'step': 7}, 'money': 5400, 'gcCoins': 120, 'town': {'leg': 1, 'shop': ['potion']}}),
   'Battle Factory (Game Corner)': () => _factory(null, {'floor': 14, 'biome': 'city', 'town': true, 'options': [{'kind': 'boss'}, {'kind': 'dungeon', 'place': 'rocket-hideout', 'scene': 'base-rocket'}, {'kind': 'dungeon', 'place': 'pok-mon-tower', 'scene': 'tower', 'needs': 'silph-scope'}]}, {'leg': 1, 'visiting': 'corner', 'boss': {'region': 0, 'step': 7}, 'money': 5400, 'gcCoins': 120, 'town': {'leg': 1, 'shop': ['potion']}, 'slots': {'reels': ['🍒', '🍒', '🍒'], 'won': 6}}),
-  // Fuchsia: o Move Deleter (quem esquece e qual golpe).
-  'Battle Factory (Move Deleter)': () => _factory(null, {'floor': 14, 'biome': 'city', 'town': true, 'options': [{'kind': 'boss'}]}, {'leg': 1, 'visiting': 'tutor', 'boss': {'region': 0, 'step': 10}, 'town': {'leg': 1, 'shop': ['potion']}}),
+  // Fuchsia (FireRed/LeafGreen): o Move Deleter (quem esquece e qual golpe).
+  'Battle Factory (Move Deleter)': () => _factory(null, {'floor': 14, 'biome': 'city', 'town': true, 'options': [{'kind': 'boss'}]}, {'leg': 1, 'visiting': 'tutor', 'boss': {'region': 6, 'step': 9}, 'town': {'leg': 1, 'shop': ['potion']}}),
   // O Snorlax dormindo na rota até Fuchsia: sem a Poké Flute, só dando a volta.
   'Battle Factory (Snorlax no caminho)': () => _factory(null, {'floor': 4, 'biome': 'grass', 'options': [{'kind': 'wildboss', 'legend': 143, 'blocker': 'poke-flute'}, {'kind': 'trainer', 'around': true}]}, {'leg': 1, 'boss': {'region': 0, 'step': 10}, 'townMap': true}),
   // O item-chave do lugar (o Silph Scope do Rocket Hideout) e o prêmio da história na tela do resultado.
