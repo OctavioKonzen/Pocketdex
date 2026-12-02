@@ -1111,9 +1111,9 @@ class FactoryRun {
         : how == 'coins'
         ? _int(run['gimmiCoins'] ?? 0) >= gimmiCoins
         : _int(mon['level']) >= at &&
-            (how == 'flip'
-                ? run['flip'] == true
-                : teamOf(run).any((o) => !identical(o, mon) && (((data.speciesOf(_int(o['id']))?.elementAtOrNull(4) as List?) ?? const []).contains('dark'))));
+            // (O Inkay: evolui no nível; a tela avisa para virar o aparelho, como no jogo.)
+            (how == 'flip' ||
+                teamOf(run).any((o) => !identical(o, mon) && (((data.speciesOf(_int(o['id']))?.elementAtOrNull(4) as List?) ?? const []).contains('dark'))));
     return ok ? evolvedForm(data, mon, to, region) : null;
   }
 
@@ -2389,7 +2389,7 @@ class FactoryRun {
   static const routeEvents = <(String, double, String)>[
     // COMUM (64%)
     ('wild', 40, 'common'), ('trainer', 35, 'common'), ('event', 20, 'common'),
-    ('act:fish', 10, 'common'), ('act:headbutt', 10, 'common'), ('act:flip', 10, 'common'),
+    ('act:fish', 10, 'common'), ('act:headbutt', 10, 'common'),
     // RARO (25%)
     ('ace', 30, 'rare'), ('trade', 15, 'rare'), ('merchant', 15, 'rare'), ('chain:lost', 15, 'rare'),
     ('center', 10, 'rare'), ('mart', 10, 'rare'), ('act:honey', 10, 'rare'), ('act:berry', 10, 'rare'), ('act:radar', 10, 'rare'),

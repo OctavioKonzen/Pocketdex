@@ -21,12 +21,11 @@ COMO O SORTEIO FUNCIONA
 NA ROTA
 =====================================================================
 COMUM — 64% de cada caminho
-  🌿 Pokémon selvagem                                   peso  40 · 32.0% da raridade · ~20.48% do caminho
-  🧢 Treinador                                          peso  35 · 28.0% da raridade · ~17.92% do caminho
-  ❓ Evento (itens, dinheiro, frutas ou uma escolha)    peso  20 · 16.0% da raridade · ~10.24% do caminho
-  🎣 Lugar de pesca (com vara, onde tem água)           peso  10 ·  8.0% da raridade · ~5.12% do caminho
-  🌳 Árvore para sacudir (Headbutt)                     peso  10 ·  8.0% da raridade · ~5.12% do caminho
-  🙃 Virar a tela (só com o Inkay no nível)             peso  10 ·  8.0% da raridade · ~5.12% do caminho
+  🌿 Pokémon selvagem                                   peso  40 · 34.8% da raridade · ~22.26% do caminho
+  🧢 Treinador                                          peso  35 · 30.4% da raridade · ~19.48% do caminho
+  ❓ Evento (itens, dinheiro, frutas ou uma escolha)    peso  20 · 17.4% da raridade · ~11.13% do caminho
+  🎣 Lugar de pesca (com vara, onde tem água)           peso  10 ·  8.7% da raridade · ~5.57% do caminho
+  🌳 Árvore para sacudir (Headbutt)                     peso  10 ·  8.7% da raridade · ~5.57% do caminho
 
 RARO — 25% de cada caminho
   💪 Treinador forte                                    peso  30 · 17.1% da raridade · ~4.29% do caminho
@@ -121,3 +120,6 @@ EVENTOS EM CADEIA
 NA BOLSA (NÃO SÃO EVENTOS)
 =====================================================================
   🧴 Repelente · 🎲 Sortear o caminho de novo · 📷 Álbum da corrida
+
+SÓ UM AVISO NA TELA
+  🙃 Inkay no nível: "Vire a tela! O Inkay evolui na próxima vitória." (evolui sozinho na próxima vitória)

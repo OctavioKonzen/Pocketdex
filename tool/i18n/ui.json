@@ -16485,5 +16485,11 @@
   "fr": "À utiliser depuis le Sac : les chemins sauvages disparaissent pendant {0} étages",
   "es": "Úsalo desde la Mochila: los caminos salvajes desaparecen por {0} pisos",
   "pt": "Use pela Bolsa: os caminhos de selvagens somem por {0} andares"
+ },
+ "Vire a tela! O Inkay evolui na próxima vitória.": {
+  "en": "Flip the screen! Inkay evolves after the next win.",
+  "fr": "Retournez l'écran ! Sepiatop évolue à la prochaine victoire.",
+  "es": "¡Gira la pantalla! Inkay evoluciona en la próxima victoria.",
+  "pt": "Vire a tela! O Inkay evolui na próxima vitória."
  }
 }

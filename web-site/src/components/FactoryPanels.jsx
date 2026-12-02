@@ -3042,7 +3042,6 @@ function BattleFrame({ field, run, byId, data = null, frame = null, text, menu, 
             {(run.gcCoins ?? 0) > 0 && <span title={t('Fichas do Game Corner')} data-testid="factory-coins">🎰 {run.gcCoins}</span>}
             {(run.gimmiCoins ?? 0) > 0 && <span title={t('Moedas de Gimmighoul: com {0}, o Gimmighoul vira Gholdengo').replace('{0}', GIMMI_COINS)} data-testid="factory-gimmi">🪙 {run.gimmiCoins}/{GIMMI_COINS}</span>}
             {mealLeft(run) > 0 && <span title={t(run.meal.kind === 'curry' ? 'Curry: +5% em tudo' : 'Sanduíche: 2× shiny e captura mais fácil')} data-testid="factory-meal">{run.meal.kind === 'curry' ? '🍛' : '🥪'}{mealLeft(run)}</span>}
-            {run.flip && flipWaiting(data, run) && <span title={t('Tela virada: o Inkay evolui na próxima vitória')} data-testid="factory-flip">🙃</span>}
             {run.funfest && <span title={`${t('Missão da Funfest')}: ${funfestGoal(run.funfest).replace('{n}', Math.max(0, run.funfest.until - run.floor))}`} data-testid="factory-funfest">🎪{run.funfest.done}/{run.funfest.need}</span>}
             {repelOn(run) && <span title={t('Repelente')} data-testid="factory-repel-on">🧴{repelLeft(run)}</span>}
             {SEASON_EVENTS[run.event] && <span title={`${t(SEASON_EVENTS[run.event].label)}: ${t(SEASON_EVENTS[run.event].help)}`} data-testid="factory-event">{SEASON_EVENTS[run.event].icon}</span>}
@@ -4228,6 +4227,8 @@ export function FactoryScreen({ onBattle, onExit, busy = false }) {
           {t(SEASON_LABEL[clock.season])} · {clock.night ? `🌙 ${t('Noite: mais Fantasma e Sombrio')}` : `🌤️ ${t('Dia')}`} · {t('Chefe em {0}:').replace('{0}', to)} <b data-no-translate>{target.name}</b>
           {forecast && <span data-testid="factory-forecast"> · {t('Clima: {0}').replace('{0}', t(WEATHER_LABEL[forecast] ?? forecast))}{WEATHER_PULL[forecast] ? ` (${t(WEATHER_PULL[forecast])})` : ''}</span>}
         </p>
+        {/* O Inkay no nível: só um aviso (como no jogo, vira o aparelho); ele evolui na próxima vitória. Igual ao app. */}
+        {flipWaiting(data, run) && <p className="text-xs font-semibold text-sky-300" data-testid="factory-flip-hint">🙃 {t('Vire a tela! O Inkay evolui na próxima vitória.')}</p>}
         {/* O surto do dia: só onde ele vive (senão a fala promete um Pokémon que não aparece aqui). Igual ao app. */}
         {burst != null && data.species[burst]?.[6]?.includes(route.biome) && (
           <p className="dlg-sub text-xs" data-testid="factory-outbreak">

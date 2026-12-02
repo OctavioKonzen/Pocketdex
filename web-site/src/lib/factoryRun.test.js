@@ -1498,7 +1498,8 @@ describe('ideias: amizade, habilidades fora da batalha, Nuzlocke', () => {
     expect(levelTo({ ...m, id: 10166, level: 24 }, 40, data, () => 0)[0].id).toBe(10166)
     const inkay = { ...run, team: [{ ...m, id: 686, level: 30 }] }
     expect(flipWaiting(data, inkay)).toBe(true)
-    expect(winFloor(inkay, data, {}).team[0].id).toBe(686)
+    // O Inkay no nível evolui na próxima vitória (a tela só avisa para virar o aparelho).
+    expect(winFloor(inkay, data, {}).team[0].id).toBe(687)
     const flipped = winFloor(flipScreen(inkay), data, {})
     expect(flipped.team[0].id).toBe(687)
     expect(flipped.flip).toBeUndefined()

@@ -2369,7 +2369,8 @@ void main() {
     expect(FactoryRun.levelTo({...m, 'id': 10166, 'level': 24}, 40, data, () => 0).$1['id'], 10166);
     final inkay = {...base(), 'team': [{...m, 'id': 686, 'level': 30}]};
     expect(FactoryRun.flipWaiting(data, inkay), isTrue);
-    expect(FactoryRun.teamOf(FactoryRun.winFloor(inkay, data)).first['id'], 686);
+    // O Inkay no nível evolui na próxima vitória (a tela só avisa para virar o aparelho). Igual ao site.
+    expect(FactoryRun.teamOf(FactoryRun.winFloor(inkay, data)).first['id'], 687);
     final flipped = FactoryRun.winFloor(FactoryRun.flipScreen(inkay), data);
     expect([FactoryRun.teamOf(flipped).first['id'], flipped['flip']], [687, null]);
     expect((FactoryRun.pendingOf(flipped)!['levels'] as List).any((l) => l['evolved'] == 687), isTrue);

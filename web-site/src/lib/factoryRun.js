@@ -916,7 +916,7 @@ export function specialEvolution(data, run, mon, crits = 0, region = null) {
   const how = SPECIAL_EVOS[to]
   const ok = how === 'crits' ? crits >= CRIT_EVOLVE
     : how === 'coins' ? (run.gimmiCoins ?? 0) >= GIMMI_COINS
-    : mon.level >= (at ?? 1) && (how === 'flip' ? Boolean(run.flip) : run.team.some((o) => o !== mon && (speciesOf(data, o.id)?.[4] ?? []).includes('dark')))
+    : mon.level >= (at ?? 1) && (how === 'flip' ? true : run.team.some((o) => o !== mon && (speciesOf(data, o.id)?.[4] ?? []).includes('dark')))
   return ok ? evolvedForm(data, mon, to, region) : null
 }
 /** Quem do time espera a tela virar (Inkay no nível). */
@@ -2904,7 +2904,7 @@ export const RARITY_ODDS = { rare: 0.25, epic: 0.1, legendary: 0.01 }
 export const ROUTE_EVENTS = [
   // COMUM (64%)
   ['wild', 40, 'common'], ['trainer', 35, 'common'], ['event', 20, 'common'],
-  ['act:fish', 10, 'common'], ['act:headbutt', 10, 'common'], ['act:flip', 10, 'common'],
+  ['act:fish', 10, 'common'], ['act:headbutt', 10, 'common'],
   // RARO (25%)
   ['ace', 30, 'rare'], ['trade', 15, 'rare'], ['merchant', 15, 'rare'], ['chain:lost', 15, 'rare'],
   ['center', 10, 'rare'], ['mart', 10, 'rare'], ['act:honey', 10, 'rare'], ['act:berry', 10, 'rare'], ['act:radar', 10, 'rare'],

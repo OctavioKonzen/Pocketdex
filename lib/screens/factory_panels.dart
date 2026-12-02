@@ -3263,7 +3263,6 @@ class _FactoryScreenState extends State<FactoryScreen> {
                       child: Text('🎪${ff['done']}/${ff['need']}', key: const ValueKey('factory-funfest'), style: style)),
                 if (FactoryRun.mealLeft(run) > 0)
                   Text('${(run['meal'] as Map)['kind'] == 'curry' ? '🍛' : '🥪'}${FactoryRun.mealLeft(run)}', key: const ValueKey('factory-meal'), style: style),
-                if (run['flip'] == true && _data != null && FactoryRun.flipWaiting(_data!, run)) Text('🙃', key: const ValueKey('factory-flip'), style: style),
                 if (FactoryRun.repelOn(run)) Text('🧴${FactoryRun.repelLeft(run)}', key: const ValueKey('factory-repel-on'), style: style),
                 if (FactoryRun.seasonEvents[run['event']] case final ev?)
                   Tooltip(message: '${tr(ev.label)}: ${tr(ev.help)}', child: Text(ev.icon, key: const ValueKey('factory-event'), style: style)),
@@ -6951,6 +6950,9 @@ class _FactoryScreenState extends State<FactoryScreen> {
             '${forecast.isNotEmpty ? ' · ${tr('Clima: {0}').replaceAll('{0}', tr(_weatherLabel[forecast] ?? forecast))}${_weatherPull[forecast] != null ? ' (${tr(_weatherPull[forecast]!)})' : ''}' : ''}',
             key: const ValueKey('factory-clock'),
             style: TextStyle(fontSize: 11, color: _dlgSub)),
+        // O Inkay no nível: só um aviso (como no jogo, vira o aparelho); ele evolui na próxima vitória. Igual ao site.
+        if (FactoryRun.flipWaiting(data, run))
+          Text('🙃 ${tr('Vire a tela! O Inkay evolui na próxima vitória.')}', key: const ValueKey('factory-flip-hint'), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF7DD3FC))),
         // O surto do dia: só onde ele vive (senão a fala promete um Pokémon que não aparece aqui). Igual ao site.
         if (burst != null && ((data.species[burst]?.elementAtOrNull(6) as List?) ?? const []).contains(route['biome']))
           Text(
