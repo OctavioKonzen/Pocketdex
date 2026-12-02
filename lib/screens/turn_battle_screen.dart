@@ -1944,7 +1944,8 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
     if (key == _stageKey) return _stageVal;
     _stageKey = key;
     final sprites = AnimatedSprites.instance;
-    final ok = sprites.source(near, shiny: nearShiny, back: true) != null && sprites.source(far, shiny: farShiny) != null;
+    // O seu de costas: a imagem de costas (animada ou parada) ou, sem ela, a de frente espelhada (os Gigantamax).
+    final ok = (sprites.battleSource(near, shiny: nearShiny, back: true) ?? sprites.source(near, shiny: nearShiny)) != null && sprites.source(far, shiny: farShiny) != null;
     _stageVal = ok ? BattleFx.stage(near, far) : null;
     return _stageVal;
   }
@@ -4159,7 +4160,11 @@ class _PortSprite extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final src = AnimatedSprites.instance.source(id, shiny: mon.shiny, back: back, variant: SpriteVariant.of(id, variant));
+    final v = SpriteVariant.of(id, variant);
+    final own = AnimatedSprites.instance.battleSource(id, shiny: mon.shiny, back: back, variant: v);
+    // Sem imagem de costas: a de frente espelhada (a boca e a frente também, no BattleFx.stage).
+    final mirrored = own == null && back;
+    final src = own ?? (back ? AnimatedSprites.instance.source(id, shiny: mon.shiny, variant: v) : null);
     if (src == null) return fallback;
     // O Alfa: maior e com o brilho vermelho. Igual ao site.
     final glow = dmax ? const Color(0xFFE11D48) : tera.isNotEmpty ? getColorForType(tera) : mon.alpha ? const Color(0xFFDC2626) : mon.totem ? const Color(0xFFF59E0B) : mon.shadow ? const Color(0xFF6B21A8) : null;
@@ -4184,7 +4189,12 @@ class _PortSprite extends StatelessWidget {
         opacity: fainted ? 0 : 1,
         duration: const Duration(milliseconds: 500),
         // No Dynamax, ele cresce aos poucos (como nos jogos).
-        child: AnimatedScale(scale: dmax ? 1.3 : mon.alpha ? 1.25 : mon.totem ? 1.3 : 1, alignment: Alignment.bottomCenter, duration: const Duration(milliseconds: 1200), curve: Curves.easeOutBack, child: img),
+        child: AnimatedScale(
+            scale: dmax ? 1.3 : mon.alpha ? 1.25 : mon.totem ? 1.3 : 1,
+            alignment: Alignment.bottomCenter,
+            duration: const Duration(milliseconds: 1200),
+            curve: Curves.easeOutBack,
+            child: mirrored ? Transform.flip(flipX: true, child: img) : img),
       ),
     );
   }

@@ -86,8 +86,10 @@ const FX_EFFECT = {
 export const FX_SCALE = { far: 3, near: 5.4, farFeet: { x: 590, y: 335 }, nearFeet: { x: 270, y: 600 } }
 
 export function fxStage(anchors, near, far) {
+  // Sem a imagem de costas (os Gigantamax): a de frente espelhada, com a boca e a frente do outro lado.
+  const mirror = (v) => { const [w, h, x0, y0, x1, y1, mx, my, fx, fy] = v; return [w, h, w - x1, y0, w - x0, y1, w - mx, my, w - fx, fy] }
   const place = (id, key, scale, feet, fallback) => {
-    const v = anchors?.[id]?.[key]
+    const v = anchors?.[id]?.[key] ?? (key === 'b' && anchors?.[id]?.f ? mirror(anchors[id].f) : null)
     if (!v) return fallback
     const [w, h, x0, y0, x1, y1, mx, my, fx, fy] = v
     const left = feet.x - ((x0 + x1) / 2) * scale

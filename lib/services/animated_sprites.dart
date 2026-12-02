@@ -120,6 +120,15 @@ class AnimatedSprites {
     } catch (_) {}
   }
 
+  /// Na batalha (o lugar do port): de costas, a arte parada também serve (é ela que tem a boca e a frente medidas no
+  /// fx_anchors.json); null só quando não existe imagem de costas (quem desenha espelha a de frente).
+  SpriteSource? battleSource(int id, {bool shiny = false, bool back = false, String variant = ''}) {
+    final s = source(id, shiny: shiny, back: back, variant: variant);
+    if (s != null || !back) return s;
+    final kind = _kind(shiny, true);
+    return _bw.have[kind]!.contains(id) ? _bw.source(kind, id, variant) : null;
+  }
+
   /// O sprite desse Pokémon, ou null (fica o parado).
   /// De costas: se as costas são só a arte parada e a frente é animada, null
   /// (quem desenha espelha a frente, que se mexe).
