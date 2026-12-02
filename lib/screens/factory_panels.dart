@@ -6943,16 +6943,17 @@ class _FactoryScreenState extends State<FactoryScreen> {
                           },
                         ),
                       ),
+                      // O balão logo acima da cabeça dele (pelo tamanho do Pokémon) e para o lado do campo, longe do topo.
                       if (_pet || (!town && dungeon == null && pos == 0))
                         Positioned(
-                          left: w * 0.005,
-                          bottom: w * 0.29,
+                          left: w * 0.36 * 0.5,
+                          bottom: w * 0.36 * 0.95 * ((town ? follow?.scale : null) ?? battleScale(battleHeights[_int(lead['id'])])) + 4,
                           child: IgnorePointer(
                             child: _MoodBubble(
                               key: ValueKey('follower-emote-$_pet'),
                               emote: _moodEmote[petMood['mood']] ?? '💭',
                               say: _pet ? '${_name(petMood['id'])} ${tr(_moodText[petMood['mood']] ?? '')}' : null,
-                              maxWidth: w * 0.17,
+                              maxWidth: w * 0.3,
                             ),
                           ),
                         ),

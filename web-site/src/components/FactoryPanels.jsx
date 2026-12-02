@@ -2051,7 +2051,7 @@ function FieldMon({ mon, byId, back = false, follower = false, scene, followScal
       {/* O Pokémon que segue você: tocando nele, ele reage (o balão e o grito), como em HeartGold/SoulSilver. */}
       {onPet && <button type="button" className="absolute inset-0 z-10 cursor-pointer" onClick={onPet} aria-label={t('Ver como ele está')} data-testid="follower-pet" />}
       {emote && (
-        <div key={say ?? 'emote'} className="mood-bubble pointer-events-none absolute bottom-[80%] left-[2%] z-20 flex w-max max-w-[46%] items-center gap-1 rounded-2xl border-2 border-slate-800 bg-white px-2 py-0.5 text-slate-900 shadow-lg" data-testid="follower-emote" data-no-translate>
+        <div key={say ?? 'emote'} style={{ bottom: `calc(${scale * 95}% + 4px)` }} className="mood-bubble pointer-events-none absolute left-1/2 z-20 flex w-max max-w-[84%] items-center gap-1 rounded-2xl border-2 border-slate-800 bg-white px-2 py-0.5 text-slate-900 shadow-lg" data-testid="follower-emote" data-no-translate>
           <span className="text-xl leading-none">{emote}</span>
           {say && <span className="text-[11px] font-bold leading-tight sm:text-xs">{say}</span>}
         </div>

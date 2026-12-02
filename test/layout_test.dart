@@ -317,6 +317,8 @@ final screens = <String, Widget Function()>{
   'Battle Factory (desafio Chuck)': () => _factory({'puzzle': {"kind": "boulder", "type": "rock", "gym": "Chuck", "done": false, "won": false, "cols": 6, "rows": 5, "walls": [7, 14, 17, 18, 26], "pos": 2, "box": 22, "goal": 5, "left": 16}}, null, {'boss': {'region': 0, 'step': 1}, 'town': {'leg': 1, 'shop': ['potion']}}),
   'Battle Factory (desafio Gardenia)': () => _factory({'puzzle': {"kind": "memory", "type": "rock", "gym": "Gardenia", "done": false, "won": false, "seq": [1, 4, 1, 4, 3, 4], "syms": 6, "shown": true, "at": 0}}, null, {'boss': {'region': 0, 'step': 1}, 'town': {'leg': 1, 'shop': ['potion']}}),
   // Os mesmos com o celular deitado (o Pokelike é deitado).
+  // O balão do Pokémon que segue você, logo acima da cabeça dele (deitado não pode subir até o topo, por cima dos avisos).
+  'Battle Factory (balão do seguidor, deitada)': () => _factory(null, {'floor': 1, 'biome': 'grass', 'options': [{'kind': 'wild', 'biome': 'grass'}, {'kind': 'trainer'}]}, {'leg': 1}),
   'Battle Factory (Pokédex, deitada)': () => _factory(null, {'floor': 3, 'biome': 'forest', 'options': [{'kind': 'wild', 'biome': 'forest'}, {'kind': 'trainer'}]}, {'leg': 1, 'dex': [4, 16, 25]}),
   'Battle Factory (desafio Brock, deitada)': () => _factory({'puzzle': {"kind": "boulder", "type": "rock", "gym": "Brock", "done": false, "won": false, "cols": 5, "rows": 4, "walls": [2, 14], "pos": 18, "box": 12, "goal": 6, "left": 9}}, null, {'boss': {'region': 0, 'step': 1}, 'town': {'leg': 1, 'shop': ['potion']}}),
   'Battle Factory (desafio Wattson, deitada)': () => _factory({'puzzle': {"kind": "gates", "type": "rock", "gym": "Wattson", "done": false, "won": false, "cols": 7, "rows": 5, "goal": 3, "walls": [5, 12, 18, 20], "red": [2, 8, 13, 16, 23, 24, 26, 27, 29], "blue": [6], "switches": [34, 32], "pos": 31, "flag": 0, "left": 10}}, null, {'boss': {'region': 0, 'step': 1}, 'town': {'leg': 1, 'shop': ['potion']}}),
@@ -646,6 +648,15 @@ final Map<String, Future<void> Function(WidgetTester)> actions = {
     expect(find.byKey(const ValueKey('follower-emote-true')), findsOneWidget);
     await tester.pump(const Duration(seconds: 4));
     expect(find.byKey(const ValueKey('follower-emote-true')), findsNothing);
+  },
+  'Battle Factory (balão do seguidor, deitada)': (tester) async {
+    final bubble = find.byKey(const ValueKey('follower-emote-false'));
+    expect(bubble, findsOneWidget);
+    // Perto do Pokémon (não lá no topo, por cima do nome da rota e dos avisos).
+    final mon = tester.getRect(find.byKey(const ValueKey('follower-pet')));
+    final r = tester.getRect(bubble);
+    expect(r.bottom, lessThanOrEqualTo(mon.bottom));
+    expect(r.top, greaterThan(mon.top - r.height));
   },
   'Battle Factory (pista do lendário)': (tester) async {
     expect(find.byKey(const ValueKey('quest-silhouette')), findsOneWidget);
