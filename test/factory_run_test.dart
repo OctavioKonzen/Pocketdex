@@ -350,6 +350,29 @@ void main() {
       };
   int gameOf(String name) => data.bosses.indexWhere((b) => b['game'] == name);
 
+  test('as cadeias da história: só na cidade e nos jogos delas, uma vez por corrida; o Gyarados vermelho no fim (igual ao site)', () {
+    Json at(String g, String city, [Json extra = const {}]) => toCity(gameOf(g), city, extra);
+    expect(FactoryRun.storiesHere(data, at('Gold/Silver', 'Mahogany Town')), ['gyarados']);
+    expect(FactoryRun.storiesHere(data, at('HeartGold/SoulSilver', 'Ecruteak City')), ['kimono']);
+    expect(FactoryRun.storiesHere(data, at('Crystal', 'Ecruteak City')), isEmpty);
+    expect(FactoryRun.storiesHere(data, at('Emerald', 'Fortree City')), ['weather']);
+    expect(FactoryRun.storiesHere(data, at('X/Y', 'Lumiose City')), ['lysandre']);
+    expect(FactoryRun.storiesHere(data, at('Red/Blue', 'Celadon City')), isEmpty);
+    expect(FactoryRun.storiesHere(data, at('Gold/Silver', 'Mahogany Town', {'stories': ['gyarados']})), isEmpty);
+    final town = FactoryRun.nextFloor(at('Gold/Silver', 'Mahogany Town', {'floor': 1 + FactoryRun.routeLength}), data);
+    var run = FactoryRun.chooseNode({...town, 'route': {...town['route'] as Map, 'options': [{'kind': 'chain', 'chain': 'gyarados'}]}}, data, 0);
+    expect(run['stories'], ['gyarados']);
+    run = FactoryRun.resolveChain(run, data, 0)!;
+    expect(run['encounter']['foes'][0]['id'], 129);
+    run = FactoryRun.winFloor(run, data, hp: [for (final _ in FactoryRun.teamOf(run)) 1]);
+    expect(FactoryRun.pendingOf(run)!['chain']['step'], 'finale');
+    run = FactoryRun.resolveChain(run, data, 0)!;
+    expect([run['encounter']['foes'][0]['id'], run['encounter']['foes'][0]['shiny']], [130, true]);
+    run = FactoryRun.winFloor(run, data, hp: [for (final _ in FactoryRun.teamOf(run)) 1]);
+    final end = (FactoryRun.pendingOf(run)!['chainEnd'] ?? FactoryRun.pendingOf(run)!['event']) as Map;
+    expect([end['id'], end['end']], ['gyarados', 'gyarados']);
+  });
+
   group('os shiny de presente: eventos comemorativos, o Haxorus da Nature Preserve e o ovo misterioso de Crystal', () {
     String day(DateTime d) => d.toIso8601String().substring(0, 10);
     List keys(int y, int m, int d, String? country) => [for (final e in FactoryRun.giftEventsOn(y, m, d, country)) e['key']];
@@ -1415,8 +1438,8 @@ void main() {
     expect(won['dungeon'], isNull);
     expect(FactoryRun.pendingOf(won)!['capture']['id'], 145);
     expect(FactoryRun.placeLegendOf(data, toCity(red, 'Cinnabar Island'), 'seafoam-islands'), {'id': 144});
-    final rage = _choose(FactoryRun.nextFloor(inPlace(gs, 'Blackthorn City', 'lake-of-rage', 'swamp'), data), data, 0);
-    expect([rage['encounter']['foes'][0]['id'], rage['encounter']['foes'][0]['shiny']], [130, true]);
+    // (O Gyarados vermelho agora é o fim da cadeia da história em Mahogany, não o chefe do Lake of Rage.)
+    expect(FactoryRun.placeLegendOf(data, toCity(gs, 'Blackthorn City'), 'lake-of-rage'), isNull);
     final victory = FactoryRun.nextFloor(toCity(red, 'Indigo Plateau', {'floor': FactoryRun.routeLength}), data);
     expect(optionsOf(victory), [{'kind': 'wildboss', 'legend': 146, 'routeLegend': true}]);
     // O Snorlax: sem a Poké Flute, só dando a volta.

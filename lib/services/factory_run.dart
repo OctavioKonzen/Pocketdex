@@ -2537,6 +2537,9 @@ class FactoryRun {
             (!e.$1.startsWith('act:') || actHere(run, data, e.$1.substring(4), biome)) &&
             (!e.$1.startsWith('visit:') || visitHere(run, data, e.$1.substring(6))))
           (e.$1, e.$1 == 'wild' && scared ? e.$2 / 2 : e.$2, e.$3),
+      // A história do jogo (só na cidade dela): épica.
+      if (city && !early)
+        for (final id in storiesHere(data, run)) ('chain:$id', storyWeight, 'epic'),
     ];
     final options = <Json>[];
     String keyOf(Json o) => o['chain'] != null
@@ -2605,13 +2608,42 @@ class FactoryRun {
     'tracks': (rarity: 'epic', icon: '👣'),
     'treasure': (rarity: 'legendary', icon: '🗺️'),
     'tourney': (rarity: 'epic', icon: '🏆'),
+    'gyarados': (rarity: 'epic', icon: '🔴'),
+    'kimono': (rarity: 'epic', icon: '👘'),
+    'weather': (rarity: 'epic', icon: '🌦️'),
+    'lysandre': (rarity: 'epic', icon: '🔥'),
   };
+
+  /// As cadeias da história de cada jogo (uma vez por corrida, só naquela cidade e naqueles jogos): algumas lutas
+  /// seguidas (rounds; foes: quem cada treinador usa, wild: selvagens) e, no fim, o lendário (legend; shiny: sempre
+  /// shiny), um Pokémon de presente (gift) ou um tesouro grande (big). Igual ao site.
+  static const storyChains = <String, ({List<String> games, String city, int rounds, List<int>? wild, List<int>? foes, List<int>? legend, bool shiny, int? gift, bool big})>{
+    'gyarados': (games: ['Gold/Silver', 'Crystal', 'HeartGold/SoulSilver'], city: 'Mahogany Town', rounds: 1, wild: [129], foes: null, legend: [130], shiny: true, gift: null, big: false),
+    'kimono': (games: ['HeartGold/SoulSilver'], city: 'Ecruteak City', rounds: 5, wild: null, foes: [134, 135, 136, 196, 197], legend: [249, 250], shiny: false, gift: null, big: false),
+    'weather': (games: ['Ruby/Sapphire', 'Emerald', 'Omega Ruby/Alpha Sapphire'], city: 'Fortree City', rounds: 2, wild: null, foes: null, legend: null, shiny: false, gift: 351, big: false),
+    'lysandre': (games: ['X/Y'], city: 'Lumiose City', rounds: 3, wild: null, foes: null, legend: null, shiny: false, gift: null, big: true),
+  };
+
+  /// O peso da história do jogo entre os épicos da cidade (o torneio é 40).
+  static const storyWeight = 60.0;
+
+  /// As cadeias da história que dão para aparecer aqui (na cidade certa do jogo certo, ainda não feitas na corrida).
+  static List<String> storiesHere(FactoryData data, Json run) {
+    if (run['boss'] == null) return const [];
+    final boss = bossOf(data, run);
+    final done = (run['stories'] as List?) ?? const [];
+    return [for (final e in storyChains.entries) if (e.value.games.contains(boss['game']) && boss['city'] == e.value.city && !done.contains(e.key)) e.key];
+  }
   static const tourneyRounds = 3;
   static const treasureSmall = ['rare-candy', 'bottle-cap', 'max-potion', 'revive', 'ultra-ball'];
   static const treasureBig = ['master-ball', 'ability-patch', 'life-orb', 'leftovers', 'focus-sash'];
-  static const _chainAsk = {'lost': ['help', 'leave'], 'tracks': ['follow', 'leave'], 'treasure': ['follow', 'leave'], 'tourney': ['enter', 'leave']};
+  static const _chainAsk = {
+    'lost': ['help', 'leave'], 'tracks': ['follow', 'leave'], 'treasure': ['follow', 'leave'], 'tourney': ['enter', 'leave'],
+    'gyarados': ['follow', 'leave'], 'kimono': ['enter', 'leave'], 'weather': ['enter', 'leave'], 'lysandre': ['enter', 'leave'],
+  };
   static const _chainOptions = {
     'den': ['enter', 'leave'], 'dig': ['dig', 'leave'], 'deeper': ['dig', 'leave'], 'thanks': ['spar', 'leave'], 'round': ['continue', 'stop'],
+    'gauntlet': ['continue', 'stop'], 'finale': ['enter', 'leave'],
   };
 
   /// O passo da cadeia (o que aparece e as escolhas).
@@ -2707,6 +2739,30 @@ class FactoryRun {
       return out;
     }
     if (id == 'treasure' && at == 'deeper') return _chainEnd(out, {'id': id, 'end': 'bigTreasure', 'item': _pick(treasureBig, rand)});
+    // A história: as lutas seguidas e, no fim, o lendário.
+    final story = storyChains[id];
+    if (story != null && at == 'finale') {
+      final legends = story.legend!;
+      final legend = legends[(followRoll(out, 2246822519) * legends.length).floor()];
+      final biome = '${out['route']?['biome'] ?? out['scene'] ?? 'grass'}';
+      final enc = encounterFor(data, _int(out['floor']) + 3, rand, null, true, {'kind': 'wildboss', 'legend': legend, 'biome': biome, if (story.shiny) 'forceShiny': true, 'shiny': (out['shinyRate'] as num?) ?? 1});
+      out['encounter'] = {...enc, 'chain': true, 'scene': shownScene(out, '${out['scene'] ?? biome}', data)};
+      chain['next'] = 'finale';
+      return out;
+    }
+    if (story != null) {
+      final round = _int((run['saga'] as Map)['round'] ?? 0) + 1;
+      _chainBattle(out, data, rand, story.wild != null ? 'wild' : 'trainer', 2 * (round - 1));
+      // Quem cada um usa (as Eeveelutions das Kimono Girls, os Magikarp do Lake of Rage).
+      final pool = story.wild ?? story.foes;
+      if (pool != null) {
+        final enc = out['encounter'] as Map;
+        out['encounter'] = {...enc, 'horde': false, 'foes': [{...Map<String, dynamic>.from((enc['foes'] as List).first as Map), 'id': pool[(round - 1) % pool.length]}]};
+      }
+      chain['round'] = round;
+      chain['next'] = 'story';
+      return out;
+    }
     if (id == 'tourney') {
       final round = _int((run['saga'] as Map)['round'] ?? 0) + 1;
       _chainBattle(out, data, rand, 'trainer', 2 * (round - 1));
@@ -2742,6 +2798,35 @@ class FactoryRun {
     }
     if (chain['next'] == 'spar') return end({'end': 'spar', 'money': (150 * priceScale(_int(out['floor']))).round()});
     if (chain['next'] == 'chest') return end({'end': 'bigTreasure', 'item': _pick(treasureBig, rand)});
+    final story = storyChains[id];
+    if (chain['next'] == 'finale') return end({'end': id});
+    if (chain['next'] == 'story' && story != null) {
+      final round = _int(chain['round'] ?? 1);
+      final money = (120 * round * priceScale(_int(out['floor']))).round();
+      out['money'] = _int(out['money']) + money;
+      if (round < story.rounds) {
+        out['saga'] = paid;
+        return (step: chainStep(out, id, 'gauntlet', {'round': round, 'money': money}), end: null);
+      }
+      if (story.legend != null) {
+        out['saga'] = paid;
+        return (step: chainStep(out, id, 'finale'), end: null);
+      }
+      if (story.gift != null) {
+        final gift = story.gift!;
+        final shiny = rand() < shinyChance * ((out['shinyRate'] as num?) ?? 1);
+        final mon = newMon(gift, math.max(startLevel, foeLevelAt(_int(out['floor']))), rand, 15, shiny);
+        if (teamOf(out).length < teamRoom(out)) {
+          out['team'] = [...(out['team'] as List), mon];
+        } else {
+          final pc = pcPut(out, mon);
+          if (pc != null) out['pc'] = pc;
+        }
+        _addDex(out, gift);
+        return (step: null, end: {'id': id, 'end': id, 'gift': gift});
+      }
+      return end({'end': id, 'item': _pick(treasureBig, rand)});
+    }
     if (chain['next'] == 'round') {
       final round = _int(chain['round'] ?? 1);
       final money = (120 * round * priceScale(_int(out['floor']))).round();
@@ -3616,6 +3701,8 @@ class FactoryRun {
       out['saga'] = {'id': node['chain']};
       // O torneio relâmpago: uma vez por região (o prêmio pode ser uma Master Ball).
       if (node['chain'] == 'tourney') out['tourneys'] = [...((run['tourneys'] as List?) ?? const []), run['boss']?['region']];
+      // A história do jogo: uma vez por corrida.
+      if (storyChains.containsKey(node['chain'])) out['stories'] = [...((run['stories'] as List?) ?? const []), node['chain']];
       out['pending'] = {'chain': chainStep(out, '${node['chain']}', 'ask')};
       return out;
     }

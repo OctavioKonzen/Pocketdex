@@ -16587,5 +16587,179 @@
   "fr": "L'œuf mystère de la Pension : à qui est-il ? Parfois il éclot shiny.",
   "es": "El huevo misterioso de la Guardería: ¿de quién será? A veces nace shiny.",
   "pt": "O ovo misterioso da Creche: de quem será? Às vezes choca shiny."
+ },
+ "Pokémon fugido": {
+  "en": "Runaway Pokémon",
+  "fr": "Pokémon en fuite",
+  "es": "Pokémon fugitivo",
+  "pt": "Pokémon fugido"
+ },
+ "Pegadas misteriosas": {
+  "en": "Mysterious tracks",
+  "fr": "Traces mystérieuses",
+  "es": "Huellas misteriosas",
+  "pt": "Pegadas misteriosas"
+ },
+ "Mapa do tesouro": {
+  "en": "Treasure map",
+  "fr": "Carte au trésor",
+  "es": "Mapa del tesoro",
+  "pt": "Mapa do tesouro"
+ },
+ "Torneio relâmpago": {
+  "en": "Flash tournament",
+  "fr": "Tournoi éclair",
+  "es": "Torneo relámpago",
+  "pt": "Torneio relâmpago"
+ },
+ "Rádio estranho": {
+  "en": "Strange radio",
+  "fr": "Radio étrange",
+  "es": "Radio extraña",
+  "pt": "Rádio estranho"
+ },
+ "Kimono Girls": {
+  "en": "Kimono Girls",
+  "fr": "Kimono Girls",
+  "es": "Kimono Girls",
+  "pt": "Kimono Girls"
+ },
+ "Weather Institute": {
+  "en": "Weather Institute",
+  "fr": "Weather Institute",
+  "es": "Weather Institute",
+  "pt": "Weather Institute"
+ },
+ "Lysandre Labs": {
+  "en": "Lysandre Labs",
+  "fr": "Lysandre Labs",
+  "es": "Lysandre Labs",
+  "pt": "Lysandre Labs"
+ },
+ "Um treinador perdeu o Pokémon dele: ajude a procurar (batalhas e um prêmio).": {
+  "en": "A trainer lost their Pokémon: help look for it (battles and a prize).",
+  "fr": "Un dresseur a perdu son Pokémon : aidez à le chercher (combats et récompense).",
+  "es": "Un entrenador perdió su Pokémon: ayuda a buscarlo (combates y un premio).",
+  "pt": "Um treinador perdeu o Pokémon dele: ajude a procurar (batalhas e um prêmio)."
+ },
+ "Siga as pegadas: um Pokémon raro, um com habilidade oculta ou um ninho com ovo.": {
+  "en": "Follow the tracks: a rare Pokémon, one with a hidden ability, or a nest with an egg.",
+  "fr": "Suivez les traces : un Pokémon rare, un avec un talent caché ou un nid avec un œuf.",
+  "es": "Sigue las huellas: un Pokémon raro, uno con habilidad oculta o un nido con un huevo.",
+  "pt": "Siga as pegadas: um Pokémon raro, um com habilidade oculta ou um ninho com ovo."
+ },
+ "Cave onde o mapa manda: um tesouro, um guardião ou um baú grande.": {
+  "en": "Dig where the map says: a treasure, a guardian, or a big chest.",
+  "fr": "Creusez où la carte l'indique : un trésor, un gardien ou un grand coffre.",
+  "es": "Cava donde dice el mapa: un tesoro, un guardián o un cofre grande.",
+  "pt": "Cave onde o mapa manda: um tesouro, um guardião ou um baú grande."
+ },
+ "Até 3 lutas seguidas sem curar; o prêmio cresce (uma vez por região).": {
+  "en": "Up to 3 battles in a row without healing; the prize grows (once per region).",
+  "fr": "Jusqu'à 3 combats d'affilée sans soins ; la récompense augmente (une fois par région).",
+  "es": "Hasta 3 combates seguidos sin curar; el premio crece (una vez por región).",
+  "pt": "Até 3 lutas seguidas sem curar; o prêmio cresce (uma vez por região)."
+ },
+ "Um sinal estranho no rádio, vindo do Lake of Rage (história do jogo).": {
+  "en": "A strange radio signal coming from the Lake of Rage (game story).",
+  "fr": "Un signal radio étrange venant du Lake of Rage (histoire du jeu).",
+  "es": "Una señal de radio extraña que viene del Lake of Rage (historia del juego).",
+  "pt": "Um sinal estranho no rádio, vindo do Lake of Rage (história do jogo)."
+ },
+ "Cinco lutas com as Kimono Girls e, no fim, o sino do Lugia ou do Ho-Oh (história do jogo).": {
+  "en": "Five battles with the Kimono Girls and, at the end, the bell of Lugia or Ho-Oh (game story).",
+  "fr": "Cinq combats contre les Kimono Girls et, à la fin, la cloche de Lugia ou de Ho-Oh (histoire du jeu).",
+  "es": "Cinco combates con las Kimono Girls y, al final, la campana de Lugia o Ho-Oh (historia del juego).",
+  "pt": "Cinco lutas com as Kimono Girls e, no fim, o sino do Lugia ou do Ho-Oh (história do jogo)."
+ },
+ "Os vilões tomaram o instituto: expulse-os e ganhe um presente (história do jogo).": {
+  "en": "The villains took over the institute: drive them out and get a gift (game story).",
+  "fr": "Les méchants ont pris l'institut : chassez-les et recevez un cadeau (histoire du jeu).",
+  "es": "Los villanos tomaron el instituto: échalos y recibe un regalo (historia del juego).",
+  "pt": "Os vilões tomaram o instituto: expulse-os e ganhe um presente (história do jogo)."
+ },
+ "Três lutas contra a Team Flare no laboratório secreto e um tesouro no fim (história do jogo).": {
+  "en": "Three battles against Team Flare in the secret lab and a treasure at the end (game story).",
+  "fr": "Trois combats contre la Team Flare dans le labo secret et un trésor à la fin (histoire du jeu).",
+  "es": "Tres combates contra el Team Flare en el laboratorio secreto y un tesoro al final (historia del juego).",
+  "pt": "Três lutas contra a Team Flare no laboratório secreto e um tesouro no fim (história do jogo)."
+ },
+ "Um sinal estranho no rádio... vem do Lake of Rage, e os Magikarp de lá estão agitados. Ir atrás?": {
+  "en": "A strange radio signal... it comes from the Lake of Rage, and the Magikarp there are restless. Go check?",
+  "fr": "Un signal radio étrange... il vient du Lake of Rage, et les Magikarp y sont agités. Y aller ?",
+  "es": "Una señal de radio extraña... viene del Lake of Rage, y los Magikarp de allí están agitados. ¿Ir a ver?",
+  "pt": "Um sinal estranho no rádio... vem do Lake of Rage, e os Magikarp de lá estão agitados. Ir atrás?"
+ },
+ "No meio do lago, um Gyarados VERMELHO, furioso! Enfrentar?": {
+  "en": "In the middle of the lake, a furious RED Gyarados! Face it?",
+  "fr": "Au milieu du lac, un Gyarados ROUGE furieux ! L'affronter ?",
+  "es": "En medio del lago, ¡un Gyarados ROJO furioso! ¿Enfrentarlo?",
+  "pt": "No meio do lago, um Gyarados VERMELHO, furioso! Enfrentar?"
+ },
+ "As Kimono Girls dançam no teatro de Ecruteak e querem testar você: cinco lutas seguidas. Entrar?": {
+  "en": "The Kimono Girls dance at the Ecruteak theater and want to test you: five battles in a row. Enter?",
+  "fr": "Les Kimono Girls dansent au théâtre d'Ecruteak et veulent vous tester : cinq combats d'affilée. Entrer ?",
+  "es": "Las Kimono Girls bailan en el teatro de Ecruteak y quieren ponerte a prueba: cinco combates seguidos. ¿Entrar?",
+  "pt": "As Kimono Girls dançam no teatro de Ecruteak e querem testar você: cinco lutas seguidas. Entrar?"
+ },
+ "Você venceu a {round}ª Kimono Girl: +💰{money}! Continuar ou parar?": {
+  "en": "You beat Kimono Girl #{round}: +💰{money}! Continue or stop?",
+  "fr": "Vous avez battu la Kimono Girl n°{round} : +💰{money} ! Continuer ou arrêter ?",
+  "es": "¡Venciste a la {round}.ª Kimono Girl: +💰{money}! ¿Seguir o parar?",
+  "pt": "Você venceu a {round}ª Kimono Girl: +💰{money}! Continuar ou parar?"
+ },
+ "As Kimono Girls te dão o sino sagrado. Ele chama um Pokémon lendário... Tocar?": {
+  "en": "The Kimono Girls give you the sacred bell. It calls a Legendary Pokémon... Ring it?",
+  "fr": "Les Kimono Girls vous donnent la cloche sacrée. Elle appelle un Pokémon légendaire... La sonner ?",
+  "es": "Las Kimono Girls te dan la campana sagrada. Llama a un Pokémon legendario... ¿Tocarla?",
+  "pt": "As Kimono Girls te dão o sino sagrado. Ele chama um Pokémon lendário... Tocar?"
+ },
+ "A Equipe Aqua/Magma invadiu o Weather Institute! Entrar e ajudar?": {
+  "en": "Team Aqua/Magma has invaded the Weather Institute! Go in and help?",
+  "fr": "La Team Aqua/Magma a envahi le Weather Institute ! Entrer et aider ?",
+  "es": "¡El Equipo Aqua/Magma invadió el Weather Institute! ¿Entrar y ayudar?",
+  "pt": "A Equipe Aqua/Magma invadiu o Weather Institute! Entrar e ajudar?"
+ },
+ "Um a menos: +💰{money}! Tem mais um lá dentro. Continuar?": {
+  "en": "One down: +💰{money}! There's one more inside. Continue?",
+  "fr": "Un de moins : +💰{money} ! Il en reste un à l'intérieur. Continuer ?",
+  "es": "Uno menos: ¡+💰{money}! Queda uno más adentro. ¿Seguir?",
+  "pt": "Um a menos: +💰{money}! Tem mais um lá dentro. Continuar?"
+ },
+ "Um elevador escondido num café de Lumiose leva ao laboratório do Lysandre. Entrar?": {
+  "en": "A hidden elevator in a Lumiose café leads to Lysandre's lab. Enter?",
+  "fr": "Un ascenseur caché dans un café de Lumiose mène au labo de Lysandre. Entrer ?",
+  "es": "Un ascensor escondido en un café de Lumiose lleva al laboratorio de Lysandre. ¿Entrar?",
+  "pt": "Um elevador escondido num café de Lumiose leva ao laboratório do Lysandre. Entrar?"
+ },
+ "Mais um da Team Flare derrotado: +💰{money}! Seguir em frente ou parar?": {
+  "en": "Another Team Flare member down: +💰{money}! Keep going or stop?",
+  "fr": "Encore un membre de la Team Flare battu : +💰{money} ! Continuer ou arrêter ?",
+  "es": "Otro del Team Flare derrotado: ¡+💰{money}! ¿Seguir o parar?",
+  "pt": "Mais um da Team Flare derrotado: +💰{money}! Seguir em frente ou parar?"
+ },
+ "O Lake of Rage voltou a ficar calmo depois do Gyarados vermelho!": {
+  "en": "The Lake of Rage is calm again after the red Gyarados!",
+  "fr": "Le Lake of Rage est de nouveau calme après le Gyarados rouge !",
+  "es": "¡El Lake of Rage volvió a la calma tras el Gyarados rojo!",
+  "pt": "O Lake of Rage voltou a ficar calmo depois do Gyarados vermelho!"
+ },
+ "O lendário respondeu ao sino! As Kimono Girls ficaram impressionadas.": {
+  "en": "The Legendary answered the bell! The Kimono Girls were impressed.",
+  "fr": "Le légendaire a répondu à la cloche ! Les Kimono Girls sont impressionnées.",
+  "es": "¡El legendario respondió a la campana! Las Kimono Girls quedaron impresionadas.",
+  "pt": "O lendário respondeu ao sino! As Kimono Girls ficaram impressionadas."
+ },
+ "Você expulsou os invasores! O pesquisador te deu um Castform.": {
+  "en": "You drove out the invaders! The researcher gave you a Castform.",
+  "fr": "Vous avez chassé les envahisseurs ! Le chercheur vous a donné un Castform.",
+  "es": "¡Echaste a los invasores! El investigador te dio un Castform.",
+  "pt": "Você expulsou os invasores! O pesquisador te deu um Castform."
+ },
+ "O laboratório do Lysandre foi fechado! Num cofre: {item}!": {
+  "en": "Lysandre's lab was shut down! In a safe: {item}!",
+  "fr": "Le labo de Lysandre a été fermé ! Dans un coffre : {item} !",
+  "es": "¡El laboratorio de Lysandre fue cerrado! En una caja fuerte: ¡{item}!",
+  "pt": "O laboratório do Lysandre foi fechado! Num cofre: {item}!"
  }
 }

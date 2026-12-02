@@ -1268,6 +1268,16 @@ const NODE_INFO = {
   townMart: { icon: '🛒', label: 'Poké Mart', help: 'A loja da cidade (sem batalha, sem XP).' },
   townCenter: { icon: '🏥', label: 'Centro Pokémon', help: 'Cura o time todo, até quem desmaiou, e tem o PC (sem batalha).' },
   merchant: { icon: '🧳', label: 'Comerciante viajante', help: 'Pouca coisa, mas sempre um item raro na mochila (sem batalha).' },
+  // Os eventos em cadeia (e as histórias de cada jogo). Igual ao app.
+  chain: { icon: '✨', label: 'Evento', help: '' },
+  chain_lost: { icon: '🐾', label: 'Pokémon fugido', help: 'Um treinador perdeu o Pokémon dele: ajude a procurar (batalhas e um prêmio).' },
+  chain_tracks: { icon: '👣', label: 'Pegadas misteriosas', help: 'Siga as pegadas: um Pokémon raro, um com habilidade oculta ou um ninho com ovo.' },
+  chain_treasure: { icon: '🗺️', label: 'Mapa do tesouro', help: 'Cave onde o mapa manda: um tesouro, um guardião ou um baú grande.' },
+  chain_tourney: { icon: '🏆', label: 'Torneio relâmpago', help: 'Até 3 lutas seguidas sem curar; o prêmio cresce (uma vez por região).' },
+  chain_gyarados: { icon: '🔴', label: 'Rádio estranho', help: 'Um sinal estranho no rádio, vindo do Lake of Rage (história do jogo).' },
+  chain_kimono: { icon: '👘', label: 'Kimono Girls', help: 'Cinco lutas com as Kimono Girls e, no fim, o sino do Lugia ou do Ho-Oh (história do jogo).' },
+  chain_weather: { icon: '🌦️', label: 'Weather Institute', help: 'Os vilões tomaram o instituto: expulse-os e ganhe um presente (história do jogo).' },
+  chain_lysandre: { icon: '🔥', label: 'Lysandre Labs', help: 'Três lutas contra a Team Flare no laboratório secreto e um tesouro no fim (história do jogo).' },
   daycare: { icon: '🏡', label: 'Creche', help: 'Deixe um Pokémon (ganha um nível por andar e, depois de um tempo, aparece um ovo) ou busque o que está lá.' },
   center: { icon: '⛺', label: 'Parada para descanso', help: 'Alguém do caminho cura o time todo, até quem desmaiou (sem batalha).' },
   event: { icon: '❓', label: 'Evento', help: 'Itens, dinheiro, frutas ou uma ficha de Move Tutor (sem batalha).' },
@@ -1701,6 +1711,15 @@ const CHAIN_TEXT = {
   'treasure.deeper': 'Só outro pedaço do mapa... mas ele aponta para mais fundo! Cavar de novo?',
   'tourney.ask': 'Um torneio relâmpago na praça! Até {0} lutas seguidas, sem curar, e o prêmio cresce. Entrar?',
   'tourney.round': 'Rodada {round} vencida: +💰{money}! Continuar (o próximo é mais forte) ou parar?',
+  'gyarados.ask': 'Um sinal estranho no rádio... vem do Lake of Rage, e os Magikarp de lá estão agitados. Ir atrás?',
+  'gyarados.finale': 'No meio do lago, um Gyarados VERMELHO, furioso! Enfrentar?',
+  'kimono.ask': 'As Kimono Girls dançam no teatro de Ecruteak e querem testar você: cinco lutas seguidas. Entrar?',
+  'kimono.gauntlet': 'Você venceu a {round}ª Kimono Girl: +💰{money}! Continuar ou parar?',
+  'kimono.finale': 'As Kimono Girls te dão o sino sagrado. Ele chama um Pokémon lendário... Tocar?',
+  'weather.ask': 'A Equipe Aqua/Magma invadiu o Weather Institute! Entrar e ajudar?',
+  'weather.gauntlet': 'Um a menos: +💰{money}! Tem mais um lá dentro. Continuar?',
+  'lysandre.ask': 'Um elevador escondido num café de Lumiose leva ao laboratório do Lysandre. Entrar?',
+  'lysandre.gauntlet': 'Mais um da Team Flare derrotado: +💰{money}! Seguir em frente ou parar?',
 }
 const CHAIN_BUTTONS = {
   help: 'AJUDAR', leave: 'DEIXAR', follow: 'IR ATRÁS', enter: 'ENTRAR', dig: 'CAVAR', spar: 'BATALHAR', continue: 'CONTINUAR', stop: 'PARAR',
@@ -1715,6 +1734,10 @@ const CHAIN_END = {
   treasure: 'Você cavou e achou o tesouro: {item}!',
   bigTreasure: 'Um baú enterrado! Dentro dele: {item}!',
   champion: 'Campeão do torneio relâmpago! +💰{money} e {item}!',
+  gyarados: 'O Lake of Rage voltou a ficar calmo depois do Gyarados vermelho!',
+  kimono: 'O lendário respondeu ao sino! As Kimono Girls ficaram impressionadas.',
+  weather: 'Você expulsou os invasores! O pesquisador te deu um Castform.',
+  lysandre: 'O laboratório do Lysandre foi fechado! Num cofre: {item}!',
 }
 /** As escolhas da rota: o que aparece, o ícone e os botões. */
 const CHOICE_INFO = {
@@ -4175,7 +4198,7 @@ export function FactoryScreen({ onBattle, onExit, busy = false }) {
         ))) || []),
       ...(((hasMap || !fork) && route.options.map((node, k) => {
           if (node.kind === 'dungeon') return placeButton(node, k)
-          const info = node.raid ? { ...NODE_INFO[`raid${node.raid}`], label: `${NODE_INFO[`raid${node.raid}`].label} ${'★'.repeat(node.stars ?? 1)}` } : node.area ? NODE_INFO.area : node.mythic ? NODE_INFO.mythic : node.meteor ? NODE_INFO.meteor : node.roam ? ROAM_INFO : node.plot ? PLOT_INFO : hmPathInfo(node) ?? (node.quest ? { icon: '🌟', label: LEGEND_LAIR_NAME(node.legend), help: QUEST_HELP } : node.legend != null ? LEGEND_INFO : (node.pick && NODE_INFO[`boss${node.pick}`]) || (node.act && NODE_INFO[`act_${node.act}`]) || (node.place && NODE_INFO[`visit_${node.place}`]) || (town && NODE_INFO[`town${node.kind[0].toUpperCase()}${node.kind.slice(1)}`]) || NODE_INFO[node.kind])
+          const info = node.raid ? { ...NODE_INFO[`raid${node.raid}`], label: `${NODE_INFO[`raid${node.raid}`].label} ${'★'.repeat(node.stars ?? 1)}` } : node.area ? NODE_INFO.area : node.mythic ? NODE_INFO.mythic : node.meteor ? NODE_INFO.meteor : node.roam ? ROAM_INFO : node.plot ? PLOT_INFO : hmPathInfo(node) ?? (node.quest ? { icon: '🌟', label: LEGEND_LAIR_NAME(node.legend), help: QUEST_HELP } : node.legend != null ? LEGEND_INFO : (node.pick && NODE_INFO[`boss${node.pick}`]) || (node.act && NODE_INFO[`act_${node.act}`]) || (node.place && NODE_INFO[`visit_${node.place}`]) || (node.chain && NODE_INFO[`chain_${node.chain}`]) || (town && NODE_INFO[`town${node.kind[0].toUpperCase()}${node.kind.slice(1)}`]) || NODE_INFO[node.kind])
           const b = node.biome && !hmPathInfo(node) && !node.quest ? BIOME_INFO[node.biome] : null
           const noSurf = nodeBlocked(run, node)
           // O desafio do ginásio é obrigatório: no lugar do líder, a carta do desafio (vencendo, o líder aparece). Igual ao app.

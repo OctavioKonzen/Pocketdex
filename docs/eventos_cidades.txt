@@ -238,7 +238,6 @@ JOHTO — Gold/Silver
 ► Blackthorn City (cidade de montanha)
   ROTA    🛤️ Route 44 · Ice Path (icecave)
   ROTA    🕳️ Lake of Rage (lugar do caminho)
-  LENDA   🐉 ✨ Gyarados (sempre shiny) em Lake Of Rage
   RARO    🔁 Troca do morador: ele quer Dragonair e dá Dodrio
   RARO    🧓 Casa do tutor: Move Deleter
   LUGAR   🕳️ Dragon's Den
@@ -365,7 +364,6 @@ JOHTO — Crystal
 ► Blackthorn City (cidade de montanha)
   ROTA    🛤️ Route 44 · Ice Path (icecave)
   ROTA    🕳️ Lake of Rage (lugar do caminho)
-  LENDA   🐉 ✨ Gyarados (sempre shiny) em Lake Of Rage
   RARO    🔁 Troca do morador: ele quer Dragonair e dá Dodrio
   RARO    🧓 Casa do tutor: Move Deleter
   SEMPRE  🎁 Presente: Dratini — depois de Dragon S Den
@@ -872,7 +870,6 @@ JOHTO — HeartGold/SoulSilver
 ► Blackthorn City (cidade de montanha)
   ROTA    🛤️ Route 44 · Ice Path (icecave)
   ROTA    🕳️ Lake of Rage (lugar do caminho)
-  LENDA   🐉 ✨ Gyarados (sempre shiny) em Lake Of Rage
   RARO    🔁 Troca do morador: ele quer Dragonair e dá Dodrio
   RARO    🧓 Casa do tutor: Move Deleter e Move Reminder
   SEMPRE  🎁 Presente: Dratini — depois de Dragon S Den

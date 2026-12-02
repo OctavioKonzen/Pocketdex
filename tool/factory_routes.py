@@ -196,7 +196,8 @@ FEATURES = {
     'Ecruteak City': {'blocker': {'id': 185, 'item': 'squirt-bottle'}},
     'Olivine City': {'water': 'sea', 'trade': [98, 100]},
     'Cianwood City': {'water': 'sea', 'fall': True, 'safari': 'Safari Zone', 'gifts': [{'id': 213}]},
-    'Blackthorn City': {'trade': [148, 85], 'legends': {'lake-of-rage': {'id': 130, 'shiny': True}}, 'gifts': [{'id': 147, 'after': 'dragon-s-den'}], 'tutors': ['deleter', 'reminder']},
+    # (O Gyarados vermelho é o fim da cadeia da história em Mahogany: o rádio estranho e o Lake of Rage.)
+    'Blackthorn City': {'trade': [148, 85], 'gifts': [{'id': 147, 'after': 'dragon-s-den'}], 'tutors': ['deleter', 'reminder']},
     'Rustboro City': {'trade': [287, 296], 'museum': {'devon-corporation': [345, 347]}},
     'Dewford Town': {'water': 'sea'},
     'Mauville City': {

@@ -2797,13 +2797,37 @@ export const CHAINS = {
   tracks: { rarity: 'epic', icon: '👣' },
   treasure: { rarity: 'legendary', icon: '🗺️' },
   tourney: { rarity: 'epic', icon: '🏆' },
+  gyarados: { rarity: 'epic', icon: '🔴' },
+  kimono: { rarity: 'epic', icon: '👘' },
+  weather: { rarity: 'epic', icon: '🌦️' },
+  lysandre: { rarity: 'epic', icon: '🔥' },
+}
+/**
+ * As cadeias da história de cada jogo (uma vez por corrida, só naquela cidade e naqueles jogos): algumas lutas
+ * seguidas (rounds; foes: quem cada treinador usa, wild: selvagens) e, no fim, o lendário (legend; shiny: sempre
+ * shiny), um Pokémon de presente (gift) ou um tesouro grande (item: 'big'). Igual ao app.
+ * gyarados: o rádio estranho de Mahogany e o Gyarados vermelho do Lake of Rage; kimono: as Kimono Girls de Ecruteak
+ * (cinco lutas com as Eeveelutions e o sino do Lugia ou do Ho-Oh); weather: a Equipe Aqua/Magma no Weather Institute
+ * (o Castform de presente); lysandre: o laboratório do Lysandre em Lumiose (três lutas e um tesouro).
+ */
+export const STORY_CHAINS = {
+  gyarados: { games: ['Gold/Silver', 'Crystal', 'HeartGold/SoulSilver'], city: 'Mahogany Town', rounds: 1, wild: [129], legend: [130], shiny: true },
+  kimono: { games: ['HeartGold/SoulSilver'], city: 'Ecruteak City', rounds: 5, foes: [134, 135, 136, 196, 197], legend: [249, 250] },
+  weather: { games: ['Ruby/Sapphire', 'Emerald', 'Omega Ruby/Alpha Sapphire'], city: 'Fortree City', rounds: 2, gift: 351 },
+  lysandre: { games: ['X/Y'], city: 'Lumiose City', rounds: 3, item: 'big' },
+}
+/** As cadeias da história que dão para aparecer aqui (na cidade certa do jogo certo, ainda não feitas na corrida). */
+export function storiesHere(data, run) {
+  if (!run.boss) return []
+  const boss = bossOf(data, run)
+  return Object.entries(STORY_CHAINS).filter(([id, c]) => c.games.includes(boss.game) && boss.city === c.city && !(run.stories ?? []).includes(id)).map(([id]) => id)
 }
 export const TOURNEY_ROUNDS = 3
 export const TREASURE_SMALL = ['rare-candy', 'bottle-cap', 'max-potion', 'revive', 'ultra-ball']
 export const TREASURE_BIG = ['master-ball', 'ability-patch', 'life-orb', 'leftovers', 'focus-sash']
 const CHAIN_OPTIONS = {
-  ask: { lost: ['help', 'leave'], tracks: ['follow', 'leave'], treasure: ['follow', 'leave'], tourney: ['enter', 'leave'] },
-  den: ['enter', 'leave'], dig: ['dig', 'leave'], deeper: ['dig', 'leave'], thanks: ['spar', 'leave'], round: ['continue', 'stop'],
+  ask: { lost: ['help', 'leave'], tracks: ['follow', 'leave'], treasure: ['follow', 'leave'], tourney: ['enter', 'leave'], gyarados: ['follow', 'leave'], kimono: ['enter', 'leave'], weather: ['enter', 'leave'], lysandre: ['enter', 'leave'] },
+  den: ['enter', 'leave'], dig: ['dig', 'leave'], deeper: ['dig', 'leave'], thanks: ['spar', 'leave'], round: ['continue', 'stop'], gauntlet: ['continue', 'stop'], finale: ['enter', 'leave'],
 }
 /** O passo da cadeia (o que aparece e as escolhas). */
 export function chainStep(run, id, step, extra = {}) {
@@ -2863,6 +2887,26 @@ export function resolveChain(run, data, k) {
     return out
   }
   if (id === 'treasure' && step.step === 'deeper') return chainEnd(out, { id, end: 'bigTreasure', item: pickOne(TREASURE_BIG, rand) })
+  // A história: as lutas seguidas e, no fim, o lendário.
+  const story = STORY_CHAINS[id]
+  if (story && step.step === 'finale') {
+    const legend = story.legend[Math.floor(followRoll(out, 2246822519) * story.legend.length)]
+    const biome = out.route?.biome ?? out.scene ?? 'grass'
+    const enc = encounterFor(data, out.floor + 3, rand, null, true, { kind: 'wildboss', legend, biome, ...(story.shiny ? { forceShiny: true } : {}), shiny: out.shinyRate ?? 1 })
+    out.encounter = { ...enc, chain: true, scene: shownScene(out, out.scene ?? biome, data) }
+    out.saga.next = 'finale'
+    return out
+  }
+  if (story) {
+    const round = (run.saga.round ?? 0) + 1
+    chainBattle(out, data, rand, story.wild ? 'wild' : 'trainer', { levels: 2 * (round - 1) })
+    // Quem cada um usa (as Eeveelutions das Kimono Girls, os Magikarp do Lake of Rage).
+    const pool = story.wild ?? story.foes
+    if (pool) out.encounter = { ...out.encounter, horde: false, foes: [{ ...out.encounter.foes[0], id: pool[(round - 1) % pool.length] }] }
+    out.saga.round = round
+    out.saga.next = 'story'
+    return out
+  }
   if (id === 'tourney') {
     const round = (run.saga.round ?? 0) + 1
     chainBattle(out, data, rand, 'trainer', { levels: 2 * (round - 1) })
@@ -2893,6 +2937,23 @@ function chainAfterWin(out, data, rand, fled) {
   }
   if (chain.next === 'spar') return end({ end: 'spar', money: Math.round(150 * priceScale(out.floor)) })
   if (chain.next === 'chest') return end({ end: 'bigTreasure', item: pickOne(TREASURE_BIG, rand) })
+  const story = STORY_CHAINS[id]
+  if (chain.next === 'finale') return end({ end: id })
+  if (chain.next === 'story' && story) {
+    const round = chain.round ?? 1
+    const money = Math.round(120 * round * priceScale(out.floor))
+    out.money += money
+    if (round < story.rounds) { out.saga = paid; return { step: chainStep(out, id, 'gauntlet', { round, money }) } }
+    if (story.legend) { out.saga = paid; return { step: chainStep(out, id, 'finale') } }
+    if (story.gift) {
+      const mon = newMon(story.gift, Math.max(START_LEVEL, foeLevelAt(out.floor)), rand, 15, rand() < SHINY_CHANCE * (out.shinyRate ?? 1))
+      if (out.team.length < teamRoom(out)) out.team = [...out.team, mon]
+      else { const pc = pcPut(out, mon); if (pc) out.pc = pc }
+      addDex(out, story.gift)
+      return { end: { id, end: id, gift: story.gift } }
+    }
+    return end({ end: id, item: pickOne(TREASURE_BIG, rand) })
+  }
   if (chain.next === 'round') {
     const round = chain.round ?? 1
     const money = Math.round(120 * round * priceScale(out.floor))
@@ -3009,6 +3070,8 @@ export function leaveVisit(run, data) {
 }
 /** O básico do andar: nos 2 primeiros andares, só eles; e completam os 3 caminhos quando falta evento. Igual ao app. */
 export const BASIC_EVENTS = ['wild', 'trainer', 'event']
+/** O peso da história do jogo entre os épicos da cidade (o torneio é 40). */
+export const STORY_WEIGHT = 60
 /** Sorteia os eventos do andar (sem repetir o tipo): sempre 3. Nos 2 primeiros andares, selvagem, treinador e evento. */
 function floorEvents(run, data, rand, city, biome) {
   const early = run.floor <= 2
@@ -3018,6 +3081,8 @@ function floorEvents(run, data, rand, city, biome) {
     .filter(([kind]) => (!early || BASIC_EVENTS.includes(kind)) && (kind !== 'daycare' || !city || daycareHere(data, run)) && !usedHere(run, city).includes(kind) && (kind !== 'chain:tourney' || !(run.tourneys ?? []).includes(run.boss?.region)))
     .filter(([kind]) => (!kind.startsWith('act:') || actHere(run, data, kind.slice(4), biome)) && (!kind.startsWith('visit:') || visitHere(run, data, kind.slice(6))))
     .map(([kind, w, rarity]) => [kind, kind === 'wild' && scared ? w / 2 : w, rarity])
+  // A história do jogo (só na cidade dela): épica.
+  if (city && !early) for (const id of storiesHere(data, run)) pool.push([`chain:${id}`, STORY_WEIGHT, 'epic'])
   const options = []
   const keyOf = (o) => (o.chain ? `chain:${o.chain}` : o.pick ? `boss:${o.pick}` : o.act ? `act:${o.act}` : o.place ? `visit:${o.place}` : o.kind)
   while (options.length < FLOOR_EVENTS) {
@@ -3418,6 +3483,8 @@ export function chooseNode(run, data, index, clock = null) {
     out.saga = { id: node.chain }
     // O torneio relâmpago: uma vez por região (o prêmio pode ser uma Master Ball).
     if (node.chain === 'tourney') out.tourneys = [...(run.tourneys ?? []), run.boss?.region]
+    // A história do jogo: uma vez por corrida.
+    if (STORY_CHAINS[node.chain]) out.stories = [...(run.stories ?? []), node.chain]
     out.pending = { chain: chainStep(out, node.chain, 'ask') }
     return out
   }

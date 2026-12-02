@@ -2564,6 +2564,15 @@ const _chainText = {
   'treasure.deeper': 'Só outro pedaço do mapa... mas ele aponta para mais fundo! Cavar de novo?',
   'tourney.ask': 'Um torneio relâmpago na praça! Até {0} lutas seguidas, sem curar, e o prêmio cresce. Entrar?',
   'tourney.round': 'Rodada {round} vencida: +💰{money}! Continuar (o próximo é mais forte) ou parar?',
+  'gyarados.ask': 'Um sinal estranho no rádio... vem do Lake of Rage, e os Magikarp de lá estão agitados. Ir atrás?',
+  'gyarados.finale': 'No meio do lago, um Gyarados VERMELHO, furioso! Enfrentar?',
+  'kimono.ask': 'As Kimono Girls dançam no teatro de Ecruteak e querem testar você: cinco lutas seguidas. Entrar?',
+  'kimono.gauntlet': 'Você venceu a {round}ª Kimono Girl: +💰{money}! Continuar ou parar?',
+  'kimono.finale': 'As Kimono Girls te dão o sino sagrado. Ele chama um Pokémon lendário... Tocar?',
+  'weather.ask': 'A Equipe Aqua/Magma invadiu o Weather Institute! Entrar e ajudar?',
+  'weather.gauntlet': 'Um a menos: +💰{money}! Tem mais um lá dentro. Continuar?',
+  'lysandre.ask': 'Um elevador escondido num café de Lumiose leva ao laboratório do Lysandre. Entrar?',
+  'lysandre.gauntlet': 'Mais um da Team Flare derrotado: +💰{money}! Seguir em frente ou parar?',
 };
 const _chainButtons = {
   'help': 'AJUDAR', 'leave': 'DEIXAR', 'follow': 'IR ATRÁS', 'enter': 'ENTRAR', 'dig': 'CAVAR', 'spar': 'BATALHAR', 'continue': 'CONTINUAR', 'stop': 'PARAR',
@@ -2578,6 +2587,10 @@ const _chainEnd = {
   'treasure': 'Você cavou e achou o tesouro: {item}!',
   'bigTreasure': 'Um baú enterrado! Dentro dele: {item}!',
   'champion': 'Campeão do torneio relâmpago! +💰{money} e {item}!',
+  'gyarados': 'O Lake of Rage voltou a ficar calmo depois do Gyarados vermelho!',
+  'kimono': 'O lendário respondeu ao sino! As Kimono Girls ficaram impressionadas.',
+  'weather': 'Você expulsou os invasores! O pesquisador te deu um Castform.',
+  'lysandre': 'O laboratório do Lysandre foi fechado! Num cofre: {item}!',
 };
 
 const _nodeInfo = <String, (String, String, String)>{
@@ -2591,6 +2604,15 @@ const _nodeInfo = <String, (String, String, String)>{
   'merchant': ('🧳', 'Comerciante viajante', 'Pouca coisa, mas sempre um item raro na mochila (sem batalha).'),
   'daycare': ('🏡', 'Creche', 'Deixe um Pokémon (ganha um nível por andar e, depois de um tempo, aparece um ovo) ou busque o que está lá.'),
   'chain': ('✨', 'Evento', ''),
+  // Os eventos em cadeia (e as histórias de cada jogo). Igual ao site.
+  'chain_lost': ('🐾', 'Pokémon fugido', 'Um treinador perdeu o Pokémon dele: ajude a procurar (batalhas e um prêmio).'),
+  'chain_tracks': ('👣', 'Pegadas misteriosas', 'Siga as pegadas: um Pokémon raro, um com habilidade oculta ou um ninho com ovo.'),
+  'chain_treasure': ('🗺️', 'Mapa do tesouro', 'Cave onde o mapa manda: um tesouro, um guardião ou um baú grande.'),
+  'chain_tourney': ('🏆', 'Torneio relâmpago', 'Até 3 lutas seguidas sem curar; o prêmio cresce (uma vez por região).'),
+  'chain_gyarados': ('🔴', 'Rádio estranho', 'Um sinal estranho no rádio, vindo do Lake of Rage (história do jogo).'),
+  'chain_kimono': ('👘', 'Kimono Girls', 'Cinco lutas com as Kimono Girls e, no fim, o sino do Lugia ou do Ho-Oh (história do jogo).'),
+  'chain_weather': ('🌦️', 'Weather Institute', 'Os vilões tomaram o instituto: expulse-os e ganhe um presente (história do jogo).'),
+  'chain_lysandre': ('🔥', 'Lysandre Labs', 'Três lutas contra a Team Flare no laboratório secreto e um tesouro no fim (história do jogo).'),
   // O chefe sem treinador sorteado no andar: Mega e Gigantamax (épicos) e o lendário (o mais raro). Igual ao site.
   'bossmega': ('💠', 'Mega selvagem', 'Um Pokémon Mega Evoluído, forte; dá para capturar (e fica com a Mega Pedra).'),
   'bossgmax': ('🔴', 'Gigantamax selvagem', 'Um Pokémon Gigantamax, forte; dá para capturar.'),
@@ -6762,7 +6784,7 @@ class _FactoryScreenState extends State<FactoryScreen> {
                             ? _roamInfo
                             : node['plot'] != null
                             ? _plotInfo
-                            : _hmPathInfo(node) ?? (node['quest'] == true ? ('🌟', _lairName(node['legend']), _questHelp) : node['legend'] != null ? _legendInfo : (node['pick'] != null ? _nodeInfo['boss${node['pick']}'] : null) ?? (node['act'] != null ? _nodeInfo['act_${node['act']}'] : null) ?? (node['place'] != null ? _nodeInfo['visit_${node['place']}'] : null) ?? (town ? _nodeInfo['town${'${node['kind']}'[0].toUpperCase()}${'${node['kind']}'.substring(1)}'] : null) ?? _nodeInfo[node['kind']] ?? _nodeInfo['wild']!);
+                            : _hmPathInfo(node) ?? (node['quest'] == true ? ('🌟', _lairName(node['legend']), _questHelp) : node['legend'] != null ? _legendInfo : (node['pick'] != null ? _nodeInfo['boss${node['pick']}'] : null) ?? (node['act'] != null ? _nodeInfo['act_${node['act']}'] : null) ?? (node['place'] != null ? _nodeInfo['visit_${node['place']}'] : null) ?? (node['chain'] != null ? _nodeInfo['chain_${node['chain']}'] : null) ?? (town ? _nodeInfo['town${'${node['kind']}'[0].toUpperCase()}${'${node['kind']}'.substring(1)}'] : null) ?? _nodeInfo[node['kind']] ?? _nodeInfo['wild']!);
                 final placeLegend = node['placeLegend'] == true || node['routeLegend'] == true;
                 final b = _hmPathInfo(node) != null || node['quest'] == true ? null : _biomeInfo[node['biome']];
                 final isBoss = node['kind'] == 'boss';
