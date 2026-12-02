@@ -1406,9 +1406,9 @@ const sceneBase = (scene) => (scene === 'town-snow' ? 'snow' : scene === 'town-d
  * museu, a praia dela...). null se a cidade não estiver no mapa. Igual ao app.
  */
 export function routeInfo(data, run) {
-  const region = data.bosses[run.boss.region].region
+  const { region, game } = data.bosses[run.boss.region]
   const city = targetOf(data, run).city ?? ''
-  const row = data.routes?.cities?.[`${region}:${city}`] ?? data.routes?.cities?.[city]
+  const row = data.routes?.cities?.[`${game}:${city}`] ?? data.routes?.cities?.[`${region}:${city}`] ?? data.routes?.cities?.[city]
   const side = placeOf(row?.[2])
   return row ? { biome: row[0], name: row[1], side: side && { ...side, scene: caveScene(side.scene, row[0]) }, towns: (row[3] ?? []).map(placeOf) } : null
 }
@@ -1423,7 +1423,8 @@ export function featuresOf(data, run) {
   if (!game) return {}
   const city = targetOf(data, run).city ?? ''
   const all = data.routes?.features
-  return all?.[`${game.region}:${city}`] ?? all?.[city] ?? {}
+  // O do jogo (o que muda de um jogo para outro na mesma cidade), o da região e o geral.
+  return all?.[`${game.game}:${city}`] ?? all?.[`${game.region}:${city}`] ?? all?.[city] ?? {}
 }
 /** Até onde a água vai nesta rota: 0 só a praia, 1 o mar (dá para surfar), 2 o fundo do mar (Dive), 3 a caverna aquática. */
 export const WATER_REACH = { sea: 1, deep: 2, cave: 3 }

@@ -404,7 +404,7 @@ void main() {
 
   test('Safari: só nas rotas que têm um, uma vez por rota; paga a entrada, joga bola, isca e pedra (igual ao site)', () {
     final red = gameOf('Red/Blue');
-    final safaris = [for (final e in (data.routes['features'] as Map).entries) if (e.value['safari'] != null) '${e.key}']..sort();
+    final safaris = [for (final e in (data.routes['features'] as Map).entries) if (e.value['safari'] != null && !data.bosses.any((b) => '${e.key}'.startsWith('${b['game']}:'))) '${e.key}']..sort();
     expect(safaris, ['Cianwood City', 'Fuchsia City', 'Mossdeep City', 'Pastoria City']);
     final fuchsia = toCity(red, 'Fuchsia City', {'floor': 1 + FactoryRun.forks[1], 'money': FactoryRun.safariFee + 7});
     List optionsOf(Json r) => FactoryRun.routeOf(FactoryRun.nextFloor(r, data))!['options'] as List;
@@ -1460,13 +1460,16 @@ void main() {
     expect(FactoryRun.pendingOf(store)!['shop'], contains('evo:moon-stone'));
     expect(FactoryRun.storeOf(data, inTown(red, 'Pewter City')), isNull);
     // Move Deleter e Reminder.
-    final fuchsia = inTown(red, 'Fuchsia City');
+    // (Red/Blue não tem Move Deleter: ele é da 2ª geração; em FireRed/LeafGreen fica em Fuchsia.)
+    expect(FactoryRun.tutorsOf(data, inTown(red, 'Fuchsia City')), isEmpty);
+    final fuchsia = inTown(gameOf('FireRed/LeafGreen'), 'Fuchsia City');
     expect(FactoryRun.tutorsOf(data, fuchsia), ['deleter']);
     final mon = {...FactoryRun.teamOf(fuchsia).first, 'moves': ['scratch', 'growl', 'ember']};
     expect(FactoryRun.teamOf(FactoryRun.forgetMove({...fuchsia, 'team': [mon]}, data, 0, 1)!).first['moves'], ['scratch', 'ember']);
     expect(FactoryRun.forgetMove({...fuchsia, 'team': [{...mon, 'moves': ['scratch']}]}, data, 0, 0), isNull);
     expect(FactoryRun.townReminder(fuchsia, data), isNull);
-    final cinnabar = inTown(red, 'Cinnabar Island');
+    // O Move Reminder de graça (Blackthorn, em HeartGold/SoulSilver).
+    final cinnabar = inTown(gameOf('HeartGold/SoulSilver'), 'Blackthorn City');
     final reminded = FactoryRun.townReminder(cinnabar, data)!;
     expect(reminded['tokens']['move-reminder'], ((cinnabar['tokens']['move-reminder'] as num?) ?? 0) + 1);
     expect(reminded['money'], cinnabar['money']);

@@ -55,6 +55,7 @@ START: de onde a região começa (a cidade inicial do jogo). A chave é o jogo
 quando ele começa em outro lugar (Black 2/White 2).
 """
 
+import re  # noqa: E402
 from factory_extra_regions import REGIONS as EXTRA_REGIONS, RARE as EXTRA_RARE, routes_of as extra_routes  # noqa: E402
 
 CITIES = {
@@ -181,7 +182,7 @@ FEATURES = {
     },
     'Fuchsia City': {'water': 'sea', 'safari': 'Safari Zone', 'trade': [55, 108], 'blocker': {'id': 143, 'item': 'poke-flute'}, 'tutors': ['deleter']},
     'Saffron City': {'legends': {'power-plant': 145}, 'gifts': [{'id': 131, 'after': 'silph-co-'}, {'choose': [106, 107], 'after': 'fighting-dojo'}], 'rewards': {'silph-co-': 'master-ball'}},
-    'Cinnabar Island': {'water': 'sea', 'trade': [48, 114], 'legends': {'seafoam-islands': 144}, 'tutors': ['reminder']},
+    'Cinnabar Island': {'water': 'sea', 'trade': [48, 114], 'legends': {'seafoam-islands': 144}},
     'Viridian City': {'water': 'sea'},
     'Indigo Plateau': {'routeLegend': 146},
     'Seafoam Islands': {'water': 'sea', 'legends': {'seafoam-islands': 144}},
@@ -369,7 +370,7 @@ for _kind, _cities in TOWNS.items():
 # O que a cidade te dá ao chegar (como nos jogos): as varas dos Fishing Gurus, a Bicycle da loja de bicicletas e o
 # S.S. Ticket. E as rotas de Cycling Road (lá a Bicycle vale duas vezes).
 ARRIVE = {
-    'Cerulean City': ['ss-ticket', 'bicycle'], 'Vermilion City': ['old-rod'], 'Fuchsia City': ['good-rod'], 'Cinnabar Island': ['super-rod'],
+    'Cerulean City': ['ss-ticket', 'bicycle'], 'Vermilion City': ['old-rod'], 'Fuchsia City': ['good-rod', 'super-rod'],
     'Azalea Town': ['old-rod'], 'Goldenrod City': ['bicycle'], 'Olivine City': ['good-rod', 'ss-ticket'], 'Blackthorn City': ['super-rod'],
     'Dewford Town': ['old-rod', 'ss-ticket'], 'Mauville City': ['bicycle', 'good-rod'], 'Mossdeep City': ['super-rod'],
     'Oreburgh City': ['old-rod'], 'Eterna City': ['bicycle'], 'Hearthome City': ['good-rod'], 'Canalave City': ['ss-ticket'], 'Sunyshore City': ['super-rod'],
@@ -415,3 +416,87 @@ START = {
 for _r in EXTRA_REGIONS:
     START[_r['region']] = _r['start']
     RARE.update({_r['region']: EXTRA_RARE[_r['region']]})
+
+
+# O que muda de um jogo para outro na mesma cidade (como nos jogos): as cidades de Kanto em Yellow, FireRed/LeafGreen e
+# nos jogos de Johto (que visitam Kanto depois da Liga), Crystal e HeartGold/SoulSilver em Johto, Emerald e Omega
+# Ruby/Alpha Sapphire em Hoenn, Brilliant Diamond/Shining Pearl em Sinnoh e Black 2/White 2 em Unova.
+# (jogo, cidade): {campo: valor}; None tira o campo. Vira 'Jogo:Cidade' (o jogo usa o dele antes do geral).
+_JOHTO_GAMES = ('Gold/Silver', 'Crystal', 'HeartGold/SoulSilver')
+GAME_FEATURES = {}
+# Kanto nos jogos de Johto: as trocas, os presentes, o Safari, a Creche da Route 5, o Silph Co. e os itens de chegada
+# não existem mais; o Snorlax dorme na entrada do Diglett's Cave (Vermilion); a Super Rod é da Route 12 (Fuchsia).
+for _g in _JOHTO_GAMES:
+    GAME_FEATURES.update({
+        (_g, 'Pewter City'): {'trade': None, **({'museum': None} if _g != 'HeartGold/SoulSilver' else {})},
+        (_g, 'Cerulean City'): {'trade': None, 'gifts': None, 'arrive': None},
+        (_g, 'Vermilion City'): {'daycare': None, 'trade': None, 'gifts': None, 'arrive': None, 'blocker': {'id': 143, 'item': 'poke-flute'}},
+        (_g, 'Celadon City'): {'gifts': None, 'keys': None, 'needs': None,
+                               'corner': None if _g == 'HeartGold/SoulSilver' else {'name': 'Celadon Game Corner', 'prizes': [[122, 330], [133, 660], [137, 1000]]}},
+        (_g, 'Fuchsia City'): {'safari': None, 'trade': None, 'blocker': None, 'arrive': ['super-rod']},
+        (_g, 'Saffron City'): {'gifts': None, 'rewards': None, **({'legends': None} if _g != 'HeartGold/SoulSilver' else {})},
+        (_g, 'Cinnabar Island'): {'trade': None, 'arrive': None, **({'legends': None} if _g != 'HeartGold/SoulSilver' else {})},
+        (_g, 'Seafoam Islands'): {} if _g == 'HeartGold/SoulSilver' else {'legends': None},
+        (_g, 'Indigo Plateau'): {} if _g == 'HeartGold/SoulSilver' else {'routeLegend': None},
+        # Em Johto: a Super Rod não é de Blackthorn (é da Route 12, em Kanto).
+        (_g, 'Blackthorn City'): {'arrive': None},
+    })
+GAME_FEATURES.update({
+    # Red/Blue: a troca da Route 18 é Slowbro por Lickitung; sem Move Deleter nem Move Reminder (são da 2ª geração);
+    # Bulbasaur e Squirtle de presente só no Yellow.
+    ('Red/Blue', 'Cerulean City'): {'gifts': None},
+    ('Red/Blue', 'Vermilion City'): {'gifts': None},
+    ('Red/Blue', 'Fuchsia City'): {'trade': [80, 108], 'tutors': None},
+    # Yellow: o Bulbasaur (Cerulean), o Charmander (Route 24, ao lado de Cerulean) e o Squirtle (Vermilion).
+    ('Yellow', 'Cerulean City'): {'gifts': [{'id': 1}, {'id': 4}]},
+    ('Yellow', 'Fuchsia City'): {'tutors': None},
+    # FireRed/LeafGreen: sem os iniciais de presente; o Moltres fica no Mt. Ember (Sevii), não na Victory Road.
+    ('FireRed/LeafGreen', 'Cerulean City'): {'gifts': None},
+    ('FireRed/LeafGreen', 'Vermilion City'): {'gifts': None},
+    ('FireRed/LeafGreen', 'Indigo Plateau'): {'routeLegend': None},
+    # Johto: o Dratini do Dragon's Den só em Crystal e HeartGold/SoulSilver; o Safari de Johto só em HeartGold/SoulSilver;
+    # o Move Reminder de Blackthorn só em HeartGold/SoulSilver; os prêmios do Game Corner de Goldenrod no Crystal.
+    ('Gold/Silver', 'Blackthorn City'): {'arrive': None, 'gifts': None, 'tutors': ['deleter']},
+    ('Crystal', 'Blackthorn City'): {'arrive': None, 'tutors': ['deleter']},
+    ('Gold/Silver', 'Cianwood City'): {'safari': None},
+    ('Crystal', 'Cianwood City'): {'safari': None},
+    ('Crystal', 'Goldenrod City'): {'corner': {'name': 'Goldenrod Game Corner', 'prizes': [[63, 20], [104, 80], [202, 150]]}},
+    # Hoenn: o Beldum do Steven só em Emerald e Omega Ruby/Alpha Sapphire; as trocas do Emerald; sem Game Corner em
+    # Omega Ruby/Alpha Sapphire.
+    ('Ruby/Sapphire', 'Mossdeep City'): {'gifts': None},
+    ('Emerald', 'Rustboro City'): {'trade': [280, 273]},
+    ('Emerald', 'Fortree City'): {'trade': [313, 311]},
+    ('Omega Ruby/Alpha Sapphire', 'Mauville City'): {'corner': None},
+    # Sinnoh: sem Game Corner em Brilliant Diamond/Shining Pearl.
+    ('Brilliant Diamond/Shining Pearl', 'Veilstone City'): {'corner': None},
+    # Unova: o Zorua de Driftveil só em Black 2/White 2.
+    ('Black/White', 'Driftveil City'): {'gifts': None},
+})
+# Os lugares de cada cidade que mudam de um jogo para outro (a linha inteira da rota): Kanto nos jogos de Johto
+# (sem o Rocket Hideout, a Pokémon Tower, o S.S. Anne, a mansão e o laboratório de Cinnabar, que já não existem).
+GAME_CITIES = {}
+for _g in _JOHTO_GAMES:
+    GAME_CITIES.update({
+        (_g, 'Vermilion City'): ['grass', 'Route 5 · Route 6', ['Underground Path', 'sewer'], [['Vermilion Harbor', 'beach']]],
+        (_g, 'Celadon City'): ['cave', 'Route 9 · Rock Tunnel', None, [['Celadon Game Corner', 'city']]],
+        (_g, 'Saffron City'): ['city', 'Route 7 · Route 8', ['Power Plant', 'plant'], [['Silph Co.', 'city'], ['Fighting Dojo', 'temple']]],
+        (_g, 'Cinnabar Island'): ['water', 'Route 19 · Route 20', ['Seafoam Islands', 'icecave'], [['Cinnabar Beach', 'beach']]],
+        (_g, 'Indigo Plateau'): ['cave', 'Route 23 · Victory Road', ['Cerulean Cave', 'cave'] if _g == 'HeartGold/SoulSilver' else None, []],
+    })
+for (_g, _city), _patch in GAME_FEATURES.items():
+    _merged = dict(FEATURES.get(_city, {}))
+    for _k, _v in _patch.items():
+        if _v is None:
+            _merged.pop(_k, None)
+        else:
+            _merged[_k] = _v
+    FEATURES[f'{_g}:{_city}'] = _merged
+for (_g, _city), _row in GAME_CITIES.items():
+    CITIES[f'{_g}:{_city}'] = _row
+# Toda cidade com ajuste do jogo tem a rota dela também (a mesma, se não mudou); o clima só dos lugares que existem ali.
+for (_g, _city) in GAME_FEATURES:
+    _row = CITIES.setdefault(f'{_g}:{_city}', CITIES[_city])
+    _ids = {re.sub(r'[^a-z0-9]', '-', _p[0].lower()) for _p in [_row[2], *(_row[3] or [])] if _p}
+    _f = FEATURES[f'{_g}:{_city}']
+    if _f.get('climate'):
+        _f['climate'] = {_k: _v for _k, _v in _f['climate'].items() if _k == 'route' or _k in _ids}

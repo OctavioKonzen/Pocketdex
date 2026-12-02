@@ -1629,9 +1629,11 @@ class FactoryRun {
   static ({String biome, String name, ({String id, String name, String scene})? side, List<({String id, String name, String scene})> towns})?
       routeInfo(FactoryData data, Json run) {
     final region = data.bosses[_int(run['boss']['region'])]['region'];
+    final game = data.bosses[_int(run['boss']['region'])]['game'];
     final city = '${targetOf(data, run)['city'] ?? ''}';
     final cities = (data.routes['cities'] as Map?) ?? const {};
-    final row = (cities['$region:$city'] ?? cities[city]) as List?;
+    // A do jogo (Kanto nos jogos de Johto...), a da região e a geral. Igual ao site.
+    final row = (cities['$game:$city'] ?? cities['$region:$city'] ?? cities[city]) as List?;
     if (row == null) return null;
     return (
       biome: '${row[0]}',
@@ -1668,7 +1670,8 @@ class FactoryRun {
     if (region is! int || region < 0 || region >= data.bosses.length) return const {};
     final city = '${targetOf(data, run!)['city'] ?? ''}';
     final all = (data.routes['features'] as Map?) ?? const {};
-    return (all['${data.bosses[region]['region']}:$city'] ?? all[city]) as Map? ?? const {};
+    // O do jogo (o que muda de um jogo para outro na mesma cidade), o da região e o geral. Igual ao site.
+    return (all['${data.bosses[region]['game']}:$city'] ?? all['${data.bosses[region]['region']}:$city'] ?? all[city]) as Map? ?? const {};
   }
 
   /// Até onde a água vai nesta rota: 0 só a praia, 1 o mar (dá para surfar), 2 o fundo do mar (Dive), 3 a caverna aquática.

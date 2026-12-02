@@ -1764,7 +1764,10 @@ describe('tudo conforme o mapa: trocas, Safari, Creche, lugares raros, caverna s
       for (const id of f.trade ?? []) expect(data.species[id], `${city} ${id}`).toBeTruthy()
       for (const [place, fossils] of Object.entries(f.museum ?? {})) {
         if (place.endsWith('museum')) expect(PLACE_SCENES[place]).toBe('museum')
-        expect([...routeInfoOf(city).towns, routeInfoOf(city).side].filter(Boolean).map((p) => p.id)).toContain(place)
+        // (a chave do jogo, como 'HeartGold/SoulSilver:Pewter City', é a cidade naquele jogo.)
+        const b = data.bosses.findIndex((x) => city.startsWith(`${x.game}:`))
+        const info = b >= 0 ? routeInfo(data, toCity(b, city.slice(data.bosses[b].game.length + 1))) : routeInfoOf(city)
+        expect([...info.towns, info.side].filter(Boolean).map((p) => p.id)).toContain(place)
         for (const id of fossils) expect(data.species[id]).toBeTruthy()
       }
     }
@@ -1795,7 +1798,8 @@ describe('tudo conforme o mapa: trocas, Safari, Creche, lugares raros, caverna s
     for (const [from, to] of Object.entries(TRADE_EVOS)) { expect(data.species[from]).toBeTruthy(); expect(data.species[to]).toBeTruthy() }
   })
   it('Safari: só nas rotas que têm um (Fuchsia, Cianwood, Mossdeep, Pastoria), uma vez por rota; paga a entrada, joga bola, isca e pedra (igual ao app)', () => {
-    const safaris = Object.entries(data.routes.features).filter(([, f]) => f.safari).map(([city]) => city).sort()
+    // (só as chaves gerais: as do jogo, como 'Gold/Silver:Fuchsia City', ajustam a mesma cidade.)
+    const safaris = Object.entries(data.routes.features).filter(([city, f]) => f.safari && !data.bosses.some((b) => city.startsWith(`${b.game}:`))).map(([city]) => city).sort()
     expect(safaris).toEqual(['Cianwood City', 'Fuchsia City', 'Mossdeep City', 'Pastoria City'])
     const fuchsia = toCity(red, 'Fuchsia City', { floor: 1 + FORKS[1], money: SAFARI_FEE + 7 })
     const route = nextFloor(fuchsia, data).route
@@ -2530,13 +2534,16 @@ describe('o que acontece em cada lugar: lendários, bloqueios, presentes, Game C
     expect(store.pending.store).toBe('Celadon Department Store')
     expect(store.pending.shop).toContain('evo:moon-stone')
     expect(storeOf(data, nextFloor(toCity(red, 'Pewter City', { floor: 1 + ROUTE_LENGTH }), data))).toBe(null)
-    const fuchsia = nextFloor(toCity(red, 'Fuchsia City', { floor: 1 + ROUTE_LENGTH }), data)
+    // (Red/Blue não tem Move Deleter: ele é da 2ª geração; em FireRed/LeafGreen fica em Fuchsia.)
+    expect(tutorsOf(data, nextFloor(toCity(red, 'Fuchsia City', { floor: 1 + ROUTE_LENGTH }), data))).toEqual([])
+    const fuchsia = nextFloor(toCity(game('FireRed/LeafGreen'), 'Fuchsia City', { floor: 1 + ROUTE_LENGTH }), data)
     expect(tutorsOf(data, fuchsia)).toEqual(['deleter'])
     const mon = { ...fuchsia.team[0], moves: ['scratch', 'growl', 'ember'] }
     expect(forgetMove({ ...fuchsia, team: [mon] }, data, 0, 1).team[0].moves).toEqual(['scratch', 'ember'])
     expect(forgetMove({ ...fuchsia, team: [{ ...mon, moves: ['scratch'] }] }, data, 0, 0)).toBe(null)
     expect(townReminder(fuchsia, data)).toBe(null)
-    const cinnabar = nextFloor(toCity(red, 'Cinnabar Island', { floor: 1 + ROUTE_LENGTH }), data)
+    // O Move Reminder de graça (Blackthorn, em HeartGold/SoulSilver).
+    const cinnabar = nextFloor(toCity(game('HeartGold/SoulSilver'), 'Blackthorn City', { floor: 1 + ROUTE_LENGTH }), data)
     const reminded = townReminder(cinnabar, data)
     expect(reminded.tokens['move-reminder']).toBe((cinnabar.tokens['move-reminder'] ?? 0) + 1)
     expect(reminded.money).toBe(cinnabar.money)
