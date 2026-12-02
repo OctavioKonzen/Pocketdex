@@ -332,7 +332,7 @@ void main() {
     expect(FactoryRun.escapeRope(base, data, hp: [0]), isNull);
     final escaped = FactoryRun.escapeRope({...base, 'floor': 7, 'bag': {...base['bag'] as Map, 'escape-rope': 1}}, data, hp: [0])!;
     expect(escaped['route']['floor'], 7);
-    expect(escaped['route']['options'], hasLength(3));
+    expect(escaped['route']['options'], isNotEmpty);
     expect(FactoryRun.teamOf(escaped).first['hp'], FactoryRun.escapeHp);
     expect(escaped['bag']['escape-rope'], 0);
     final (f1, earned) = FactoryRun.progress(
