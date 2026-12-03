@@ -3122,8 +3122,15 @@ function floorEvents(run, data, rand, city, biome) {
     if (options.length >= FLOOR_EVENTS) break
     if (!options.some((o) => o.kind === kind)) options.push({ kind, ...(kind === 'wild' ? { biome } : {}), rarity: 'common' })
   }
+  // A carta misteriosa: às vezes um dos caminhos vem virado (só dá para saber o que é escolhendo).
+  if (!early && options.length >= FLOOR_EVENTS && followRoll(run, 2971215073) < MYSTERY_CARD) {
+    const k = Math.floor(followRoll(run, 1103515245) * options.length)
+    options[k] = { ...options[k], mystery: true }
+  }
   return options
 }
+/** A chance de um andar ter a carta misteriosa (um caminho virado). Igual ao app. */
+export const MYSTERY_CARD = 0.12
 const BATTLE_NODES = ['wild', 'trainer', 'ace', 'boss', 'wildboss', 'rematch', 'rival', 'dboss']
 export const isBattleNode = (node) => BATTLE_NODES.includes(node?.kind)
 

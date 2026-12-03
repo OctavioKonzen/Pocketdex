@@ -366,6 +366,13 @@ void main() {
     expect(FactoryRun.storiesHere(data, at('Scarlet/Violet', 'Glaseado')), ['areazero']);
     expect(FactoryRun.storiesHere(data, at('Gold/Silver', 'Mahogany Town', {'stories': ['gyarados']})), isEmpty);
     final town = FactoryRun.nextFloor(at('Gold/Silver', 'Mahogany Town', {'floor': 1 + FactoryRun.routeLength}), data);
+    // A carta misteriosa: o mesmo sorteio do site ([semente, caminho, tipo]).
+    final mystery = [
+      for (var s = 1; s <= 60; s++)
+        for (final (k, o) in (FactoryRun.routeOptions({...town, 'seed': s, 'floor': (town['floor'] as num).toInt() + 2}, data, League.seededRandom(s))['options'] as List).indexed)
+          if ((o as Map)['mystery'] == true) [s, k, o['kind']],
+    ];
+    expect(mystery, [[3, 0, 'visit'], [14, 1, 'ace'], [30, 1, 'ace'], [41, 2, 'event']]);
     // O Pokémon que segue você sente: a história (❗) ou uma cadeia/algo lendário (✨) num dos caminhos.
     String? mood(List options) => FactoryRun.followerMood(data, {...town, 'route': {...town['route'] as Map, 'options': options}})?['mood'] as String?;
     expect([mood([{'kind': 'wild'}, {'kind': 'chain', 'chain': 'gyarados'}]), mood([{'kind': 'chain', 'chain': 'lost'}]), mood([{'kind': 'wildboss', 'pick': 'legend'}])], ['story', 'sense', 'sense']);

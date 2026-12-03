@@ -317,6 +317,8 @@ final screens = <String, Widget Function()>{
   'Battle Factory (desafio Chuck)': () => _factory({'puzzle': {"kind": "boulder", "type": "rock", "gym": "Chuck", "done": false, "won": false, "cols": 6, "rows": 5, "walls": [7, 14, 17, 18, 26], "pos": 2, "box": 22, "goal": 5, "left": 16}}, null, {'boss': {'region': 0, 'step': 1}, 'town': {'leg': 1, 'shop': ['potion']}}),
   'Battle Factory (desafio Gardenia)': () => _factory({'puzzle': {"kind": "memory", "type": "rock", "gym": "Gardenia", "done": false, "won": false, "seq": [1, 4, 1, 4, 3, 4], "syms": 6, "shown": true, "at": 0}}, null, {'boss': {'region': 0, 'step': 1}, 'town': {'leg': 1, 'shop': ['potion']}}),
   // Os mesmos com o celular deitado (o Pokelike é deitado).
+  // A carta misteriosa: um dos caminhos virado.
+  'Battle Factory (carta misteriosa)': () => _factory(null, {'floor': 3, 'biome': 'grass', 'options': [{'kind': 'wild', 'biome': 'grass'}, {'kind': 'ace', 'mystery': true}, {'kind': 'event'}]}, {'leg': 1, 'townMap': true}),
   // As cadeias da história de cada jogo: o texto mais longo (as Kimono Girls) cabe na caixa, em pé e deitado.
   'Battle Factory (cadeia da história)': () => _factory({'chain': {'id': 'kimono', 'step': 'ask', 'options': ['enter', 'leave']}}, null, {'saga': {'id': 'kimono'}}),
   'Battle Factory (cadeia da história, deitada)': () => _factory({'chain': {'id': 'kimono', 'step': 'gauntlet', 'options': ['continue', 'stop'], 'round': 3, 'money': 480}}, null, {'saga': {'id': 'kimono', 'round': 3, 'paid': true}}),
@@ -651,6 +653,9 @@ final Map<String, Future<void> Function(WidgetTester)> actions = {
     expect(find.byKey(const ValueKey('follower-emote-true')), findsOneWidget);
     await tester.pump(const Duration(seconds: 4));
     expect(find.byKey(const ValueKey('follower-emote-true')), findsNothing);
+  },
+  'Battle Factory (carta misteriosa)': (tester) async {
+    expect(find.textContaining('CARTA MISTERIOSA', findRichText: true), findsOneWidget);
   },
   'Battle Factory (cadeia da história)': (tester) async {
     expect(find.byKey(const ValueKey('chain-enter')), findsOneWidget);

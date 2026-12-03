@@ -4236,6 +4236,14 @@ export function FactoryScreen({ onBattle, onExit, busy = false }) {
         ))) || []),
       ...(((hasMap || !fork) && route.options.map((node, k) => {
           if (node.kind === 'dungeon') return placeButton(node, k)
+          // A carta misteriosa: virada até você escolher. Igual ao app.
+          if (node.mystery) {
+            return (
+              <Btn key={k} i={k} kind={node.kind} hidden testid={`map-node-${k}`} disabled={busy || nodeBlocked(run, node) || (isBattleNode(node) && down)} onClick={() => pickNode(k)} sub={t('Só dá para saber o que é escolhendo.')}>
+                ❔ {t('CARTA MISTERIOSA')}
+              </Btn>
+            )
+          }
           const info = node.raid ? { ...NODE_INFO[`raid${node.raid}`], label: `${NODE_INFO[`raid${node.raid}`].label} ${'★'.repeat(node.stars ?? 1)}` } : node.area ? NODE_INFO.area : node.mythic ? NODE_INFO.mythic : node.meteor ? NODE_INFO.meteor : node.roam ? ROAM_INFO : node.plot ? PLOT_INFO : hmPathInfo(node) ?? (node.quest ? { icon: '🌟', label: LEGEND_LAIR_NAME(node.legend), help: QUEST_HELP } : node.legend != null ? LEGEND_INFO : (node.pick && NODE_INFO[`boss${node.pick}`]) || (node.act && NODE_INFO[`act_${node.act}`]) || (node.place && NODE_INFO[`visit_${node.place}`]) || (node.chain && NODE_INFO[`chain_${node.chain}`]) || (town && NODE_INFO[`town${node.kind[0].toUpperCase()}${node.kind.slice(1)}`]) || NODE_INFO[node.kind])
           const b = node.biome && !hmPathInfo(node) && !node.quest ? BIOME_INFO[node.biome] : null
           const noSurf = nodeBlocked(run, node)

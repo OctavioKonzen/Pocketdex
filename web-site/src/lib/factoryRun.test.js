@@ -3040,6 +3040,14 @@ describe('loja, Centro e cura: uma vez por cidade (ou rota)', () => {
     const town = F.nextFloor(at('Gold/Silver', 'Mahogany Town', { floor: 1 + F.ROUTE_LENGTH }), data)
     expect(Array.from({ length: 120 }, (_, s) => F.routeOptions({ ...town, seed: s + 1, floor: town.floor + 2 }, data, seededRandom(s + 1)).options.some((o) => o.chain === 'gyarados')).some(Boolean)).toBe(true)
     // O rádio estranho: os Magikarp do lago e, no fim, o Gyarados vermelho (shiny, dá para capturar).
+    // A carta misteriosa: às vezes um caminho vem virado (uns 12% dos andares, nunca nos 2 primeiros).
+    const floors = Array.from({ length: 400 }, (_, s) => F.routeOptions({ ...town, seed: s + 1, floor: town.floor + 2 }, data, seededRandom(s + 1)).options)
+    const mystery = floors.filter((o) => o.some((x) => x.mystery)).length / floors.length
+    expect(mystery).toBeGreaterThan(0.06)
+    expect(mystery).toBeLessThan(0.2)
+    expect(floors.every((o) => o.filter((x) => x.mystery).length <= 1)).toBe(true)
+    // O mesmo sorteio no app: [semente, caminho, tipo].
+    expect(floors.slice(0, 60).map((o, s) => [s + 1, o.findIndex((x) => x.mystery), o.find((x) => x.mystery)?.kind]).filter(([, k]) => k >= 0)).toEqual([[3, 0, 'visit'], [14, 1, 'ace'], [30, 1, 'ace'], [41, 2, 'event']])
     // O Pokémon que segue você sente: a história (❗) ou uma cadeia/algo lendário (✨) num dos caminhos.
     const mood = (options) => F.followerMood(data, { ...town, route: { ...town.route, options } }).mood
     expect([mood([{ kind: 'wild' }, { kind: 'chain', chain: 'gyarados' }]), mood([{ kind: 'chain', chain: 'lost' }]), mood([{ kind: 'wildboss', pick: 'legend' }])]).toEqual(['story', 'sense', 'sense'])

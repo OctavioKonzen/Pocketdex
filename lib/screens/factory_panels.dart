@@ -6809,6 +6809,12 @@ class _FactoryScreenState extends State<FactoryScreen> {
               Builder(builder: (context) {
                 final node = options[k];
                 if (node['kind'] == 'dungeon') return placeButton(k);
+                // A carta misteriosa: virada até você escolher. Igual ao site.
+                if (node['mystery'] == true) {
+                  return btn('❔ ${tr('CARTA MISTERIOSA')}', kind: '${node['kind']}', hidden: true,
+                      widget.busy || FactoryRun.nodeBlocked(run, node) || (FactoryRun.isBattleNode(node) && down) ? null : () => pick(k),
+                      sub: tr('Só dá para saber o que é escolhendo.'), key: ValueKey('map-node-$k'));
+                }
                 final raidInfo = node['raid'] == null ? null : _nodeInfo['raid${node['raid']}'];
                 final info = raidInfo != null
                     ? (raidInfo.$1, '${raidInfo.$2} ${'★' * _int(node['stars'] ?? 1)}', raidInfo.$3)

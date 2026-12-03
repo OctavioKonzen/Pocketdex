@@ -2596,8 +2596,16 @@ class FactoryRun {
       if (options.length >= floorEventCount) break;
       if (!options.any((o) => o['kind'] == kind)) options.add({'kind': kind, if (kind == 'wild') 'biome': biome, 'rarity': 'common'});
     }
+    // A carta misteriosa: às vezes um dos caminhos vem virado (só dá para saber o que é escolhendo).
+    if (!early && options.length >= floorEventCount && followRoll(run, 2971215073) < mysteryCard) {
+      final k = (followRoll(run, 1103515245) * options.length).floor();
+      options[k] = {...options[k], 'mystery': true};
+    }
     return options;
   }
+
+  /// A chance de um andar ter a carta misteriosa (um caminho virado). Igual ao site.
+  static const mysteryCard = 0.12;
 
   /// Os eventos em cadeia: um leva ao outro (a cada passo, uma escolha) até acabar; alguns passos são batalhas (vencendo,
   /// a cadeia continua). Cada um tem a sua raridade. O andar conta uma vez só. Igual ao site.

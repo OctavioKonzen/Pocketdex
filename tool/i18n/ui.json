@@ -17025,5 +17025,17 @@
   "fr": "Shiny",
   "es": "Shiny",
   "pt": "Shiny"
+ },
+ "CARTA MISTERIOSA": {
+  "en": "MYSTERY CARD",
+  "fr": "CARTE MYSTÈRE",
+  "es": "CARTA MISTERIOSA",
+  "pt": "CARTA MISTERIOSA"
+ },
+ "Só dá para saber o que é escolhendo.": {
+  "en": "You'll only know what it is by choosing it.",
+  "fr": "Vous ne saurez ce que c'est qu'en la choisissant.",
+  "es": "Solo sabrás qué es eligiéndola.",
+  "pt": "Só dá para saber o que é escolhendo."
  }
 }
