@@ -52,7 +52,7 @@ export function measureStage(field, spriteEls, ids, anchors) {
       const toward = i === 0 ? 1 : -1
       return { x: left + box.w / 2, y: top + box.h, h: box.h, box, mouth: { x: left + box.w / 2 + box.w * 0.3 * toward, y: top + box.h * 0.3 }, front: { x: left + box.w / 2 + box.w * 0.35 * toward, y: top + box.h * 0.5 } }
     }
-    const [, , x0, y0, x1, y1, mx, my, fx0, fy] = v
+    const [, , x0, y0, x1, y1, mx, my, fx0, fy, cx, cy] = v
     return {
       x: left + ((fx(x0) + fx(x1)) / 2) * sc,
       y: top + y1 * sc,
@@ -60,6 +60,8 @@ export function measureStage(field, spriteEls, ids, anchors) {
       box,
       mouth: { x: left + fx(mx) * sc, y: top + my * sc },
       front: { x: left + fx(fx0) * sc, y: top + fy * sc },
+      // O meio do corpo (o centro de massa do desenho): onde os golpes acertam. Igual ao app.
+      ...(cx != null ? { center: { x: left + fx(cx) * sc, y: top + cy * sc } } : {}),
     }
   }
   const near = side(0)

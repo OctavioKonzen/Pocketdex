@@ -87,11 +87,11 @@ export const FX_SCALE = { far: 3, near: 5.4, farFeet: { x: 590, y: 335 }, nearFe
 
 export function fxStage(anchors, near, far) {
   // Sem a imagem de costas (os Gigantamax): a de frente espelhada, com a boca e a frente do outro lado.
-  const mirror = (v) => { const [w, h, x0, y0, x1, y1, mx, my, fx, fy] = v; return [w, h, w - x1, y0, w - x0, y1, w - mx, my, w - fx, fy] }
+  const mirror = (v) => { const [w, h, x0, y0, x1, y1, mx, my, fx, fy, cx, cy] = v; return [w, h, w - x1, y0, w - x0, y1, w - mx, my, w - fx, fy, ...(cx != null ? [w - cx, cy] : [])] }
   const place = (id, key, scale, feet, fallback) => {
     const v = anchors?.[id]?.[key] ?? (key === 'b' && anchors?.[id]?.f ? mirror(anchors[id].f) : null)
     if (!v) return fallback
-    const [w, h, x0, y0, x1, y1, mx, my, fx, fy] = v
+    const [w, h, x0, y0, x1, y1, mx, my, fx, fy, cx, cy] = v
     const left = feet.x - ((x0 + x1) / 2) * scale
     // O de costas baixinho (Clodsire, Snorlax deitado) sobe até aparecer bem acima da caixa de texto.
     const lift = key === 'b' ? Math.max(0, feet.y - (y1 - y0) * scale - 250) : 0
@@ -103,6 +103,8 @@ export function fxStage(anchors, near, far) {
       box: { left, top, w: w * scale, h: h * scale },
       mouth: { x: left + mx * scale, y: top + my * scale },
       front: { x: left + fx * scale, y: top + fy * scale },
+      // O meio do corpo (o centro de massa do desenho): onde os golpes acertam.
+      ...(cx != null ? { center: { x: left + cx * scale, y: top + cy * scale } } : {}),
     }
   }
   return {
@@ -122,8 +124,8 @@ export function fxRand(i) {
   return x - Math.floor(x)
 }
 
-/** Centro do corpo e topo de quem está em [p] (pé e altura). */
-const body = (p, k = 0.5) => ({ x: p.x, y: p.y - p.h * k })
+/** O meio do corpo de quem está em [p] (o centro de massa do desenho, onde os golpes acertam); com k, a altura (pé e altura). */
+const body = (p, k = 0.5) => (k === 0.5 && p.center ? p.center : { x: p.x, y: p.y - p.h * k })
 
 /**
  * O plano da animação de um golpe. [from] 0: você ataca (o alvo é o de cima); 1: o outro ataca.

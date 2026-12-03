@@ -4,7 +4,7 @@
 Os golpes saem do lugar certo: o Flamethrower da boca, o soco da frente do corpo, nunca das costas.
 Para cada sprite (front = o de frente, que olha para a esquerda/baixo, para você; back = o de costas, que olha
 para a direita/cima, para o outro), no primeiro quadro:
-  [largura, altura, x0, y0, x1, y1, boca_x, boca_y, frente_x, frente_y]  em pixels do sprite
+  [largura, altura, x0, y0, x1, y1, boca_x, boca_y, frente_x, frente_y, meio_x, meio_y]  em pixels do sprite
 (x0..y1: o contorno do que aparece; os pés ficam em y1).
 
 A boca: na faixa da cabeça (o terço de cima do corpo), o ponto mais virado para quem está do outro lado, um pouco
@@ -112,7 +112,17 @@ def anchors(path, facing):
     # Ainda do lado de trás (o rabo alto do Rattata ocupa todo o topo): a boca sai da frente do corpo, um pouco acima.
     if (mx - cx) * facing < -(x1 - x0) * 0.25:
         mx, my = fx, max(top, fy - bh // 10)
-    return [w, h, x0, y0, x1, y1, mx, my, fx, fy]
+    # O meio do corpo (onde o golpe acerta): o centro de massa do desenho (a média dos pixels visíveis), não o meio do
+    # retângulo (que cai no vazio em quem tem rabo comprido ou asas abertas).
+    sx = sy = n = 0
+    for y in filled:
+        for x in range(rows[y][0], rows[y][1] + 1):
+            if a[x, y] >= 128:
+                sx += x
+                sy += y
+                n += 1
+    mcx, mcy = (round(sx / n), round(sy / n)) if n else (round(cx), (y0 + y1) // 2)
+    return [w, h, x0, y0, x1, y1, mx, my, fx, fy, mcx, mcy]
 
 
 def main():
