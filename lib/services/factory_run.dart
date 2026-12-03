@@ -2662,6 +2662,28 @@ class FactoryRun {
   /// O peso da história do jogo entre os épicos da cidade (o torneio é 40).
   static const storyWeight = 60.0;
 
+  /// O que tem nesta cidade e o que você já usou ([o que, usado]): o Poké Mart e o Centro (uso único), o presente, a troca
+  /// do morador, a loja de departamentos, o Game Corner, a casa do tutor e a história do jogo. Para o mapa. Igual ao site.
+  static List<(String, bool)> cityChecklist(FactoryData data, Json run) {
+    if (run['boss'] == null) return const [];
+    final f = featuresOf(data, run);
+    final used = usedHere(run, true);
+    final town = run['town'] as Map?;
+    final out = <(String, bool)>[('mart', used.contains('mart')), ('center', used.contains('center'))];
+    final gifts = (f['gifts'] as List?) ?? const [];
+    if (gifts.isNotEmpty) out.add(('gift', ((town?['gifts'] as List?) ?? const []).length >= gifts.length));
+    if (f['trade'] != null) out.add(('trade', (town?['trade'] as Map?)?['done'] == true));
+    if (storeOf(data, run) != null) out.add(('store', false));
+    if (cornerOf(data, run) != null) out.add(('corner', false));
+    if (tutorsOf(data, run).isNotEmpty) out.add(('tutor', false));
+    final boss = bossOf(data, run);
+    final done = (run['stories'] as List?) ?? const [];
+    for (final e in storyChains.entries) {
+      if (e.value.games.contains(boss['game']) && e.value.city == boss['city']) out.add(('story:${e.key}', done.contains(e.key)));
+    }
+    return out;
+  }
+
   /// As cadeias da história que dão para aparecer aqui (na cidade certa do jogo certo, ainda não feitas na corrida).
   static List<String> storiesHere(FactoryData data, Json run) {
     if (run['boss'] == null) return const [];

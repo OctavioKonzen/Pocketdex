@@ -2727,6 +2727,11 @@ const _keyInfo = {
 const _fishInfo = ('🎣', 'Pescaria', 'Um Pokémon de Água mordeu a isca: quem vem depende da vara.');
 const _headbuttInfo = ('🌳', 'Árvore sacudida', 'Caiu um Pokémon que vive na árvore.');
 /// O balão do Pokémon que segue você (como em HeartGold/SoulSilver). Igual ao site.
+/// O que a cidade tem (a linha do mapa). Igual ao site.
+const _cityCheck = {
+  'mart': ('🛒', 'Poké Mart'), 'center': ('🏥', 'Centro Pokémon'), 'gift': ('🎁', 'Presente'), 'trade': ('🔁', 'Troca do morador'),
+  'store': ('🏬', 'Loja'), 'corner': ('🎰', 'Game Corner'), 'tutor': ('🧓', 'Tutor'),
+};
 const _moodEmote = {'tired': '💤', 'night': '❗', 'happy': '🎵', 'wet': '💢', 'hot': '💦', 'love': '❤️', 'calm': '💭', 'sense': '✨', 'story': '❗'};
 
 /// O balão em cima do Pokémon que segue você: aparece crescendo e balança de leve. Igual ao site.
@@ -6775,6 +6780,16 @@ class _FactoryScreenState extends State<FactoryScreen> {
       if (town && pos == FactoryRun.routeLength && boss['kind'] != 'villain')
         tr(FactoryRun.daycareHere(data, run) ? 'Bem-vindo a {0}! O Poké Mart, o Centro Pokémon e a Creche aparecem pelos caminhos da cidade; o líder espera no último andar.' : 'Bem-vindo a {0}! O Poké Mart e o Centro Pokémon aparecem pelos caminhos da cidade; o líder espera no último andar.').replaceAll('{0}', cities.to),
       if (dungeon != null && dungeon['cleared'] == true) '🌊 ${tr('Você venceu o chefe daqui! Dá para seguir mais fundo ou voltar.')}',
+      // O que tem nesta cidade (✅ o que você já usou). Igual ao site.
+      if (town && dungeon == null)
+        '📋 ${tr('Nesta cidade')}: ${[
+          for (final (k, done) in FactoryRun.cityChecklist(data, run))
+            () {
+              final info = k.startsWith('story:') ? _nodeInfo['chain_${k.substring(6)}'] : null;
+              final (icon, label) = info != null ? (info.$1, info.$2) : _cityCheck[k] ?? ('', k);
+              return '${done ? '✅' : icon} ${tr(label)}';
+            }(),
+        ].join(' · ')}',
       // O tempo virou no meio da rota. Igual ao site.
       if (!town && dungeon == null && pos == FactoryRun.weatherShiftAt && FactoryRun.weatherShifts(run))
         '🌦️ ${tr('O tempo virou: agora é {0}!').replaceAll('{0}', () {

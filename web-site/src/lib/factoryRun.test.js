@@ -3041,6 +3041,11 @@ describe('loja, Centro e cura: uma vez por cidade (ou rota)', () => {
     const town = F.nextFloor(at('Gold/Silver', 'Mahogany Town', { floor: 1 + F.ROUTE_LENGTH }), data)
     expect(Array.from({ length: 120 }, (_, s) => F.routeOptions({ ...town, seed: s + 1, floor: town.floor + 2 }, data, seededRandom(s + 1)).options.some((o) => o.chain === 'gyarados')).some(Boolean)).toBe(true)
     // O rádio estranho: os Magikarp do lago e, no fim, o Gyarados vermelho (shiny, dá para capturar).
+    // O que tem na cidade (e o que já usou): o Mart, o Centro e a história do jogo.
+    expect(F.cityChecklist(data, town)).toEqual([['mart', false], ['center', false], ['story:gyarados', false]])
+    expect(F.cityChecklist(data, { ...town, stories: ['gyarados'], used: { key: `${F.legOf(town)}:city`, kinds: ['mart'] } })).toEqual([['mart', true], ['center', false], ['story:gyarados', true]])
+    const celadon = F.nextFloor(at('Red/Blue', 'Celadon City', { floor: 1 + F.ROUTE_LENGTH }), data)
+    expect(F.cityChecklist(data, celadon).map(([k]) => k)).toEqual(['mart', 'center', 'gift', 'store', 'corner'])
     // A carta misteriosa: às vezes um caminho vem virado (uns 12% dos andares, nunca nos 2 primeiros).
     const floors = Array.from({ length: 400 }, (_, s) => F.routeOptions({ ...town, seed: s + 1, floor: town.floor + 2 }, data, seededRandom(s + 1)).options)
     const mystery = floors.filter((o) => o.some((x) => x.mystery)).length / floors.length

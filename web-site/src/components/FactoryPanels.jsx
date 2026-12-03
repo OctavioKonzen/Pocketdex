@@ -23,7 +23,7 @@ import {
   factoryOf, freePick, gimmickOf, gimmicksOf, HEAL_SHARE, HELD_BOOST, isBattleNode, teamRoom, nextFloor, pokemonPrice, routeCities, setGimmick, setMainItem,
   shopOwned, shopPrice, skipCapture, startersOf, startRun, storyLine, sceneLines, bossCity, takeCard, teachMove, teamDown, applyBagItem, NUZLOCKE_RULES, NUZLOCKE_DEFAULT, atPc, pcOf, PC_SIZE, RARE_PLACES, shownScene, gameOf, tierOf, foeBoostAt, leagueAhead, unlockShiny, VITAMIN_EVS, VITAMINS,
   forSale, normalizeOwned, UPGRADES, upgradeLevel, upgradePrice, upgradeValue, buyUpgrade, upgradeNeeds, UPGRADE_BRANCHES, UPGRADE_TREE, UPGRADE_FX, MINOR_BASE, isMinor, isKeystone,
-  tradeMon, skipTrade, TRADE_LEVELS, levelCapOf, townTrade, townTradeable, legOf, rodOf, RODS, HONEY_FLOORS, takePhoto, photoNow, cancelEvolution, CONTEST_CATS, CONTEST_OF_TYPE, CONTEST_ROUNDS, contestOpen, startContest, contestAct, finishContest, SEASON_EVENTS, eventOn, eggMoves, withShinyCharm, SHINY_CHARM, radarShiny, followerMood, withLegends, legendQuest, QUEST_CLUES, QUEST_PRIZE, LEGEND_LAIRS, evolutionMoves, setNick, applyRepel, repelOn, repelLeft, REPEL_FLOORS, gymPuzzleOf, startPuzzle, puzzleAct, finishPuzzle, puzzleView, gymLocked, puzzleTitle, GYM_CHALLENGES, KEY_ITEMS, hasKey, townGifts, takeGift, cornerOf, buyCoins, spinSlots, cornerPrize, CORNER_PACK, CORNER_PACK_PRICE, CORNER_SPIN, storeOf, enterStore, tutorsOf, townReminder, reminderCost, forgetMove, WEATHER_SHIFT_AT, weatherShifts, GIFT_EVENTS, giftEventsOn, redeemGift, daycareHere, safariAct, safariRates, leaveSafari, SAFARI_FEE, RELICS, cardLabel, cardText, progress, ACHIEVEMENTS, LUCKY_EGG, ESCAPE_HP, BALL_TIERS, rerollRoute, setLead, swapTeam, bossScene,
+  tradeMon, skipTrade, TRADE_LEVELS, levelCapOf, townTrade, townTradeable, legOf, rodOf, RODS, HONEY_FLOORS, takePhoto, photoNow, cancelEvolution, CONTEST_CATS, CONTEST_OF_TYPE, CONTEST_ROUNDS, contestOpen, startContest, contestAct, finishContest, SEASON_EVENTS, eventOn, eggMoves, withShinyCharm, SHINY_CHARM, radarShiny, followerMood, withLegends, legendQuest, QUEST_CLUES, QUEST_PRIZE, LEGEND_LAIRS, evolutionMoves, setNick, applyRepel, repelOn, repelLeft, REPEL_FLOORS, gymPuzzleOf, startPuzzle, puzzleAct, finishPuzzle, puzzleView, gymLocked, puzzleTitle, GYM_CHALLENGES, KEY_ITEMS, hasKey, townGifts, takeGift, cornerOf, buyCoins, spinSlots, cornerPrize, CORNER_PACK, CORNER_PACK_PRICE, CORNER_SPIN, storeOf, enterStore, tutorsOf, townReminder, reminderCost, forgetMove, cityChecklist, WEATHER_SHIFT_AT, weatherShifts, GIFT_EVENTS, giftEventsOn, redeemGift, daycareHere, safariAct, safariRates, leaveSafari, SAFARI_FEE, RELICS, cardLabel, cardText, progress, ACHIEVEMENTS, LUCKY_EGG, ESCAPE_HP, BALL_TIERS, rerollRoute, setLead, swapTeam, bossScene,
   resolveChoice, regionLegend, sceneRegion, leaderType, villainTeam, rivalBoss, rocketBoss, placeInfo, routeInfo, DUNGEON_LENGTH, dungeonPos,
   weeklyOf, startWeekly, COSMETIC_BALLS, COSMETIC_FRAMES, hasCosmetic, buyCosmetic, equipCosmetic,
   boostOf, memberOf, learnMove, movesLearnedBetween,
@@ -1804,6 +1804,8 @@ const MOOD_TEXT = {
 }
 /** O balão do Pokémon que segue você (como em HeartGold/SoulSilver). Igual ao app. */
 const PET_MS = 3000
+/** O que a cidade tem (a linha do mapa). Igual ao app. */
+const CITY_CHECK = { mart: ['🛒', 'Poké Mart'], center: ['🏥', 'Centro Pokémon'], gift: ['🎁', 'Presente'], trade: ['🔁', 'Troca do morador'], store: ['🏬', 'Loja'], corner: ['🎰', 'Game Corner'], tutor: ['🧓', 'Tutor'] }
 const MOOD_EMOTE = { tired: '💤', night: '❗', happy: '🎵', wet: '💢', hot: '💦', love: '❤️', calm: '💭', sense: '✨', story: '❗' }
 /** O que quem ligou no Pokégear disse. Igual ao app. */
 const CALL_TEXT = {
@@ -4319,6 +4321,11 @@ export function FactoryScreen({ onBattle, onExit, busy = false }) {
       town && boss.kind === 'villain' && `💬 ${t('A {0} tomou conta da cidade! O líder do ginásio só volta quando ela for embora.').replace('{0}', TEAM_NAMES[villainTeam(boss.name)] ?? 'Equipe Rocket')}`,
       town && pos === ROUTE_LENGTH && boss.kind !== 'villain' && t(daycareHere(data, run) ? 'Bem-vindo a {0}! O Poké Mart, o Centro Pokémon e a Creche aparecem pelos caminhos da cidade; o líder espera no último andar.' : 'Bem-vindo a {0}! O Poké Mart e o Centro Pokémon aparecem pelos caminhos da cidade; o líder espera no último andar.').replace('{0}', to),
       inside && run.dungeon.cleared && `🌊 ${t('Você venceu o chefe daqui! Dá para seguir mais fundo ou voltar.')}`,
+      // O que tem nesta cidade (✅ o que você já usou). Igual ao app.
+      town && !inside && `📋 ${t('Nesta cidade')}: ${cityChecklist(data, run).map(([k, done]) => {
+        const [icon, label] = k.startsWith('story:') ? [NODE_INFO[`chain_${k.slice(6)}`]?.icon, NODE_INFO[`chain_${k.slice(6)}`]?.label] : CITY_CHECK[k]
+        return `${done ? '✅' : icon} ${t(label)}`
+      }).join(' · ')}`,
       // O tempo virou no meio da rota. Igual ao app.
       !town && !inside && pos === WEATHER_SHIFT_AT && weatherShifts(run) && `🌦️ ${t('O tempo virou: agora é {0}!').replace('{0}', forecast ? t(WEATHER_LABEL[forecast] ?? forecast) : t('☀️ céu limpo'))}`,
       route.options.some((o) => o.roam) && `🐾 ${t('{0} passou correndo por aqui! Ele foge depois do primeiro turno (dormindo ou congelado, não foge).').replace('{0}', name(route.options.find((o) => o.roam).legend))}`,

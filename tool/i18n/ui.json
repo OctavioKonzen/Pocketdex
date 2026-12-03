@@ -17055,5 +17055,35 @@
   "fr": "☀️ ciel dégagé",
   "es": "☀️ cielo despejado",
   "pt": "☀️ céu limpo"
+ },
+ "Nesta cidade": {
+  "en": "In this city",
+  "fr": "Dans cette ville",
+  "es": "En esta ciudad",
+  "pt": "Nesta cidade"
+ },
+ "Poké Mart": {
+  "en": "Poké Mart",
+  "fr": "Boutique Pokémon",
+  "es": "Tienda Pokémon",
+  "pt": "Poké Mart"
+ },
+ "Loja": {
+  "en": "Store",
+  "fr": "Magasin",
+  "es": "Tienda",
+  "pt": "Loja"
+ },
+ "Game Corner": {
+  "en": "Game Corner",
+  "fr": "Casino",
+  "es": "Casino",
+  "pt": "Game Corner"
+ },
+ "Tutor": {
+  "en": "Tutor",
+  "fr": "Tuteur",
+  "es": "Tutor",
+  "pt": "Tutor"
  }
 }

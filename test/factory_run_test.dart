@@ -401,6 +401,11 @@ void main() {
     expect(FactoryRun.storiesHere(data, at('Scarlet/Violet', 'Glaseado')), ['areazero']);
     expect(FactoryRun.storiesHere(data, at('Gold/Silver', 'Mahogany Town', {'stories': ['gyarados']})), isEmpty);
     final town = FactoryRun.nextFloor(at('Gold/Silver', 'Mahogany Town', {'floor': 1 + FactoryRun.routeLength}), data);
+    // O que tem na cidade (e o que já usou): o Mart, o Centro e a história do jogo.
+    expect(FactoryRun.cityChecklist(data, town), [('mart', false), ('center', false), ('story:gyarados', false)]);
+    expect(FactoryRun.cityChecklist(data, {...town, 'stories': ['gyarados'], 'used': {'key': '${FactoryRun.legOf(town)}:city', 'kinds': ['mart']}}), [('mart', true), ('center', false), ('story:gyarados', true)]);
+    final celadon = FactoryRun.nextFloor(at('Red/Blue', 'Celadon City', {'floor': 1 + FactoryRun.routeLength}), data);
+    expect([for (final (k, _) in FactoryRun.cityChecklist(data, celadon)) k], ['mart', 'center', 'gift', 'store', 'corner']);
     // A carta misteriosa: o mesmo sorteio do site ([semente, caminho, tipo]).
     final mystery = [
       for (var s = 1; s <= 60; s++)

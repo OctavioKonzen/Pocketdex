@@ -2845,6 +2845,24 @@ export const STORY_CHAINS = {
   areazero: { games: ['Scarlet/Violet'], city: 'Glaseado', rounds: 3, wild: [984, 990, 986, 992, 985, 991], legend: [1007, 1008] },
   preserve: { games: ['Black 2/White 2'], city: 'Mistralton City', rounds: 1, wild: [610], legend: [612], shiny: true },
 }
+/**
+ * O que tem nesta cidade e o que você já usou ([o que, usado]): o Poké Mart e o Centro (uso único), o presente, a troca
+ * do morador, a loja de departamentos, o Game Corner, a casa do tutor e a história do jogo. Para o mapa. Igual ao app.
+ */
+export function cityChecklist(data, run) {
+  if (!run.boss) return []
+  const f = featuresOf(data, run)
+  const used = usedHere(run, true)
+  const out = [['mart', used.includes('mart')], ['center', used.includes('center')]]
+  if (f.gifts?.length) out.push(['gift', (run.town?.gifts ?? []).length >= f.gifts.length])
+  if (f.trade) out.push(['trade', Boolean(run.town?.trade?.done)])
+  if (storeOf(data, run)) out.push(['store', false])
+  if (cornerOf(data, run)) out.push(['corner', false])
+  if (tutorsOf(data, run).length) out.push(['tutor', false])
+  const boss = bossOf(data, run)
+  for (const [id, c] of Object.entries(STORY_CHAINS)) if (c.games.includes(boss.game) && c.city === boss.city) out.push([`story:${id}`, (run.stories ?? []).includes(id)])
+  return out
+}
 /** As cadeias da história que dão para aparecer aqui (na cidade certa do jogo certo, ainda não feitas na corrida). */
 export function storiesHere(data, run) {
   if (!run.boss) return []
