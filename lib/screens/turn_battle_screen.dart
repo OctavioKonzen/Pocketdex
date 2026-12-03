@@ -2834,7 +2834,12 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
                         child: AnimatedBuilder(
                           animation: _idleCam,
                           builder: (context, child) {
-                            if (_idleCamOff) return child!;
+                            // Durante o golpe, a câmera parada: os efeitos são desenhados fora deste movimento e sairiam
+                            // do lugar dos Pokémon.
+                            if (_idleCamOff || _fxPlan != null) {
+                              _idleAmp = 0;
+                              return child!;
+                            }
                             if (!_idleCam.isAnimating) _idleCam.repeat();
                             final on = !_busy && _b.winner == null && _fxPlan == null;
                             _idleAmp += ((on ? 1 : 0) - _idleAmp) * (on ? 0.03 : 0.15);

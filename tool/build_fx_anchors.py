@@ -94,12 +94,24 @@ def anchors(path, facing):
         best = (0, hx, top + bh // 6)
     _, mx, my = best
     mx = mx + (3 if facing < 0 else -3)  # um pouco para dentro do contorno
+    # O ponto mais alto às vezes é o rabo, a garra, a mão ou a asa (Rattata, Skitty, Gligar, Lugia, Geodude): a boca cai
+    # do lado de trás do corpo. Aí ela fica na borda da frente, na altura da cabeça (30% de cima para baixo).
+    cx = (x0 + x1) / 2
+    if (mx - cx) * facing < -(x1 - x0) * 0.25:
+        my = min(y1, top + int(bh * 0.3))
+        while my < y1 and not rows[my]:
+            my += 1
+        hr = rows[my] or (x0, x1)
+        mx = (hr[0] + 3) if facing < 0 else (hr[1] - 3)
     # A frente do corpo: o lado virado para o outro, na altura do peito.
     fy = min(y1, top + int(bh * 0.45))
     while fy < y1 and not rows[fy]:
         fy += 1
     fr = rows[fy] or (x0, x1)
     fx = (fr[0] + 4) if facing < 0 else (fr[1] - 4)
+    # Ainda do lado de trás (o rabo alto do Rattata ocupa todo o topo): a boca sai da frente do corpo, um pouco acima.
+    if (mx - cx) * facing < -(x1 - x0) * 0.25:
+        mx, my = fx, max(top, fy - bh // 10)
     return [w, h, x0, y0, x1, y1, mx, my, fx, fy]
 
 

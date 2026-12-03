@@ -1168,12 +1168,22 @@ function SingleBattle({ battle, foeName, foeTrainer = null, hit, onExit, onAgain
   const idleCam = useRef(null)
   const idleOn = useRef(false)
   idleOn.current = !busy && battle.winner == null && !intro
+  // O golpe vai começar: a câmera viva para na hora (os efeitos são desenhados fora dela e sairiam do lugar). Igual ao app.
+  const idleReset = useRef(false)
+  const stopIdle = () => {
+    idleReset.current = true
+    if (idleCam.current) idleCam.current.style.transform = ''
+  }
   useEffect(() => {
     if (!canPlayFx()) return undefined
     let amp = 0
     let raf = 0
     const t0 = performance.now()
     const tick = (now) => {
+      if (idleReset.current) {
+        amp = 0
+        idleReset.current = false
+      }
       amp += ((idleOn.current ? 1 : 0) - amp) * (idleOn.current ? 0.03 : 0.15)
       const s = (1 - Math.cos(((now - t0) / IDLE_CAM_MS) * 2 * Math.PI)) / 2
       const el = idleCam.current
@@ -1250,6 +1260,7 @@ function SingleBattle({ battle, foeName, foeTrainer = null, hit, onExit, onAgain
   const ballOf = (side) => (side === 0 ? battle.sides[0].team[shownRef.current.active[0]]?.ball || ballKind[0] : 'poke-ball')
   const playScene = async (kind, side) => {
     if (!canPlayFx() || !fxAnchors.current || !world.current || !fxCanvas.current || !field.current) return false
+    stopIdle()
     const ids = [0, 1].map((i) => String(shownRef.current.form[i] ?? battle.sides[i].team[shownRef.current.active[i]]?.id))
     const stage = fxStage(fxAnchors.current, ids[0], ids[1])
     if (!stage?.near?.box || !stage?.far?.box || !sprites[side].current) return false
@@ -1396,6 +1407,7 @@ function SingleBattle({ battle, foeName, foeTrainer = null, hit, onExit, onAgain
         // O nome do simulador (inferno-overdrive, g-max-wildfire...) vira o da animação.
         const fxSlug = fxKey(e.slug, e.category, (k) => Boolean(moveFx.current?.[k]))
         const recipe = moveFx.current?.[fxSlug]
+        if ((recipe || HAND_MOVES[fxSlug]) && moveFx.current && canPlayFx()) stopIdle()
         const stage = (recipe || HAND_MOVES[fxSlug]) && moveFx.current && canPlayFx() && world.current && fxCanvas.current && field.current
           ? measureStage(field.current, [sprites[0].current, sprites[1].current], [0, 1].map((i) => String(shownRef.current.form[i] ?? battle.sides[i].team[shownRef.current.active[i]]?.id)), fxAnchors.current)
           : null
