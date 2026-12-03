@@ -471,8 +471,6 @@ GAME_FEATURES.update({
     ('Brilliant Diamond/Shining Pearl', 'Veilstone City'): {'corner': None},
     # Unova: o Zorua de Driftveil só em Black 2/White 2.
     ('Black/White', 'Driftveil City'): {'gifts': None},
-    # Black 2/White 2: o avião da Skyla (Mistralton) leva à Nature Preserve, onde o Haxorus é sempre shiny.
-    ('Black 2/White 2', 'Mistralton City'): {'legends': {'nature-preserve': {'id': 612, 'shiny': True}}},
     # Crystal: o ovo misterioso (Odd Egg) da Creche da Route 34; choca um bebê e às vezes shiny (como no jogo, ~14%).
     ('Crystal', 'Goldenrod City'): {'corner': {'name': 'Goldenrod Game Corner', 'prizes': [[63, 20], [104, 80], [202, 150]]},
                                     'gifts': [{'id': 133}, {'id': 172, 'egg': True, 'odd': [172, 173, 174, 236, 238, 239, 240]}]},
@@ -488,7 +486,6 @@ for _g in _JOHTO_GAMES:
         (_g, 'Cinnabar Island'): ['water', 'Route 19 · Route 20', ['Seafoam Islands', 'icecave'], [['Cinnabar Beach', 'beach']]],
         (_g, 'Indigo Plateau'): ['cave', 'Route 23 · Victory Road', ['Cerulean Cave', 'cave'] if _g == 'HeartGold/SoulSilver' else None, []],
     })
-GAME_CITIES[('Black 2/White 2', 'Mistralton City')] = ['mountain', 'Route 6', ['Chargestone Cave', 'crystal'], [['Nature Preserve', 'forest']]]
 for (_g, _city), _patch in GAME_FEATURES.items():
     _merged = dict(FEATURES.get(_city, {}))
     for _k, _v in _patch.items():

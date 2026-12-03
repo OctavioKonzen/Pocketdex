@@ -3027,6 +3027,14 @@ describe('loja, Centro e cura: uma vez por cidade (ou rota)', () => {
     expect(F.storiesHere(data, at('Emerald', 'Fortree City'))).toEqual(['weather'])
     expect(F.storiesHere(data, at('X/Y', 'Lumiose City'))).toEqual(['lysandre'])
     expect(F.storiesHere(data, at('Red/Blue', 'Celadon City'))).toEqual([])
+    expect(F.storiesHere(data, at('FireRed/LeafGreen', 'Saffron City'))).toEqual(['silph'])
+    expect(F.storiesHere(data, at('Platinum', 'Veilstone City'))).toEqual(['galactic'])
+    expect(F.storiesHere(data, at('Black/White', 'Opelucid City'))).toEqual(['plasma'])
+    expect(F.storiesHere(data, at('Ultra Sun/Ultra Moon', 'Hokulani Observatory'))).toEqual(['wormhole'])
+    expect(F.storiesHere(data, at('Sword/Shield', 'Hammerlocke'))).toEqual(['darkest'])
+    expect(F.storiesHere(data, at('Scarlet/Violet', 'Glaseado'))).toEqual(['areazero'])
+    // Toda cadeia da história tem a cidade dela em todos os seus jogos.
+    for (const [id, c] of Object.entries(F.STORY_CHAINS)) for (const g of c.games) expect(data.bosses[game(g)].leaders.some((l) => l.city === c.city), `${id} ${g}`).toBe(true)
     expect(F.storiesHere(data, at('Gold/Silver', 'Mahogany Town', { stories: ['gyarados'] }))).toEqual([])
     // Aparece nos caminhos da cidade dela.
     const town = F.nextFloor(at('Gold/Silver', 'Mahogany Town', { floor: 1 + F.ROUTE_LENGTH }), data)
@@ -3118,8 +3126,10 @@ describe('os shiny de presente: eventos comemorativos, o Haxorus da Nature Prese
     expect(startRun(mew, data, 151, 3, true).team[0].shiny).toBe(true)
   })
   it('o Haxorus shiny só na Nature Preserve de Black 2/White 2; o ovo misterioso só em Crystal (igual ao app)', () => {
-    expect(F.placeLegendOf(data, toCity(game('Black 2/White 2'), 'Mistralton City'), 'nature-preserve')).toEqual({ id: 612, shiny: true })
-    expect(F.placeLegendOf(data, toCity(game('Black/White'), 'Mistralton City'), 'nature-preserve')).toBe(null)
+    // (O Haxorus é o fim da cadeia do avião da Skyla, em Mistralton, só em Black 2/White 2.)
+    expect(F.STORY_CHAINS.preserve).toMatchObject({ games: ['Black 2/White 2'], city: 'Mistralton City', legend: [612], shiny: true })
+    expect(F.storiesHere(data, toCity(game('Black 2/White 2'), 'Mistralton City'))).toEqual(['preserve'])
+    expect(F.storiesHere(data, toCity(game('Black/White'), 'Mistralton City'))).toEqual([])
     const town = (g, seed) => nextFloor(toCity(game(g), 'Goldenrod City', { floor: 1 + ROUTE_LENGTH, seed }), data)
     expect(F.townGifts(data, town('Gold/Silver', 1)).some((g) => g.odd)).toBe(false)
     const eggs = Array.from({ length: 300 }, (_, s) => { const run = town('Crystal', s + 1); return F.takeGift(run, data, F.townGifts(data, run).find((g) => g.odd).k).eggs.at(-1) })

@@ -358,6 +358,12 @@ void main() {
     expect(FactoryRun.storiesHere(data, at('Emerald', 'Fortree City')), ['weather']);
     expect(FactoryRun.storiesHere(data, at('X/Y', 'Lumiose City')), ['lysandre']);
     expect(FactoryRun.storiesHere(data, at('Red/Blue', 'Celadon City')), isEmpty);
+    expect(FactoryRun.storiesHere(data, at('FireRed/LeafGreen', 'Saffron City')), ['silph']);
+    expect(FactoryRun.storiesHere(data, at('Platinum', 'Veilstone City')), ['galactic']);
+    expect(FactoryRun.storiesHere(data, at('Black/White', 'Opelucid City')), ['plasma']);
+    expect(FactoryRun.storiesHere(data, at('Ultra Sun/Ultra Moon', 'Hokulani Observatory')), ['wormhole']);
+    expect(FactoryRun.storiesHere(data, at('Sword/Shield', 'Hammerlocke')), ['darkest']);
+    expect(FactoryRun.storiesHere(data, at('Scarlet/Violet', 'Glaseado')), ['areazero']);
     expect(FactoryRun.storiesHere(data, at('Gold/Silver', 'Mahogany Town', {'stories': ['gyarados']})), isEmpty);
     final town = FactoryRun.nextFloor(at('Gold/Silver', 'Mahogany Town', {'floor': 1 + FactoryRun.routeLength}), data);
     var run = FactoryRun.chooseNode({...town, 'route': {...town['route'] as Map, 'options': [{'kind': 'chain', 'chain': 'gyarados'}]}}, data, 0);
@@ -402,8 +408,10 @@ void main() {
       expect((FactoryRun.startRun(mew, data, 151, 3, shiny: true)!['team'] as List).first['shiny'], isTrue);
     });
     test('o Haxorus shiny só na Nature Preserve de Black 2/White 2; o ovo misterioso só em Crystal (igual ao site)', () {
-      expect(FactoryRun.placeLegendOf(data, toCity(gameOf('Black 2/White 2'), 'Mistralton City'), 'nature-preserve'), {'id': 612, 'shiny': true});
-      expect(FactoryRun.placeLegendOf(data, toCity(gameOf('Black/White'), 'Mistralton City'), 'nature-preserve'), isNull);
+      // (O Haxorus é o fim da cadeia do avião da Skyla, em Mistralton, só em Black 2/White 2.)
+      expect([FactoryRun.storyChains['preserve']!.legend, FactoryRun.storyChains['preserve']!.shiny], [[612], true]);
+      expect(FactoryRun.storiesHere(data, toCity(gameOf('Black 2/White 2'), 'Mistralton City')), ['preserve']);
+      expect(FactoryRun.storiesHere(data, toCity(gameOf('Black/White'), 'Mistralton City')), isEmpty);
       Json town(String g, int seed) => FactoryRun.nextFloor(toCity(gameOf(g), 'Goldenrod City', {'floor': 1 + FactoryRun.routeLength, 'seed': seed}), data);
       expect(FactoryRun.townGifts(data, town('Gold/Silver', 1)).any((g) => g['odd'] != null), isFalse);
       final eggs = [

@@ -2612,6 +2612,13 @@ class FactoryRun {
     'kimono': (rarity: 'epic', icon: '👘'),
     'weather': (rarity: 'epic', icon: '🌦️'),
     'lysandre': (rarity: 'epic', icon: '🔥'),
+    'silph': (rarity: 'epic', icon: '🚀'),
+    'galactic': (rarity: 'epic', icon: '🌌'),
+    'plasma': (rarity: 'epic', icon: '⚪'),
+    'wormhole': (rarity: 'epic', icon: '🌀'),
+    'darkest': (rarity: 'epic', icon: '🌑'),
+    'areazero': (rarity: 'epic', icon: '🕳️'),
+    'preserve': (rarity: 'epic', icon: '✈️'),
   };
 
   /// As cadeias da história de cada jogo (uma vez por corrida, só naquela cidade e naqueles jogos): algumas lutas
@@ -2622,6 +2629,13 @@ class FactoryRun {
     'kimono': (games: ['HeartGold/SoulSilver'], city: 'Ecruteak City', rounds: 5, wild: null, foes: [134, 135, 136, 196, 197], legend: [249, 250], shiny: false, gift: null, big: false),
     'weather': (games: ['Ruby/Sapphire', 'Emerald', 'Omega Ruby/Alpha Sapphire'], city: 'Fortree City', rounds: 2, wild: null, foes: null, legend: null, shiny: false, gift: 351, big: false),
     'lysandre': (games: ['X/Y'], city: 'Lumiose City', rounds: 3, wild: null, foes: null, legend: null, shiny: false, gift: null, big: true),
+    'silph': (games: ['Red/Blue', 'Yellow', 'FireRed/LeafGreen'], city: 'Saffron City', rounds: 3, wild: null, foes: null, legend: null, shiny: false, gift: null, big: true),
+    'galactic': (games: ['Diamond/Pearl', 'Platinum', 'Brilliant Diamond/Shining Pearl'], city: 'Veilstone City', rounds: 3, wild: null, foes: null, legend: [480, 481, 482], shiny: false, gift: null, big: false),
+    'plasma': (games: ['Black/White'], city: 'Opelucid City', rounds: 3, wild: null, foes: null, legend: [643, 644], shiny: false, gift: null, big: false),
+    'wormhole': (games: ['Sun/Moon', 'Ultra Sun/Ultra Moon'], city: 'Hokulani Observatory', rounds: 2, wild: null, foes: null, legend: [793, 794, 795, 796, 797, 798, 799], shiny: false, gift: null, big: false),
+    'darkest': (games: ['Sword/Shield'], city: 'Hammerlocke', rounds: 2, wild: null, foes: null, legend: [890], shiny: false, gift: null, big: false),
+    'areazero': (games: ['Scarlet/Violet'], city: 'Glaseado', rounds: 3, wild: [984, 990, 986, 992, 985, 991], foes: null, legend: [1007, 1008], shiny: false, gift: null, big: false),
+    'preserve': (games: ['Black 2/White 2'], city: 'Mistralton City', rounds: 1, wild: [610], foes: null, legend: [612], shiny: true, gift: null, big: false),
   };
 
   /// O peso da história do jogo entre os épicos da cidade (o torneio é 40).
@@ -2640,6 +2654,8 @@ class FactoryRun {
   static const _chainAsk = {
     'lost': ['help', 'leave'], 'tracks': ['follow', 'leave'], 'treasure': ['follow', 'leave'], 'tourney': ['enter', 'leave'],
     'gyarados': ['follow', 'leave'], 'kimono': ['enter', 'leave'], 'weather': ['enter', 'leave'], 'lysandre': ['enter', 'leave'],
+    'silph': ['enter', 'leave'], 'galactic': ['enter', 'leave'], 'plasma': ['enter', 'leave'], 'wormhole': ['enter', 'leave'],
+    'darkest': ['enter', 'leave'], 'areazero': ['enter', 'leave'], 'preserve': ['enter', 'leave'],
   };
   static const _chainOptions = {
     'den': ['enter', 'leave'], 'dig': ['dig', 'leave'], 'deeper': ['dig', 'leave'], 'thanks': ['spar', 'leave'], 'round': ['continue', 'stop'],

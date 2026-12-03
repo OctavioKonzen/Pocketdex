@@ -122,6 +122,13 @@ EVENTOS EM CADEIA
   👘 Kimono Girls (Ecruteak; HeartGold/SoulSilver): 5 lutas com as Eeveelutions (dá para parar) → o sino: Lugia ou Ho-Oh.
   🌦️ Weather Institute (Fortree; Ruby/Sapphire, Emerald, Omega Ruby/Alpha Sapphire): 2 lutas → um Castform de presente.
   🔥 Lysandre Labs (Lumiose; X/Y): 3 lutas contra a Team Flare → um tesouro grande.
+  🚀 Silph Co. (Saffron; Red/Blue, Yellow, FireRed/LeafGreen): 3 lutas contra a Team Rocket → um tesouro grande.
+  🌌 Team Galactic (Veilstone; Diamond/Pearl, Platinum, Brilliant Diamond/Shining Pearl): 3 lutas → Uxie, Mesprit ou Azelf.
+  ⚪ Castelo do N (Opelucid; Black/White): 3 lutas contra a Team Plasma → Reshiram ou Zekrom.
+  🌀 Ultra Wormhole (Hokulani; Sun/Moon, Ultra Sun/Ultra Moon): 2 lutas → uma Ultra Beast.
+  🌑 Darkest Day (Hammerlocke; Sword/Shield): 2 lutas → o Eternatus.
+  🕳️ Area Zero (Glaseado; Scarlet/Violet): 3 Pokémon Paradox selvagens → Koraidon ou Miraidon.
+  ✈️ Nature Preserve (Mistralton; Black 2/White 2): o avião da Skyla, um Axew → o Haxorus (sempre shiny).
 
 
 =====================================================================
@@ -155,5 +162,5 @@ Uma vez por evento a cada ano; precisa já ter o primeiro inicial. As datas são
 
 SHINY GARANTIDO DOS JOGOS
   🔴 Gyarados vermelho: no fim da cadeia do rádio estranho, em Mahogany (Gold/Silver, Crystal, HeartGold/SoulSilver)
-  ✨ Haxorus: Nature Preserve, em Mistralton (Black 2/White 2)
+  ✨ Haxorus: no fim da cadeia do avião da Skyla, em Mistralton (Black 2/White 2)
   ❔ Ovo misterioso: Creche de Goldenrod (Crystal), choca Pichu, Cleffa, Igglybuff, Tyrogue, Smoochum, Elekid ou Magby; 14% shiny

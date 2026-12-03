@@ -2801,6 +2801,13 @@ export const CHAINS = {
   kimono: { rarity: 'epic', icon: '👘' },
   weather: { rarity: 'epic', icon: '🌦️' },
   lysandre: { rarity: 'epic', icon: '🔥' },
+  silph: { rarity: 'epic', icon: '🚀' },
+  galactic: { rarity: 'epic', icon: '🌌' },
+  plasma: { rarity: 'epic', icon: '⚪' },
+  wormhole: { rarity: 'epic', icon: '🌀' },
+  darkest: { rarity: 'epic', icon: '🌑' },
+  areazero: { rarity: 'epic', icon: '🕳️' },
+  preserve: { rarity: 'epic', icon: '✈️' },
 }
 /**
  * As cadeias da história de cada jogo (uma vez por corrida, só naquela cidade e naqueles jogos): algumas lutas
@@ -2808,13 +2815,23 @@ export const CHAINS = {
  * shiny), um Pokémon de presente (gift) ou um tesouro grande (item: 'big'). Igual ao app.
  * gyarados: o rádio estranho de Mahogany e o Gyarados vermelho do Lake of Rage; kimono: as Kimono Girls de Ecruteak
  * (cinco lutas com as Eeveelutions e o sino do Lugia ou do Ho-Oh); weather: a Equipe Aqua/Magma no Weather Institute
- * (o Castform de presente); lysandre: o laboratório do Lysandre em Lumiose (três lutas e um tesouro).
+ * (o Castform de presente); lysandre: o laboratório do Lysandre em Lumiose (três lutas e um tesouro); silph: a Team Rocket
+ * na Silph Co.; galactic: a Team Galactic e o trio dos lagos; plasma: o Castelo do N (Reshiram ou Zekrom); wormhole: o
+ * Ultra Wormhole (uma Ultra Beast); darkest: o Darkest Day (o Eternatus); areazero: os Paradox da Area Zero e o Koraidon
+ * ou o Miraidon; preserve: o avião da Skyla até a Nature Preserve (o Haxorus, sempre shiny).
  */
 export const STORY_CHAINS = {
   gyarados: { games: ['Gold/Silver', 'Crystal', 'HeartGold/SoulSilver'], city: 'Mahogany Town', rounds: 1, wild: [129], legend: [130], shiny: true },
   kimono: { games: ['HeartGold/SoulSilver'], city: 'Ecruteak City', rounds: 5, foes: [134, 135, 136, 196, 197], legend: [249, 250] },
   weather: { games: ['Ruby/Sapphire', 'Emerald', 'Omega Ruby/Alpha Sapphire'], city: 'Fortree City', rounds: 2, gift: 351 },
   lysandre: { games: ['X/Y'], city: 'Lumiose City', rounds: 3, item: 'big' },
+  silph: { games: ['Red/Blue', 'Yellow', 'FireRed/LeafGreen'], city: 'Saffron City', rounds: 3, item: 'big' },
+  galactic: { games: ['Diamond/Pearl', 'Platinum', 'Brilliant Diamond/Shining Pearl'], city: 'Veilstone City', rounds: 3, legend: [480, 481, 482] },
+  plasma: { games: ['Black/White'], city: 'Opelucid City', rounds: 3, legend: [643, 644] },
+  wormhole: { games: ['Sun/Moon', 'Ultra Sun/Ultra Moon'], city: 'Hokulani Observatory', rounds: 2, legend: [793, 794, 795, 796, 797, 798, 799] },
+  darkest: { games: ['Sword/Shield'], city: 'Hammerlocke', rounds: 2, legend: [890] },
+  areazero: { games: ['Scarlet/Violet'], city: 'Glaseado', rounds: 3, wild: [984, 990, 986, 992, 985, 991], legend: [1007, 1008] },
+  preserve: { games: ['Black 2/White 2'], city: 'Mistralton City', rounds: 1, wild: [610], legend: [612], shiny: true },
 }
 /** As cadeias da história que dão para aparecer aqui (na cidade certa do jogo certo, ainda não feitas na corrida). */
 export function storiesHere(data, run) {
@@ -2826,7 +2843,7 @@ export const TOURNEY_ROUNDS = 3
 export const TREASURE_SMALL = ['rare-candy', 'bottle-cap', 'max-potion', 'revive', 'ultra-ball']
 export const TREASURE_BIG = ['master-ball', 'ability-patch', 'life-orb', 'leftovers', 'focus-sash']
 const CHAIN_OPTIONS = {
-  ask: { lost: ['help', 'leave'], tracks: ['follow', 'leave'], treasure: ['follow', 'leave'], tourney: ['enter', 'leave'], gyarados: ['follow', 'leave'], kimono: ['enter', 'leave'], weather: ['enter', 'leave'], lysandre: ['enter', 'leave'] },
+  ask: { lost: ['help', 'leave'], tracks: ['follow', 'leave'], treasure: ['follow', 'leave'], tourney: ['enter', 'leave'], gyarados: ['follow', 'leave'], kimono: ['enter', 'leave'], weather: ['enter', 'leave'], lysandre: ['enter', 'leave'], silph: ['enter', 'leave'], galactic: ['enter', 'leave'], plasma: ['enter', 'leave'], wormhole: ['enter', 'leave'], darkest: ['enter', 'leave'], areazero: ['enter', 'leave'], preserve: ['enter', 'leave'] },
   den: ['enter', 'leave'], dig: ['dig', 'leave'], deeper: ['dig', 'leave'], thanks: ['spar', 'leave'], round: ['continue', 'stop'], gauntlet: ['continue', 'stop'], finale: ['enter', 'leave'],
 }
 /** O passo da cadeia (o que aparece e as escolhas). */

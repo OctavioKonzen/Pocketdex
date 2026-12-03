@@ -16761,5 +16761,245 @@
   "fr": "Le labo de Lysandre a été fermé ! Dans un coffre : {item} !",
   "es": "¡El laboratorio de Lysandre fue cerrado! En una caja fuerte: ¡{item}!",
   "pt": "O laboratório do Lysandre foi fechado! Num cofre: {item}!"
+ },
+ "Silph Co.": {
+  "en": "Silph Co.",
+  "fr": "Silph Co.",
+  "es": "Silph Co.",
+  "pt": "Silph Co."
+ },
+ "Team Galactic": {
+  "en": "Team Galactic",
+  "fr": "Team Galactic",
+  "es": "Team Galactic",
+  "pt": "Team Galactic"
+ },
+ "Castelo do N": {
+  "en": "N's Castle",
+  "fr": "Château de N",
+  "es": "Castillo de N",
+  "pt": "Castelo do N"
+ },
+ "Ultra Wormhole": {
+  "en": "Ultra Wormhole",
+  "fr": "Ultra Wormhole",
+  "es": "Ultra Wormhole",
+  "pt": "Ultra Wormhole"
+ },
+ "Darkest Day": {
+  "en": "Darkest Day",
+  "fr": "Darkest Day",
+  "es": "Darkest Day",
+  "pt": "Darkest Day"
+ },
+ "Area Zero": {
+  "en": "Area Zero",
+  "fr": "Area Zero",
+  "es": "Area Zero",
+  "pt": "Area Zero"
+ },
+ "Nature Preserve": {
+  "en": "Nature Preserve",
+  "fr": "Nature Preserve",
+  "es": "Nature Preserve",
+  "pt": "Nature Preserve"
+ },
+ "A Team Rocket tomou a Silph Co.: três lutas e um tesouro no fim (história do jogo).": {
+  "en": "Team Rocket took over Silph Co.: three battles and a treasure at the end (game story).",
+  "fr": "La Team Rocket a pris la Silph Co. : trois combats et un trésor à la fin (histoire du jeu).",
+  "es": "El Team Rocket tomó Silph Co.: tres combates y un tesoro al final (historia del juego).",
+  "pt": "A Team Rocket tomou a Silph Co.: três lutas e um tesouro no fim (história do jogo)."
+ },
+ "A Team Galactic atacou os lagos: três lutas e Uxie, Mesprit ou Azelf no fim (história do jogo).": {
+  "en": "Team Galactic attacked the lakes: three battles and Uxie, Mesprit, or Azelf at the end (game story).",
+  "fr": "La Team Galaxie a attaqué les lacs : trois combats et Uxie, Mesprit ou Azelf à la fin (histoire du jeu).",
+  "es": "El Equipo Galaxia atacó los lagos: tres combates y Uxie, Mesprit o Azelf al final (historia del juego).",
+  "pt": "A Team Galactic atacou os lagos: três lutas e Uxie, Mesprit ou Azelf no fim (história do jogo)."
+ },
+ "O castelo do N surgiu: três lutas contra a Team Plasma e Reshiram ou Zekrom no fim (história do jogo).": {
+  "en": "N's castle has risen: three battles against Team Plasma and Reshiram or Zekrom at the end (game story).",
+  "fr": "Le château de N est apparu : trois combats contre la Team Plasma et Reshiram ou Zekrom à la fin (histoire du jeu).",
+  "es": "Apareció el castillo de N: tres combates contra el Equipo Plasma y Reshiram o Zekrom al final (historia del juego).",
+  "pt": "O castelo do N surgiu: três lutas contra a Team Plasma e Reshiram ou Zekrom no fim (história do jogo)."
+ },
+ "Um buraco no céu: duas lutas e uma Ultra Beast no fim (história do jogo).": {
+  "en": "A hole in the sky: two battles and an Ultra Beast at the end (game story).",
+  "fr": "Un trou dans le ciel : deux combats et une Ultra-Chimère à la fin (histoire du jeu).",
+  "es": "Un agujero en el cielo: dos combates y un Ultraente al final (historia del juego).",
+  "pt": "Um buraco no céu: duas lutas e uma Ultra Beast no fim (história do jogo)."
+ },
+ "O Darkest Day começou: duas lutas e o Eternatus no fim (história do jogo).": {
+  "en": "The Darkest Day has begun: two battles and Eternatus at the end (game story).",
+  "fr": "La Nuit Noire a commencé : deux combats et Éthernatos à la fin (histoire du jeu).",
+  "es": "Empezó la Noche Oscura: dos combates y Eternatus al final (historia del juego).",
+  "pt": "O Darkest Day começou: duas lutas e o Eternatus no fim (história do jogo)."
+ },
+ "O fundo da cratera: três Pokémon Paradox e Koraidon ou Miraidon no fim (história do jogo).": {
+  "en": "The bottom of the crater: three Paradox Pokémon and Koraidon or Miraidon at the end (game story).",
+  "fr": "Le fond du cratère : trois Pokémon Paradoxe et Koraidon ou Miraidon à la fin (histoire du jeu).",
+  "es": "El fondo del cráter: tres Pokémon Paradoja y Koraidon o Miraidon al final (historia del juego).",
+  "pt": "O fundo da cratera: três Pokémon Paradox e Koraidon ou Miraidon no fim (história do jogo)."
+ },
+ "A Skyla te leva de avião até a Nature Preserve, onde vive um Haxorus shiny (história do jogo).": {
+  "en": "Skyla flies you to the Nature Preserve, home of a shiny Haxorus (game story).",
+  "fr": "Carolina vous emmène en avion à la Nature Preserve, où vit un Tranchodon chromatique (histoire du jeu).",
+  "es": "Gerania te lleva en avión a la Nature Preserve, donde vive un Haxorus variocolor (historia del juego).",
+  "pt": "A Skyla te leva de avião até a Nature Preserve, onde vive um Haxorus shiny (história do jogo)."
+ },
+ "A Team Rocket tomou a Silph Co. e prendeu o presidente! Entrar no prédio?": {
+  "en": "Team Rocket took over Silph Co. and locked up the president! Enter the building?",
+  "fr": "La Team Rocket a pris la Silph Co. et enfermé le président ! Entrer dans le bâtiment ?",
+  "es": "¡El Team Rocket tomó Silph Co. y encerró al presidente! ¿Entrar en el edificio?",
+  "pt": "A Team Rocket tomou a Silph Co. e prendeu o presidente! Entrar no prédio?"
+ },
+ "Mais um andar livre: +💰{money}! Continuar subindo ou parar?": {
+  "en": "Another floor freed: +💰{money}! Keep climbing or stop?",
+  "fr": "Encore un étage libéré : +💰{money} ! Continuer à monter ou arrêter ?",
+  "es": "Otro piso liberado: ¡+💰{money}! ¿Seguir subiendo o parar?",
+  "pt": "Mais um andar livre: +💰{money}! Continuar subindo ou parar?"
+ },
+ "Uma explosão no lago! A Team Galactic está levando o Pokémon de lá. Ir atrás?": {
+  "en": "An explosion at the lake! Team Galactic is taking the Pokémon there. Go after them?",
+  "fr": "Une explosion au lac ! La Team Galaxie emporte le Pokémon qui y vit. Les poursuivre ?",
+  "es": "¡Una explosión en el lago! El Equipo Galaxia se lleva al Pokémon de allí. ¿Ir tras ellos?",
+  "pt": "Uma explosão no lago! A Team Galactic está levando o Pokémon de lá. Ir atrás?"
+ },
+ "Um capanga a menos: +💰{money}! Continuar ou parar?": {
+  "en": "One grunt down: +💰{money}! Continue or stop?",
+  "fr": "Un sbire de moins : +💰{money} ! Continuer ou arrêter ?",
+  "es": "Un recluta menos: ¡+💰{money}! ¿Seguir o parar?",
+  "pt": "Um capanga a menos: +💰{money}! Continuar ou parar?"
+ },
+ "O Pokémon do lago está livre e olha para você... Enfrentar?": {
+  "en": "The lake's Pokémon is free and looking at you... Face it?",
+  "fr": "Le Pokémon du lac est libre et vous regarde... L'affronter ?",
+  "es": "El Pokémon del lago está libre y te mira... ¿Enfrentarlo?",
+  "pt": "O Pokémon do lago está livre e olha para você... Enfrentar?"
+ },
+ "Um castelo enorme surgiu do chão: é do N, o rei da Team Plasma. Entrar?": {
+  "en": "A huge castle rose from the ground: it belongs to N, king of Team Plasma. Enter?",
+  "fr": "Un immense château a surgi du sol : c'est celui de N, le roi de la Team Plasma. Entrer ?",
+  "es": "Un castillo enorme surgió del suelo: es de N, el rey del Equipo Plasma. ¿Entrar?",
+  "pt": "Um castelo enorme surgiu do chão: é do N, o rei da Team Plasma. Entrar?"
+ },
+ "Um dos Sete Sábios caiu: +💰{money}! Continuar ou parar?": {
+  "en": "One of the Seven Sages fell: +💰{money}! Continue or stop?",
+  "fr": "L'un des Sept Sages est tombé : +💰{money} ! Continuer ou arrêter ?",
+  "es": "Cayó uno de los Siete Sabios: ¡+💰{money}! ¿Seguir o parar?",
+  "pt": "Um dos Sete Sábios caiu: +💰{money}! Continuar ou parar?"
+ },
+ "No alto do castelo, o dragão lendário desperta... Enfrentar?": {
+  "en": "At the top of the castle, the legendary dragon awakens... Face it?",
+  "fr": "En haut du château, le dragon légendaire s'éveille... L'affronter ?",
+  "es": "En lo alto del castillo, el dragón legendario despierta... ¿Enfrentarlo?",
+  "pt": "No alto do castelo, o dragão lendário desperta... Enfrentar?"
+ },
+ "Um buraco se abriu no céu, e algo estranho sai dele. Ir ver?": {
+  "en": "A hole opened in the sky, and something strange is coming out. Go see?",
+  "fr": "Un trou s'est ouvert dans le ciel, et quelque chose d'étrange en sort. Aller voir ?",
+  "es": "Se abrió un agujero en el cielo y algo extraño sale de él. ¿Ir a ver?",
+  "pt": "Um buraco se abriu no céu, e algo estranho sai dele. Ir ver?"
+ },
+ "Você passou pela primeira luta: +💰{money}! Continuar ou parar?": {
+  "en": "You got through the first battle: +💰{money}! Continue or stop?",
+  "fr": "Vous avez passé le premier combat : +💰{money} ! Continuer ou arrêter ?",
+  "es": "Superaste el primer combate: ¡+💰{money}! ¿Seguir o parar?",
+  "pt": "Você passou pela primeira luta: +💰{money}! Continuar ou parar?"
+ },
+ "Uma Ultra Beast atravessou o buraco! Enfrentar?": {
+  "en": "An Ultra Beast came through the hole! Face it?",
+  "fr": "Une Ultra-Chimère a traversé le trou ! L'affronter ?",
+  "es": "¡Un Ultraente atravesó el agujero! ¿Enfrentarlo?",
+  "pt": "Uma Ultra Beast atravessou o buraco! Enfrentar?"
+ },
+ "O céu escureceu e os Pokémon dão Dynamax sozinhos: é o Darkest Day! Entrar na torre?": {
+  "en": "The sky went dark and Pokémon are Dynamaxing on their own: it's the Darkest Day! Enter the tower?",
+  "fr": "Le ciel s'est assombri et les Pokémon se dynamaxent tout seuls : c'est la Nuit Noire ! Entrer dans la tour ?",
+  "es": "El cielo se oscureció y los Pokémon se dinamaxizan solos: ¡es la Noche Oscura! ¿Entrar en la torre?",
+  "pt": "O céu escureceu e os Pokémon dão Dynamax sozinhos: é o Darkest Day! Entrar na torre?"
+ },
+ "Um a menos da Macro Cosmos: +💰{money}! Continuar ou parar?": {
+  "en": "One less from Macro Cosmos: +💰{money}! Continue or stop?",
+  "fr": "Un de moins chez Macro Cosmos : +💰{money} ! Continuer ou arrêter ?",
+  "es": "Uno menos de Macro Cosmos: ¡+💰{money}! ¿Seguir o parar?",
+  "pt": "Um a menos da Macro Cosmos: +💰{money}! Continuar ou parar?"
+ },
+ "No alto da torre, o Eternatus acorda... Enfrentar?": {
+  "en": "At the top of the tower, Eternatus awakens... Face it?",
+  "fr": "En haut de la tour, Éthernatos s'éveille... L'affronter ?",
+  "es": "En lo alto de la torre, Eternatus despierta... ¿Enfrentarlo?",
+  "pt": "No alto da torre, o Eternatus acorda... Enfrentar?"
+ },
+ "Uma descida para o fundo da cratera, onde vivem Pokémon de outra era. Descer?": {
+  "en": "A path down to the bottom of the crater, where Pokémon from another era live. Go down?",
+  "fr": "Un chemin vers le fond du cratère, où vivent des Pokémon d'une autre ère. Descendre ?",
+  "es": "Un camino al fondo del cráter, donde viven Pokémon de otra era. ¿Bajar?",
+  "pt": "Uma descida para o fundo da cratera, onde vivem Pokémon de outra era. Descer?"
+ },
+ "Você passou por um Pokémon Paradox: +💰{money}! Descer mais ou parar?": {
+  "en": "You got past a Paradox Pokémon: +💰{money}! Go deeper or stop?",
+  "fr": "Vous avez dépassé un Pokémon Paradoxe : +💰{money} ! Descendre encore ou arrêter ?",
+  "es": "Superaste a un Pokémon Paradoja: ¡+💰{money}! ¿Bajar más o parar?",
+  "pt": "Você passou por um Pokémon Paradox: +💰{money}! Descer mais ou parar?"
+ },
+ "No fundo da Area Zero, um Pokémon lendário espera... Enfrentar?": {
+  "en": "At the bottom of Area Zero, a Legendary Pokémon waits... Face it?",
+  "fr": "Au fond de l'Area Zero, un Pokémon légendaire attend... L'affronter ?",
+  "es": "En el fondo de la Area Zero, un Pokémon legendario espera... ¿Enfrentarlo?",
+  "pt": "No fundo da Area Zero, um Pokémon lendário espera... Enfrentar?"
+ },
+ "A Skyla te oferece um voo até a Nature Preserve, um lugar escondido. Embarcar?": {
+  "en": "Skyla offers you a flight to the Nature Preserve, a hidden place. Board?",
+  "fr": "Carolina vous propose un vol vers la Nature Preserve, un lieu caché. Embarquer ?",
+  "es": "Gerania te ofrece un vuelo a la Nature Preserve, un lugar escondido. ¿Subir?",
+  "pt": "A Skyla te oferece um voo até a Nature Preserve, um lugar escondido. Embarcar?"
+ },
+ "No meio da reserva, um Haxorus de cor diferente! Enfrentar?": {
+  "en": "In the middle of the preserve, a Haxorus of a different color! Face it?",
+  "fr": "Au milieu de la réserve, un Tranchodon d'une autre couleur ! L'affronter ?",
+  "es": "¡En medio de la reserva, un Haxorus de otro color! ¿Enfrentarlo?",
+  "pt": "No meio da reserva, um Haxorus de cor diferente! Enfrentar?"
+ },
+ "A Team Rocket saiu da Silph Co.! O presidente agradeceu com {item}.": {
+  "en": "Team Rocket left Silph Co.! The president thanked you with {item}.",
+  "fr": "La Team Rocket a quitté la Silph Co. ! Le président vous remercie avec {item}.",
+  "es": "¡El Team Rocket se fue de Silph Co.! El presidente te agradeció con {item}.",
+  "pt": "A Team Rocket saiu da Silph Co.! O presidente agradeceu com {item}."
+ },
+ "Os lagos voltaram a ficar em paz!": {
+  "en": "The lakes are at peace again!",
+  "fr": "Les lacs sont de nouveau en paix !",
+  "es": "¡Los lagos volvieron a estar en paz!",
+  "pt": "Os lagos voltaram a ficar em paz!"
+ },
+ "O castelo ficou em silêncio depois da luta com o dragão lendário!": {
+  "en": "The castle fell silent after the battle with the legendary dragon!",
+  "fr": "Le château est devenu silencieux après le combat contre le dragon légendaire !",
+  "es": "¡El castillo quedó en silencio tras el combate con el dragón legendario!",
+  "pt": "O castelo ficou em silêncio depois da luta com o dragão lendário!"
+ },
+ "O buraco no céu se fechou!": {
+  "en": "The hole in the sky closed!",
+  "fr": "Le trou dans le ciel s'est refermé !",
+  "es": "¡El agujero en el cielo se cerró!",
+  "pt": "O buraco no céu se fechou!"
+ },
+ "O céu voltou ao normal: o Darkest Day acabou!": {
+  "en": "The sky is back to normal: the Darkest Day is over!",
+  "fr": "Le ciel est redevenu normal : la Nuit Noire est finie !",
+  "es": "El cielo volvió a la normalidad: ¡terminó la Noche Oscura!",
+  "pt": "O céu voltou ao normal: o Darkest Day acabou!"
+ },
+ "Você voltou da Area Zero com histórias para contar!": {
+  "en": "You came back from Area Zero with stories to tell!",
+  "fr": "Vous êtes revenu de l'Area Zero avec des histoires à raconter !",
+  "es": "¡Volviste de la Area Zero con historias para contar!",
+  "pt": "Você voltou da Area Zero com histórias para contar!"
+ },
+ "Que voo! A Skyla te leva de volta.": {
+  "en": "What a flight! Skyla flies you back.",
+  "fr": "Quel vol ! Carolina vous ramène.",
+  "es": "¡Qué vuelo! Gerania te lleva de vuelta.",
+  "pt": "Que voo! A Skyla te leva de volta."
  }
 }
