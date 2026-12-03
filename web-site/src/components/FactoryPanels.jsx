@@ -3687,6 +3687,7 @@ export function FactoryScreen({ onBattle, onExit, busy = false }) {
             💬 <span data-no-translate>{p.beat.name}</span>: {t(p.beat.kind === 'rival' ? RIVAL_BEAT[Math.min(RIVAL_BEAT.length, run.rivalWins ?? 1) - 1] : BEAT_LINES[p.beat.kind] ?? BEAT_LINES.gym)}
           </p>
         )}
+        {p.payback != null && <p className="text-sm" data-testid="factory-payback">😤 {t('O rival treinou o {0} que você deixou escapar!').replace('{0}', name(p.payback))}</p>}
         {p.fled != null && <p className="text-sm" data-testid="factory-fled">🐾 {t('{0} fugiu! Ele continua andando pela região (com o HP que ficou): veja no mapa onde foi visto.').replace('{0}', name(p.fled))}</p>}
         {p.plot && <p className="text-sm" data-testid="factory-plot">🚨 {t('Você atrapalhou o plano da {0} ({1})! Ganhou {2}; o chefe da equipe vai estar mais fraco.').replace('{0}', TEAM_NAMES[p.plot.team] ?? 'Equipe Rocket').replace('{1}', p.plot.chapter).replace('{2}', itemName(p.plot.item))}</p>}
         {p.flawless && <p className="text-sm" data-testid="factory-flawless">🏆 {t('Liga sem nenhum desmaio! Prêmio: {0}.').replace('{0}', itemName(p.flawless))}</p>}

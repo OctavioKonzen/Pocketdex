@@ -17037,5 +17037,11 @@
   "fr": "Vous ne saurez ce que c'est qu'en la choisissant.",
   "es": "Solo sabrás qué es eligiéndola.",
   "pt": "Só dá para saber o que é escolhendo."
+ },
+ "O rival treinou o {0} que você deixou escapar!": {
+  "en": "Your rival trained the {0} you let get away!",
+  "fr": "Votre rival a entraîné le {0} que vous avez laissé filer !",
+  "es": "¡Tu rival entrenó al {0} que dejaste escapar!",
+  "pt": "O rival treinou o {0} que você deixou escapar!"
  }
 }

@@ -289,6 +289,19 @@ class FactoryRun {
   /// O rival evolui junto (como nos jogos): a cada vez que você o vence, o time dele volta [rivalGrowthStep] nível mais
   /// forte (até [rivalGrowthMax]). Igual ao site.
   static const rivalGrowthStep = 1, rivalGrowthMax = 6;
+
+  /// O rival lembra de você: os selvagens que você venceu sem capturar (os últimos [missedMax]) ele pegou e treinou. O
+  /// primeiro do time dele vira um deles (do mesmo nível), quando ele tem mais de um. Igual ao site.
+  static const missedMax = 6;
+  static Json rivalPayback(Json encounter, Json? run, FactoryData data) {
+    final missed = [for (final id in (run?['missed'] as List?) ?? const []) if (data.species[_int(id)] != null) _int(id)];
+    final boss = encounter['boss'] as Map?;
+    final foes = (encounter['foes'] as List?) ?? const [];
+    if (missed.isEmpty || boss?['kind'] != 'rival' || boss?['guest'] == true || foes.length < 2) return encounter;
+    final id = missed[_int(run?['rivalWins'] ?? 0) % missed.length];
+    final first = Map<String, dynamic>.from(foes.first as Map);
+    return {...encounter, 'payback': id, 'foes': [{...first, 'id': devolve(data, id, _int(first['level'])), 'item': null}, ...foes.skip(1)]};
+  }
   static Json rivalGrowth(Json encounter, Json? run) {
     final wins = math.min(rivalGrowthMax, _int(run?['rivalWins'] ?? 0) * rivalGrowthStep);
     final boss = encounter['boss'] as Map?;
@@ -3703,7 +3716,7 @@ class FactoryRun {
         };
       }
       // Os selvagens e os treinadores do caminho na forma da região (e com o degrau do jogo da corrida).
-      out['encounter'] = wildForms(wildItems(rivalGrowth(detourFoes(tierFoes(regionalEncounter(data, run, Map<String, dynamic>.from(out['encounter'] as Map)), run), run), run), out, data), out, data);
+      out['encounter'] = wildForms(wildItems(rivalPayback(rivalGrowth(detourFoes(tierFoes(regionalEncounter(data, run, Map<String, dynamic>.from(out['encounter'] as Map)), run), run), run), run, data), out, data), out, data);
       // O cenário próprio do lugar (loja, cassino, escola...), se ele tiver. Igual ao site.
       out['scene'] = shownScene(run, '${out['scene']}', data);
       out['encounter'] = {...out['encounter'] as Map<String, dynamic>, 'scene': shownScene(run, '${out['encounter']['scene'] ?? out['scene']}', data)};
@@ -4883,6 +4896,12 @@ class FactoryRun {
     // O evento em cadeia: vencendo, ele continua (o próximo passo) ou acaba (o prêmio).
     final chainNext = run['saga'] != null ? _chainAfterWin(out, data, rand, fled) : null;
     final born = _hatch(out, captured && (kind == 'wild' || kind == 'wildboss'));
+    // Venceu o selvagem sem capturar: o rival pode pegar e treinar ele.
+    if (kind == 'wild' && !captured && !fled && run['encounter']['chain'] != true && foes.isNotEmpty) {
+      final id = _int((foes.first as Map)['id']);
+      final missed = [for (final x in (run['missed'] as List?) ?? const []) if (_int(x) != id) _int(x), id];
+      out['missed'] = missed.sublist(math.max(0, missed.length - missedMax));
+    }
     // O museu revive um fóssil para quem vence o chefe dele (os de lá: Omanyte, Kabuto e Aerodactyl em Pewter...).
     final fossils = run['dungeon'] != null && kind == 'dboss' && born == null
         ? [for (final id in ((featuresOf(data, run)['museum'] as Map?)?[run['dungeon']['place']] as List?) ?? const []) if (data.species[_int(id)] != null && _monoOk(run, data, _int(id))) _int(id)]
@@ -4928,6 +4947,7 @@ class FactoryRun {
           if (kind == 'boss' && bossCity(data, run) != null) 'city': bossCity(data, run),
         },
       if (mission != null) 'mission': mission,
+      if (run['encounter']['payback'] != null) 'payback': run['encounter']['payback'],
       if (funfest != null) 'funfest': funfest,
       if (pyramid != null) 'pyramid': pyramid,
       if (purified.isNotEmpty) 'purified': purified,

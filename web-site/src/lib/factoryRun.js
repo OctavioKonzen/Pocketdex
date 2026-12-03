@@ -162,6 +162,18 @@ export const foeBoostAt = (tier) => Math.round(tier * GAME_TIER.boost * 1000) / 
  */
 export const RIVAL_GROWTH = 1
 export const RIVAL_GROWTH_MAX = 6
+/**
+ * O rival lembra de você: os selvagens que você venceu sem capturar (os últimos MISSED_MAX) ele pegou e treinou. O
+ * primeiro do time dele vira um deles (do mesmo nível), quando ele tem mais de um. Igual ao app.
+ */
+export const MISSED_MAX = 6
+export function rivalPayback(encounter, run, data) {
+  const missed = (run?.missed ?? []).filter((id) => data.species[id])
+  if (!missed.length || encounter?.boss?.kind !== 'rival' || encounter.boss.guest || (encounter.foes?.length ?? 0) < 2) return encounter
+  const id = missed[(run.rivalWins ?? 0) % missed.length]
+  const [first, ...rest] = encounter.foes
+  return { ...encounter, payback: id, foes: [{ ...first, id: devolve(data, id, first.level), item: null }, ...rest] }
+}
 export function rivalGrowth(encounter, run) {
   const wins = Math.min(RIVAL_GROWTH_MAX, (run?.rivalWins ?? 0) * RIVAL_GROWTH)
   if (!wins || encounter?.boss?.kind !== 'rival' || encounter.boss.guest) return encounter
@@ -3496,7 +3508,7 @@ function pickNode(run, data, index, clock = null) {
       out.encounter = { ...out.encounter, foes: [...out.encounter.foes.slice(0, PAIR_TEAM), ...second.foes.slice(0, PAIR_TEAM)], pair: true }
     }
     // Os selvagens e os treinadores do caminho na forma da região (e com o degrau do jogo da corrida).
-    out.encounter = wildForms(wildItems(rivalGrowth(detourFoes(tierFoes(regionalEncounter(data, run, out.encounter), run), run), run), out, data), out, data)
+    out.encounter = wildForms(wildItems(rivalPayback(rivalGrowth(detourFoes(tierFoes(regionalEncounter(data, run, out.encounter), run), run), run), run, data), out, data), out, data)
     // O cenário próprio do lugar (loja, cassino, escola...), se ele tiver.
     out.scene = shownScene(run, out.scene, data)
     out.encounter = { ...out.encounter, scene: shownScene(run, out.encounter.scene, data) }
@@ -4469,6 +4481,8 @@ export function winFloor(run, data, after = {}) {
   // O evento em cadeia: vencendo, ele continua (o próximo passo) ou acaba (o prêmio).
   const chainNext = run.saga ? chainAfterWin(out, data, rand, fled) : null
   const born = hatch(out, after.captured && (kind === 'wild' || kind === 'wildboss'))
+  // Venceu o selvagem sem capturar: o rival pode pegar e treinar ele.
+  if (kind === 'wild' && !after.captured && !fled && !run.encounter.chain && foes[0]) out.missed = [...(run.missed ?? []).filter((x) => x !== foes[0].id), foes[0].id].slice(-MISSED_MAX)
   // O museu revive um fóssil para quem vence o chefe dele (os de lá: Omanyte, Kabuto e Aerodactyl em Pewter...).
   const fossils = run.dungeon && kind === 'dboss' && !born ? (featuresOf(data, run).museum?.[run.dungeon.place] ?? []).filter((id) => data.species[id] && (!run.mono || (speciesOf(data, id)?.[4] ?? []).some((t) => run.mono.includes(t)))) : []
   const fossil = fossils.length ? { id: pickOne(fossils, rand), level: foeLevelAt(run.floor), fossil: true } : null
@@ -4491,6 +4505,7 @@ export function winFloor(run, data, after = {}) {
     // O chefe que acabou de perder (as falas depois da luta) e a missão completa.
     ...(kind === 'boss' || kind === 'rival' ? { beat: { kind: run.encounter.boss.kind, name: run.encounter.boss.name, region: run.encounter.boss.region, ...(run.encounter.boss.game ? { game: run.encounter.boss.game } : {}), ...(kind === 'boss' && bossCity(data, run) ? { city: bossCity(data, run) } : {}) } } : {}),
     ...(mission ? { mission } : {}),
+    ...(run.encounter.payback != null ? { payback: run.encounter.payback } : {}),
     ...(funfest ? { funfest } : {}),
     ...(pyramid ? { pyramid } : {}),
     ...(purified.length ? { purified } : {}),

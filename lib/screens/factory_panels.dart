@@ -5197,6 +5197,9 @@ class _FactoryScreenState extends State<FactoryScreen> {
               '💬 ${beat['name']}: ${tr(beat['kind'] == 'rival' ? _rivalBeat[min(_rivalBeat.length, ((run['rivalWins'] as num?) ?? 1).toInt()) - 1] : _beatLines[beat['kind']] ?? _beatLines['gym']!)}',
               key: const ValueKey('factory-beat-line'),
               style: const TextStyle(fontSize: 13, fontStyle: FontStyle.italic)),
+        if (p['payback'] != null)
+          Text('😤 ${tr('O rival treinou o {0} que você deixou escapar!').replaceAll('{0}', _name(p['payback']))}',
+              key: const ValueKey('factory-payback'), style: const TextStyle(fontSize: 13)),
         if (p['fled'] != null)
           Text('🐾 ${tr('{0} fugiu! Ele continua andando pela região (com o HP que ficou): veja no mapa onde foi visto.').replaceAll('{0}', _name(p['fled']))}',
               key: const ValueKey('factory-fled'), style: const TextStyle(fontSize: 13)),

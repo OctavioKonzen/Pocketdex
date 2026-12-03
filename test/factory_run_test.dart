@@ -350,6 +350,23 @@ void main() {
       };
   int gameOf(String name) => data.bosses.indexWhere((b) => b['game'] == name);
 
+  test('o rival lembra de você: quem você venceu sem capturar vai para o time dele (igual ao site)', () {
+    final base = {...FactoryRun.startRun(FactoryRun.empty(), data, 1, 42)!, 'floor': 6};
+    final won = FactoryRun.winFloor({...base, 'encounter': {'kind': 'wild', 'foes': [{'id': 19, 'level': 5, 'iv': 0, 'ev': 0}]}}, data, hp: [1]);
+    expect(won['missed'], [19]);
+    final caught = FactoryRun.winFloor({...base, 'encounter': {'kind': 'wild', 'foes': [{'id': 16, 'level': 5, 'iv': 0, 'ev': 0}]}}, data, captured: true);
+    expect(caught['missed'] ?? [], isEmpty);
+    expect(FactoryRun.winFloor({...base, 'missed': [1, 2, 3, 4, 5, 19], 'encounter': {'kind': 'wild', 'foes': [{'id': 25, 'level': 5, 'iv': 0, 'ev': 0}]}}, data, hp: [1])['missed'], [2, 3, 4, 5, 19, 25]);
+    final enc = <String, dynamic>{'kind': 'rival', 'boss': {'kind': 'rival', 'name': 'Blue'}, 'foes': [{'id': 18, 'level': 30}, {'id': 6, 'level': 32}]};
+    final paid = FactoryRun.rivalPayback(enc, {'missed': [19]}, data);
+    expect([paid['payback'], paid['foes'][0]['id'], paid['foes'][0]['level'], paid['foes'][0]['item'], paid['foes'][1]['id']], [19, 19, 30, null, 6]);
+    expect(identical(FactoryRun.rivalPayback(enc, {'missed': []}, data), enc), isTrue);
+    expect(FactoryRun.rivalPayback({...enc, 'foes': [(enc['foes'] as List)[1]]}, {'missed': [19]}, data)['payback'], isNull);
+    expect(FactoryRun.rivalPayback({...enc, 'boss': {'kind': 'gym'}}, {'missed': [19]}, data)['payback'], isNull);
+    final beat = FactoryRun.winFloor({...base, 'encounter': {...enc, 'payback': 19, 'foes': [{'id': 19, 'level': 5, 'iv': 0, 'ev': 0}]}}, data, hp: [1]);
+    expect(FactoryRun.pendingOf(beat)!['payback'], 19);
+  });
+
   test('as cadeias da história: só na cidade e nos jogos delas, uma vez por corrida; o Gyarados vermelho no fim (igual ao site)', () {
     Json at(String g, String city, [Json extra = const {}]) => toCity(gameOf(g), city, extra);
     expect(FactoryRun.storiesHere(data, at('Gold/Silver', 'Mahogany Town')), ['gyarados']);

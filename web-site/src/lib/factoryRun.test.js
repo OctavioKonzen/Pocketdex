@@ -3157,3 +3157,24 @@ describe('os shiny de presente: eventos comemorativos, o Haxorus da Nature Prese
     expect(eggs.slice(0, 12).map((e) => [e.id, e.shiny ? 1 : 0])).toEqual([[236, 1], [173, 1], [236, 1], [174, 0], [172, 0], [173, 0], [173, 0], [239, 1], [240, 0], [236, 0], [174, 0], [236, 0]])
   })
 })
+
+describe('o rival lembra de você', () => {
+  it('quem você venceu sem capturar vai para o time do rival (igual ao app)', async () => {
+    const F = await import('./factoryRun')
+    const base = { ...F.startRun(F.emptyFactory(), data, 1, 42), floor: 6 }
+    // Venceu o Rattata sem capturar: fica na lista (sem repetir, os últimos MISSED_MAX).
+    const won = F.winFloor({ ...base, encounter: { kind: 'wild', foes: [{ id: 19, level: 5, iv: 0, ev: 0 }] } }, data, { hp: [1] })
+    expect(won.missed).toEqual([19])
+    const caught = F.winFloor({ ...base, encounter: { kind: 'wild', foes: [{ id: 16, level: 5, iv: 0, ev: 0 }] } }, data, { captured: true })
+    expect(caught.missed ?? []).toEqual([])
+    expect(F.winFloor({ ...base, missed: [1, 2, 3, 4, 5, 19], encounter: { kind: 'wild', foes: [{ id: 25, level: 5, iv: 0, ev: 0 }] } }, data, { hp: [1] }).missed).toEqual([2, 3, 4, 5, 19, 25])
+    // O rival: o primeiro do time vira um deles (o Raticate, no nível dele, volta a ser Rattata se for baixo).
+    const enc = { kind: 'rival', boss: { kind: 'rival', name: 'Blue' }, foes: [{ id: 18, level: 30 }, { id: 6, level: 32 }] }
+    expect(F.rivalPayback(enc, { missed: [19] }, data)).toMatchObject({ payback: 19, foes: [{ id: 19, level: 30, item: null }, { id: 6 }] })
+    expect(F.rivalPayback(enc, { missed: [] }, data)).toBe(enc)
+    expect(F.rivalPayback({ ...enc, foes: [enc.foes[1]] }, { missed: [19] }, data).payback).toBeUndefined()
+    expect(F.rivalPayback({ ...enc, boss: { kind: 'gym' } }, { missed: [19] }, data).payback).toBeUndefined()
+    const beat = F.winFloor({ ...base, encounter: { ...enc, payback: 19, foes: [{ id: 19, level: 5, iv: 0, ev: 0 }] } }, data, { hp: [1] })
+    expect(beat.pending.payback).toBe(19)
+  })
+})
