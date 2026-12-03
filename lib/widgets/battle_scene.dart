@@ -198,8 +198,11 @@ class _StageMonState extends State<StageMon> {
 
 /// O fundo da batalha no estilo Black & White: a imagem do lugar (se tiver) ou o desenho com as bases nos mesmos lugares.
 class BattleBackdrop extends StatelessWidget {
-  const BattleBackdrop({super.key, required this.scene, this.weather = ''});
+  const BattleBackdrop({super.key, required this.scene, this.weather = '', this.hour});
   final String scene, weather;
+
+  /// A hora do dia (para os testes); sem ela, a do relógio.
+  final int? hour;
 
   @override
   Widget build(BuildContext context) {
@@ -211,20 +214,49 @@ class BattleBackdrop extends StatelessWidget {
         fit: BoxFit.fill, width: double.infinity, height: double.infinity, filterQuality: FilterQuality.none,
         errorBuilder: (_, __, ___) => CustomPaint(painter: BattleScenePainter(scene: scene, weather: weather, bw: true), size: Size.infinite));
     // À noite (pelo relógio de quem joga), os lugares abertos ficam escuros e azulados.
-    final now = DateTime.now().hour;
+    final now = hour ?? DateTime.now().hour;
     if (_nightScenes.contains(scene) && (now >= 19 || now < 6)) {
       return Stack(fit: StackFit.expand, children: [
         _withWeather(base, sky),
-        const IgnorePointer(child: ColoredBox(key: ValueKey('night-tint'), color: Color(0x5A101848))),
-        // E as estrelas no céu (piscando).
+        const IgnorePointer(
+            child: DecoratedBox(
+                key: ValueKey('night-tint'),
+                decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x9E080E34), Color(0x6B101848)])))),
+        // E as estrelas no céu (piscando) e a lua. Igual ao site.
         const IgnorePointer(child: FractionallySizedBox(alignment: Alignment.topCenter, heightFactor: 0.45, child: _NightStars(key: ValueKey('night-stars')))),
+        IgnorePointer(
+          child: Align(
+            alignment: const Alignment(0.8, -0.88),
+            child: FractionallySizedBox(
+              widthFactor: 0.06,
+              child: AspectRatio(
+                aspectRatio: 1,
+                child: DecoratedBox(
+                  key: const ValueKey('night-moon'),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: const RadialGradient(center: Alignment(-0.25, -0.25), colors: [Color(0xFFFFFDF0), Color(0xFFF5ECC8), Color(0xFFE6D9A8)], stops: [0, 0.6, 1]),
+                    boxShadow: [BoxShadow(color: const Color(0x73FFF8DC), blurRadius: 12, spreadRadius: 4)],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ]);
     }
     // No amanhecer (6h–8h), luz rosada; no entardecer (17h–19h), alaranjada. Igual ao site.
     if (_nightScenes.contains(scene) && (now < 8 || now >= 17)) {
       return Stack(fit: StackFit.expand, children: [
         _withWeather(base, sky),
-        IgnorePointer(child: ColoredBox(key: ValueKey(now < 8 ? 'dawn-tint' : 'dusk-tint'), color: now < 8 ? const Color(0x2EFFAABE) : const Color(0x38FF7828))),
+        IgnorePointer(
+            child: DecoratedBox(
+                key: ValueKey(now < 8 ? 'dawn-tint' : 'dusk-tint'),
+                decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: now < 8 ? const [Color(0x66FFA0BE), Color(0x26FFC8AA)] : const [Color(0x73FF6E28), Color(0x4D963C6E)])))),
       ]);
     }
     return _withWeather(base, sky);
@@ -426,7 +458,10 @@ class _NightStars extends StatelessWidget {
 
 class _StarsPainter extends CustomPainter {
   const _StarsPainter();
-  static const _stars = [(0.08, 0.20, 1.5), (0.22, 0.08, 1.0), (0.37, 0.30, 1.5), (0.51, 0.12, 1.0), (0.66, 0.24, 2.0), (0.78, 0.06, 1.0), (0.90, 0.18, 1.5), (0.15, 0.38, 1.0), (0.72, 0.40, 1.0)];
+  static const _stars = [
+    (0.08, 0.20, 1.5), (0.22, 0.08, 1.0), (0.37, 0.30, 1.5), (0.51, 0.12, 1.0), (0.66, 0.24, 2.0), (0.78, 0.06, 1.0), (0.90, 0.18, 1.5), (0.15, 0.38, 1.0), (0.72, 0.40, 1.0),
+    (0.03, 0.06, 1.5), (0.30, 0.18, 1.0), (0.44, 0.05, 2.0), (0.58, 0.33, 1.0), (0.84, 0.32, 1.5), (0.96, 0.04, 1.0),
+  ];
 
   @override
   void paint(Canvas canvas, Size size) {

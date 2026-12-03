@@ -246,6 +246,7 @@ export function BattleBackground({ weather = '', scene = 'grass', layout = 'clas
         {NIGHT_SCENES.includes(scene) && isNight() && <div className="night-tint absolute inset-0" data-testid="night-tint" />}
         {/* E as estrelas no céu; no amanhecer e no entardecer, a luz rosada ou alaranjada. */}
         {NIGHT_SCENES.includes(scene) && isNight() && <div className="night-stars absolute inset-x-0 top-0 h-[45%]" data-testid="night-stars" />}
+        {NIGHT_SCENES.includes(scene) && isNight() && <div className="night-moon" data-testid="night-moon" />}
         {NIGHT_SCENES.includes(scene) && ['dawn', 'dusk'].includes(dayPhase()) && <div className={`${dayPhase()}-tint absolute inset-0`} data-testid={`${dayPhase()}-tint`} />}
       </>
     )
