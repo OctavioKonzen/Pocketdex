@@ -3871,6 +3871,8 @@ class _FactoryScreenState extends State<FactoryScreen> {
             row('🧗', 'Andar', text(run['floor'] ?? 0, 'card-floor')),
             row('⏱️', 'Tempo de jogo', text(playTimeText(((run['playMs'] as num?) ?? 0).toInt()), 'card-time')),
             row('✨', 'Shiny Charm', text(currentFactory()['charm'] == true ? '✅ ${FactoryRun.shinyCharm}×' : '—', 'card-charm')),
+            // Os shiny da corrida: pegos / vistos. Igual ao site.
+            row('🌟', 'Shiny na corrida', text('${run['shinyCaught'] ?? 0} / ${run['shinySeen'] ?? 0}', 'card-shiny')),
             // As letras do Unown que você já teve (como a coleção das Ruínas de Alph). Igual ao site.
             if (((currentFactory()['unown'] as List?) ?? const []).isNotEmpty)
               row('🔤', 'Unown', text('${(currentFactory()['unown'] as List).length}/${FactoryRun.unownLetters.length} · ${[for (final l in currentFactory()['unown'] as List) FactoryRun.unownLetter(l)].join(' ')}', 'card-unown')),
@@ -4983,6 +4985,7 @@ class _FactoryScreenState extends State<FactoryScreen> {
         '⚔️ ${tr('Treinadores')}: ${sum['defeated'] ?? 0}',
         if (((sum['badges'] as num?) ?? 0) > 0) '🏅 ${tr('Insígnias')}: ${sum['badges']}',
         if (sum['fallen'] != null) '🪦 ${tr('Caídos')}: ${sum['fallen']}',
+        if (((sum['shinySeen'] as num?) ?? 0) > 0 || ((sum['shinyCaught'] as num?) ?? 0) > 0) '✨ ${tr('Shiny')}: ${sum['shinyCaught'] ?? 0}/${sum['shinySeen'] ?? 0}',
       ];
 
   /// O resumo em texto, para mandar para alguém. Igual ao site.

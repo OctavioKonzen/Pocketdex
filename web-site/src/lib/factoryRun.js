@@ -2870,7 +2870,8 @@ function chainEnd(out, info) {
   return out
 }
 /** Escolhe a opção k do passo da cadeia. null se não dá. */
-export function resolveChain(run, data, k) {
+export const resolveChain = (run, data, k) => countShiny(run, chainChoice(run, data, k))
+function chainChoice(run, data, k) {
   const step = run.pending?.chain
   const option = step?.options?.[k]
   if (!option || !run.saga) return null
@@ -3305,7 +3306,18 @@ export const CHOICE_CHANCE = 0.4
  * os eventos (itens, dinheiro, frutas que curam um pouco, ficha de Move Tutor).
  * Os sem batalha também contam como um andar (sem XP nem dinheiro).
  */
-export function chooseNode(run, data, index, clock = null) {
+/**
+ * O contador de shiny da corrida: os que apareceram nas batalhas com selvagens (shinySeen) e os que você pegou
+ * (shinyCaught, os ovos que chocaram shiny também). Vai para o resumo, o histórico e o cartão do treinador. Igual ao app.
+ */
+function countShiny(before, out) {
+  const enc = out?.encounter
+  if (!enc || enc === before.encounter || !['wild', 'wildboss'].includes(enc.kind)) return out
+  const n = (enc.foes ?? []).filter((f) => f.shiny).length
+  return n ? { ...out, shinySeen: (before.shinySeen ?? 0) + n } : out
+}
+export const chooseNode = (run, data, index, clock = null) => countShiny(run, pickNode(run, data, index, clock))
+function pickNode(run, data, index, clock = null) {
   let node = run.route?.options?.[index]
   if (!node || run.encounter || run.pending || nodeBlocked(run, node) || gymLocked(data, run, node)) return run
   const out = { ...run, route: null }
@@ -4612,6 +4624,7 @@ export function capture(run, replace = null) {
   } else return run
   addDex(out, foe.id)
   note(out, run, foe.egg ? 'h' : 'c', foe.id, foe.shiny)
+  if (foe.shiny) out.shinyCaught = (run.shinyCaught ?? 0) + 1
   return out
 }
 
@@ -5994,6 +6007,7 @@ export function runSummary(run) {
     bosses: run.bosses ?? 0,
     badges: run.badges ?? 0,
     ...(run.nuzlocke ? { fallen: run.fallen ?? 0 } : {}),
+    ...(run.shinySeen || run.shinyCaught ? { shinySeen: run.shinySeen ?? 0, shinyCaught: run.shinyCaught ?? 0 } : {}),
     team: (run.team ?? []).map(card),
     ...(mvp ? { mvp: card(mvp) } : {}),
   }

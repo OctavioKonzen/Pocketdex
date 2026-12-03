@@ -378,7 +378,11 @@ void main() {
     expect(FactoryRun.pendingOf(run)!['chain']['step'], 'finale');
     run = FactoryRun.resolveChain(run, data, 0)!;
     expect([run['encounter']['foes'][0]['id'], run['encounter']['foes'][0]['shiny']], [130, true]);
+    // O contador de shiny: visto agora; pego, se capturar.
+    expect(run['shinySeen'], 1);
+    expect(FactoryRun.capture(FactoryRun.winFloor(run, data, captured: true))['shinyCaught'], 1);
     run = FactoryRun.winFloor(run, data, hp: [for (final _ in FactoryRun.teamOf(run)) 1]);
+    expect([FactoryRun.runSummary(run)['shinySeen'], FactoryRun.runSummary(run)['shinyCaught']], [1, 0]);
     final end = (FactoryRun.pendingOf(run)!['chainEnd'] ?? FactoryRun.pendingOf(run)!['event']) as Map;
     expect([end['id'], end['end']], ['gyarados', 'gyarados']);
   });

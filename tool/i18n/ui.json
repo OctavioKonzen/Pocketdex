@@ -17013,5 +17013,17 @@
   "fr": "sent que quelque chose d'important se passe ici !",
   "es": "¡siente que algo grande está pasando por aquí!",
   "pt": "sente que algo grande está acontecendo por aqui!"
+ },
+ "Shiny na corrida": {
+  "en": "Shiny this run",
+  "fr": "Shiny cette partie",
+  "es": "Shiny en la partida",
+  "pt": "Shiny na corrida"
+ },
+ "Shiny": {
+  "en": "Shiny",
+  "fr": "Shiny",
+  "es": "Shiny",
+  "pt": "Shiny"
  }
 }

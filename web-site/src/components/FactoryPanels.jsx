@@ -2038,6 +2038,7 @@ const summaryLines = (sum) => [
   `⚔️ ${t('Treinadores')}: ${sum.defeated ?? 0}`,
   ...(sum.badges > 0 ? [`🏅 ${t('Insígnias')}: ${sum.badges}`] : []),
   ...(sum.fallen != null ? [`🪦 ${t('Caídos')}: ${sum.fallen}`] : []),
+  ...(sum.shinySeen || sum.shinyCaught ? [`✨ ${t('Shiny')}: ${sum.shinyCaught ?? 0}/${sum.shinySeen ?? 0}`] : []),
 ]
 
 /** O resumo em texto, para mandar para alguém (sem o compartilhar do navegador, copia). Igual ao app. */
@@ -2437,6 +2438,8 @@ function TrainerCard({ data, run, onDex = null, askNick = false, onAskNick = nul
         {row('🧗', 'Andar', run.floor ?? 0, 'card-floor')}
         {row('⏱️', 'Tempo de jogo', playTimeText(run.playMs), 'card-time')}
         {row('✨', 'Shiny Charm', charm ? `✅ ${SHINY_CHARM}×` : '—', 'card-charm')}
+        {/* Os shiny da corrida: pegos / vistos. Igual ao app. */}
+        {row('🌟', 'Shiny na corrida', `${run.shinyCaught ?? 0} / ${run.shinySeen ?? 0}`, 'card-shiny')}
         {quest && row('🌟', 'Lendários', <>{quest.list.map((id) => <span key={id} style={quest.done.includes(id) ? undefined : { filter: 'brightness(0)', opacity: id === quest.id ? 1 : 0.4 }}><PokeIcon id={id} className="h-[3.4cqw] w-[3.4cqw]" /></span>)}<span>{quest.done.length}/{quest.list.length}</span></>, 'card-legends')}
         {/* As letras do Unown que você já teve (como a coleção das Ruínas de Alph). Igual ao app. */}
         {unown.length > 0 && row('🔤', 'Unown', <span data-no-translate>{unown.length}/{UNOWN_LETTERS.length} · {unown.map(unownLetter).join(' ')}</span>, 'card-unown')}

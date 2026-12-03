@@ -2694,7 +2694,8 @@ class FactoryRun {
   }
 
   /// Escolhe a opção k do passo da cadeia. null se não dá.
-  static Json? resolveChain(Json run, FactoryData data, int k) {
+  static Json? resolveChain(Json run, FactoryData data, int k) => _countShiny(run, _chainChoice(run, data, k));
+  static Json? _chainChoice(Json run, FactoryData data, int k) {
     final step = pendingOf(run)?['chain'] as Map?;
     final options = (step?['options'] as List?) ?? const [];
     if (step == null || k < 0 || k >= options.length || run['saga'] == null) return null;
@@ -3431,7 +3432,18 @@ class FactoryRun {
   }
 
   /// Escolhe o caminho: batalha (o encontro do andar) ou, sem batalha, Poké Mart, Centro Pokémon e eventos. Igual ao site.
-  static Json chooseNode(Json run, FactoryData data, int index, [({bool night, bool dusk, String season, int? day})? clock]) {
+  /// O contador de shiny da corrida: os que apareceram nas batalhas com selvagens (shinySeen) e os que você pegou
+  /// (shinyCaught, os ovos que chocaram shiny também). Vai para o resumo, o histórico e o cartão do treinador. Igual ao site.
+  static Json? _countShiny(Json before, Json? out) {
+    final enc = out?['encounter'] as Map?;
+    if (out == null || enc == null || identical(enc, before['encounter']) || !const ['wild', 'wildboss'].contains(enc['kind'])) return out;
+    final n = [for (final f in (enc['foes'] as List?) ?? const []) if ((f as Map)['shiny'] == true) f].length;
+    return n == 0 ? out : {...out, 'shinySeen': _int(before['shinySeen'] ?? 0) + n};
+  }
+
+  static Json chooseNode(Json run, FactoryData data, int index, [({bool night, bool dusk, String season, int? day})? clock]) =>
+      _countShiny(run, _pickNode(run, data, index, clock))!;
+  static Json _pickNode(Json run, FactoryData data, int index, [({bool night, bool dusk, String season, int? day})? clock]) {
     final options = (run['route']?['options'] as List?) ?? const [];
     if (index < 0 || index >= options.length || run['encounter'] != null || run['pending'] != null) return run;
     var node = Map<String, dynamic>.from(options[index] as Map);
@@ -5082,6 +5094,7 @@ class FactoryRun {
     (out['pending'] as Map)['capture'] = null;
     _addDex(out, _int(foe['id']));
     _note(out, run, foe['egg'] == true ? 'h' : 'c', foe['id'], foe['shiny'] == true);
+    if (foe['shiny'] == true) out['shinyCaught'] = _int(run['shinyCaught'] ?? 0) + 1;
     return out;
   }
 
@@ -7666,6 +7679,7 @@ class FactoryRun {
       'bosses': _int(run['bosses'] ?? 0),
       'badges': _int(run['badges'] ?? 0),
       if (run['nuzlocke'] == true) 'fallen': _int(run['fallen'] ?? 0),
+      if (_int(run['shinySeen'] ?? 0) > 0 || _int(run['shinyCaught'] ?? 0) > 0) ...{'shinySeen': _int(run['shinySeen'] ?? 0), 'shinyCaught': _int(run['shinyCaught'] ?? 0)},
       'team': [for (final m in team) card(m)],
       if (mvp != null) 'mvp': card(mvp),
     };

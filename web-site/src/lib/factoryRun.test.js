@@ -3052,7 +3052,11 @@ describe('loja, Centro e cura: uma vez por cidade (ou rota)', () => {
     expect(run.pending.chain.step).toBe('finale')
     run = F.resolveChain(run, data, 0)
     expect(run.encounter.foes[0]).toMatchObject({ id: 130, shiny: true })
+    // O contador de shiny: visto agora; pego, se capturar.
+    expect(run.shinySeen).toBe(1)
+    expect(F.capture(F.winFloor(run, data, { captured: true })).shinyCaught).toBe(1)
     run = F.winFloor(run, data, { hp: run.team.map(() => 1) })
+    expect(F.runSummary(run)).toMatchObject({ shinySeen: 1, shinyCaught: 0 })
     expect(run.pending.chainEnd ?? run.pending.event).toMatchObject({ id: 'gyarados', end: 'gyarados' })
   })
 })
