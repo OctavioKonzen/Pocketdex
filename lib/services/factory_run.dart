@@ -3260,9 +3260,13 @@ class FactoryRun {
     if (lead == null) return null;
     final types = [for (final t in (data.speciesOf(_int(lead['id']))?.elementAtOrNull(4) as List?) ?? const []) '$t'];
     final biome = '${run['route']?['biome'] ?? 'grass'}';
+    // Ele sente quando um dos caminhos tem uma cadeia (a história do jogo!) ou algo lendário.
+    final special = [for (final o in ((run['route'] as Map?)?['options'] as List?) ?? const []) if (o is Map && (o['chain'] != null || o['legend'] != null || o['quest'] == true || rarityOf(o) == 'legendary')) o].firstOrNull;
     final mood = hpOf(lead) < 0.3
         ? 'tired'
-        : night && types.any((x) => x == 'ghost' || x == 'dark')
+        : special != null
+            ? (storyChains.containsKey(special['chain']) ? 'story' : 'sense')
+            : night && types.any((x) => x == 'ghost' || x == 'dark')
             ? 'night'
             : types.any((x) => (biomes[biome] ?? const []).contains(x))
                 ? 'happy'

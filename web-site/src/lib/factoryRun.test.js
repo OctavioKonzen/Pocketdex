@@ -3040,6 +3040,10 @@ describe('loja, Centro e cura: uma vez por cidade (ou rota)', () => {
     const town = F.nextFloor(at('Gold/Silver', 'Mahogany Town', { floor: 1 + F.ROUTE_LENGTH }), data)
     expect(Array.from({ length: 120 }, (_, s) => F.routeOptions({ ...town, seed: s + 1, floor: town.floor + 2 }, data, seededRandom(s + 1)).options.some((o) => o.chain === 'gyarados')).some(Boolean)).toBe(true)
     // O rádio estranho: os Magikarp do lago e, no fim, o Gyarados vermelho (shiny, dá para capturar).
+    // O Pokémon que segue você sente: a história (❗) ou uma cadeia/algo lendário (✨) num dos caminhos.
+    const mood = (options) => F.followerMood(data, { ...town, route: { ...town.route, options } }).mood
+    expect([mood([{ kind: 'wild' }, { kind: 'chain', chain: 'gyarados' }]), mood([{ kind: 'chain', chain: 'lost' }]), mood([{ kind: 'wildboss', pick: 'legend' }])]).toEqual(['story', 'sense', 'sense'])
+    expect(['story', 'sense']).not.toContain(mood([{ kind: 'wild' }, { kind: 'trainer' }]))
     let run = F.chooseNode({ ...town, route: { ...town.route, options: [{ kind: 'chain', chain: 'gyarados' }] } }, data, 0)
     expect(run.stories).toEqual(['gyarados'])
     run = F.resolveChain(run, data, 0)

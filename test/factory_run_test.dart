@@ -366,6 +366,10 @@ void main() {
     expect(FactoryRun.storiesHere(data, at('Scarlet/Violet', 'Glaseado')), ['areazero']);
     expect(FactoryRun.storiesHere(data, at('Gold/Silver', 'Mahogany Town', {'stories': ['gyarados']})), isEmpty);
     final town = FactoryRun.nextFloor(at('Gold/Silver', 'Mahogany Town', {'floor': 1 + FactoryRun.routeLength}), data);
+    // O Pokémon que segue você sente: a história (❗) ou uma cadeia/algo lendário (✨) num dos caminhos.
+    String? mood(List options) => FactoryRun.followerMood(data, {...town, 'route': {...town['route'] as Map, 'options': options}})?['mood'] as String?;
+    expect([mood([{'kind': 'wild'}, {'kind': 'chain', 'chain': 'gyarados'}]), mood([{'kind': 'chain', 'chain': 'lost'}]), mood([{'kind': 'wildboss', 'pick': 'legend'}])], ['story', 'sense', 'sense']);
+    expect(['story', 'sense'].contains(mood([{'kind': 'wild'}, {'kind': 'trainer'}])), isFalse);
     var run = FactoryRun.chooseNode({...town, 'route': {...town['route'] as Map, 'options': [{'kind': 'chain', 'chain': 'gyarados'}]}}, data, 0);
     expect(run['stories'], ['gyarados']);
     run = FactoryRun.resolveChain(run, data, 0)!;

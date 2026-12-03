@@ -2727,7 +2727,7 @@ const _keyInfo = {
 const _fishInfo = ('🎣', 'Pescaria', 'Um Pokémon de Água mordeu a isca: quem vem depende da vara.');
 const _headbuttInfo = ('🌳', 'Árvore sacudida', 'Caiu um Pokémon que vive na árvore.');
 /// O balão do Pokémon que segue você (como em HeartGold/SoulSilver). Igual ao site.
-const _moodEmote = {'tired': '💤', 'night': '❗', 'happy': '🎵', 'wet': '💢', 'hot': '💦', 'love': '❤️', 'calm': '💭'};
+const _moodEmote = {'tired': '💤', 'night': '❗', 'happy': '🎵', 'wet': '💢', 'hot': '💦', 'love': '❤️', 'calm': '💭', 'sense': '✨', 'story': '❗'};
 
 /// O balão em cima do Pokémon que segue você: aparece crescendo e balança de leve. Igual ao site.
 class _MoodBubble extends StatefulWidget {
@@ -2787,6 +2787,8 @@ const _moodText = {
   'hot': 'está derretendo com esse calor...',
   'love': 'olha para você, todo contente.',
   'calm': 'segue você, atento ao caminho.',
+  'sense': 'sente algo especial num dos caminhos...',
+  'story': 'sente que algo grande está acontecendo por aqui!',
 };
 
 /// O que quem ligou no Pokégear disse. Igual ao site.
@@ -6999,7 +7001,7 @@ class _FactoryScreenState extends State<FactoryScreen> {
                         ),
                       ),
                       // O balão logo acima da cabeça dele (pelo tamanho do Pokémon) e para o lado do campo, longe do topo.
-                      if (_pet || (!town && dungeon == null && pos == 0))
+                      if (_pet || (!town && dungeon == null && pos == 0) || petMood['mood'] == 'sense' || petMood['mood'] == 'story')
                         Positioned(
                           left: w * 0.36 * 0.5,
                           bottom: w * 0.36 * 0.95 * ((town ? follow?.scale : null) ?? battleScale(battleHeights[_int(lead['id'])])) + 4,

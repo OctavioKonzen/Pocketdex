@@ -5294,7 +5294,10 @@ export function followerMood(data, run, night = false) {
   if (!lead) return null
   const types = speciesOf(data, lead.id)?.[4] ?? []
   const biome = run.route?.biome ?? 'grass'
+  // Ele sente quando um dos caminhos tem uma cadeia (a história do jogo!) ou algo lendário.
+  const special = (run.route?.options ?? []).find((o) => o.chain || o.legend != null || o.quest || rarityOf(o) === 'legendary')
   const mood = (lead.hp ?? 1) < 0.3 ? 'tired'
+    : special ? (STORY_CHAINS[special.chain] ? 'story' : 'sense')
     : night && types.some((x) => x === 'ghost' || x === 'dark') ? 'night'
     : types.some((x) => (BIOMES[biome] ?? []).includes(x)) ? 'happy'
     : types.includes('fire') && WET_BIOMES.includes(biome) ? 'wet'

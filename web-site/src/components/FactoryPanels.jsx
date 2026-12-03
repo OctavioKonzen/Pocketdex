@@ -1799,10 +1799,12 @@ const MOOD_TEXT = {
   hot: 'está derretendo com esse calor...',
   love: 'olha para você, todo contente.',
   calm: 'segue você, atento ao caminho.',
+  sense: 'sente algo especial num dos caminhos...',
+  story: 'sente que algo grande está acontecendo por aqui!',
 }
 /** O balão do Pokémon que segue você (como em HeartGold/SoulSilver). Igual ao app. */
 const PET_MS = 3000
-const MOOD_EMOTE = { tired: '💤', night: '❗', happy: '🎵', wet: '💢', hot: '💦', love: '❤️', calm: '💭' }
+const MOOD_EMOTE = { tired: '💤', night: '❗', happy: '🎵', wet: '💢', hot: '💦', love: '❤️', calm: '💭', sense: '✨', story: '❗' }
 /** O que quem ligou no Pokégear disse. Igual ao app. */
 const CALL_TEXT = {
   rematch: 'ligou no Pokégear: quer revanche! Está te esperando num dos caminhos.',
@@ -4173,7 +4175,7 @@ export function FactoryScreen({ onBattle, onExit, busy = false }) {
     const mood = followerMood(data, run, clockOf().night)
     // Tocando no Pokémon que segue você: o balão com o que ele sente (e o grito). Ao chegar numa rota, só o balão.
     const petProps = mood && !meeting ? {
-      emote: pet || (!town && !inside && pos === 0) ? MOOD_EMOTE[mood.mood] : null,
+      emote: pet || (!town && !inside && pos === 0) || mood.mood === 'sense' || mood.mood === 'story' ? MOOD_EMOTE[mood.mood] : null,
       say: pet ? `${name(mood.id)} ${t(MOOD_TEXT[mood.mood])}` : null,
       onPet: () => { playCry(byId?.get(mood.id)?.species ?? mood.id); setPet((n) => n + 1) },
     } : {}
