@@ -262,8 +262,8 @@ class BattleBackdrop extends StatelessWidget {
     return _withWeather(base, sky);
   }
 
-  /// Os lugares abertos que escurecem à noite (o deserto à noite já é noite). Igual ao site.
-  static const _nightScenes = ['grass', 'forest', 'water', 'beach', 'swamp', 'mountain', 'desert', 'volcano', 'snow', 'city', 'sky', 'ruins', 'flowers', 'bamboo', 'lake', 'lakeside', 'acuity', 'wildarea', 'skypillar', 'town-village', 'town-port', 'town-metro', 'town-snow', 'town-mountain', 'town-island', 'town-old', 'town-forest', 'town-flower', 'town-desert', 'town-industrial', 'town-water', 'town-volcano', 'town-league'];
+  /// Os lugares abertos que escurecem à noite (as dunas e o Spear Pillar já são desenhados de noite). Igual ao site.
+  static const _nightScenes = ['bridge', 'park', 'ship', 'grass', 'forest', 'water', 'beach', 'swamp', 'mountain', 'desert', 'volcano', 'snow', 'city', 'sky', 'ruins', 'flowers', 'bamboo', 'lake', 'lakeside', 'acuity', 'wildarea', 'skypillar', 'town-village', 'town-port', 'town-metro', 'town-snow', 'town-mountain', 'town-island', 'town-old', 'town-forest', 'town-flower', 'town-desert', 'town-industrial', 'town-water', 'town-volcano', 'town-league'];
 
   Widget _withWeather(Widget base, String? sky) {
     if (sky == null) return base;
