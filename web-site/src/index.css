@@ -524,6 +524,9 @@ body {
 @keyframes mood-bob { 50% { transform: translateY(-3px); } }
 .mood-bubble::after { content: ''; position: absolute; left: 10px; bottom: -8px; border: 6px solid transparent; border-top-color: #1e293b; }
 .dawn-tint { background: linear-gradient(to bottom, rgb(255 160 190 / 0.4), rgb(255 200 170 / 0.15)); mix-blend-mode: soft-light; pointer-events: none; }
+.window-night { background: rgb(14 18 48 / 0.38); mix-blend-mode: multiply; pointer-events: none; }
+.window-dusk { background: rgb(255 140 60 / 0.2); mix-blend-mode: multiply; pointer-events: none; }
+.window-dawn { background: rgb(255 180 200 / 0.18); mix-blend-mode: soft-light; pointer-events: none; }
 .dusk-tint { background: linear-gradient(to bottom, rgb(255 110 40 / 0.45), rgb(150 60 110 / 0.3)); mix-blend-mode: multiply; pointer-events: none; }
 @keyframes place-rise { to { background-position: 20px -140px; } }
 @keyframes place-flash { 0%, 100% { background-color: transparent; } 88% { background-color: rgb(255 255 220 / 0.55); } 91% { background-color: transparent; } }

@@ -245,6 +245,17 @@ class BattleBackdrop extends StatelessWidget {
         ),
       ]);
     }
+    // Lá dentro, com janela para fora: a luz muda de leve com a hora (sem estrelas nem lua). Igual ao site.
+    if (_windowScenes.contains(scene) && (now >= 17 || now < 8)) {
+      final night = now >= 19 || now < 6;
+      return Stack(fit: StackFit.expand, children: [
+        _withWeather(base, sky),
+        IgnorePointer(
+            child: ColoredBox(
+                key: ValueKey(night ? 'night-tint' : now < 8 ? 'dawn-tint' : 'dusk-tint'),
+                color: night ? const Color(0x610E1230) : now < 8 ? const Color(0x2EFFB4C8) : const Color(0x33FF8C3C))),
+      ]);
+    }
     // No amanhecer (6h–8h), luz rosada; no entardecer (17h–19h), alaranjada. Igual ao site.
     if (_nightScenes.contains(scene) && (now < 8 || now >= 17)) {
       return Stack(fit: StackFit.expand, children: [
@@ -261,6 +272,9 @@ class BattleBackdrop extends StatelessWidget {
     }
     return _withWeather(base, sky);
   }
+
+  /// Os lugares fechados com janela (ou teto aberto) para fora: lá dentro, a luz muda de leve com a hora. Igual ao site.
+  static const _windowScenes = ['school', 'silph', 'lighthouse', 'library', 'burnedtower'];
 
   /// Os lugares abertos que escurecem à noite (as dunas e o Spear Pillar já são desenhados de noite). Igual ao site.
   static const _nightScenes = ['bridge', 'park', 'ship', 'grass', 'forest', 'water', 'beach', 'swamp', 'mountain', 'desert', 'volcano', 'snow', 'city', 'sky', 'ruins', 'flowers', 'bamboo', 'lake', 'lakeside', 'acuity', 'wildarea', 'skypillar', 'town-village', 'town-port', 'town-metro', 'town-snow', 'town-mountain', 'town-island', 'town-old', 'town-forest', 'town-flower', 'town-desert', 'town-industrial', 'town-water', 'town-volcano', 'town-league'];

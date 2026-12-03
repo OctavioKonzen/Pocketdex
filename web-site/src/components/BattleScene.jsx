@@ -169,6 +169,8 @@ export const SCENE_IMAGES = ['grass', 'forest', 'water', 'beach', 'underwater', 
 const usable = (scene) => (SCENE_IMAGES.includes(scene) || SCENE_COLORS[scene] ? scene : 'grass')
 /** Os lugares abertos que escurecem à noite (as dunas e o Spear Pillar já são desenhados de noite). Igual ao app. */
 const NIGHT_SCENES = ['bridge', 'park', 'ship', 'grass', 'forest', 'water', 'beach', 'swamp', 'mountain', 'desert', 'volcano', 'snow', 'city', 'sky', 'ruins', 'flowers', 'bamboo', 'lake', 'lakeside', 'acuity', 'wildarea', 'skypillar', 'town-village', 'town-port', 'town-metro', 'town-snow', 'town-mountain', 'town-island', 'town-old', 'town-forest', 'town-flower', 'town-desert', 'town-industrial', 'town-water', 'town-volcano', 'town-league']
+/** Os lugares fechados com janela (ou teto aberto) para fora: lá dentro, a luz muda de leve com a hora. Igual ao app. */
+const WINDOW_SCENES = ['school', 'silph', 'lighthouse', 'library', 'burnedtower']
 /** Noite pelo relógio de verdade: das 19h às 6h (igual a clockOf em lib/factoryRun.js). */
 export const isNight = (date = new Date()) => date.getHours() >= 19 || date.getHours() < 6
 /** A hora do dia no cenário (pelo relógio de quem joga): amanhecer (6h–8h), entardecer (17h–19h), noite ou dia. Igual ao app. */
@@ -248,6 +250,8 @@ export function BattleBackground({ weather = '', scene = 'grass', layout = 'clas
         {NIGHT_SCENES.includes(scene) && isNight() && <div className="night-stars absolute inset-x-0 top-0 h-[45%]" data-testid="night-stars" />}
         {NIGHT_SCENES.includes(scene) && isNight() && <div className="night-moon" data-testid="night-moon" />}
         {NIGHT_SCENES.includes(scene) && ['dawn', 'dusk'].includes(dayPhase()) && <div className={`${dayPhase()}-tint absolute inset-0`} data-testid={`${dayPhase()}-tint`} />}
+        {/* Lá dentro, com janela para fora: a luz muda de leve (sem estrelas nem lua). */}
+        {WINDOW_SCENES.includes(scene) && dayPhase() !== 'day' && <div className={`window-${dayPhase()} absolute inset-0`} data-testid={`${dayPhase()}-tint`} />}
       </>
     )
     return (
