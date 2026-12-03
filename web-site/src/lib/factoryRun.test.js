@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { seededRandom } from './league'
 import {
+  WEATHER_SHIFT_AT,
   learnMove,
   movesLearnedBetween,
   weeklyOf, startWeekly, buyCosmetic, equipCosmetic, COSMETIC_BALLS,
@@ -2342,11 +2343,11 @@ describe('o clima único de cada rota e lugar (como nos jogos)', () => {
     expect(climateOf(data, { ...moon, dungeon: { place: 'nugget-bridge', scene: 'city', start: 3 } }, 'bridge')).toBe(null)
     expect(climateOf(null, lake, 'lake')).toBe(null)
   })
-  it('o clima é sorteado no primeiro andar da rota e fica o mesmo até o fim dela; num lugar, o dele; e atrai Pokémon diferentes (igual ao app)', () => {
+  it('o clima é sorteado no primeiro andar da rota e fica o mesmo até a metade dela (depois pode virar); num lugar, o dele; e atrai Pokémon diferentes (igual ao app)', () => {
     const base = { ...startRun(emptyFactory(), data, 1, 42), leg: 1 }
     let changed = 0
     for (let seed = 1; seed <= 120; seed++) {
-      const route = Array.from({ length: ROUTE_LENGTH }, (_, k) => weatherOf({ ...base, seed, floor: 1 + k }, 'water'))
+      const route = Array.from({ length: WEATHER_SHIFT_AT }, (_, k) => weatherOf({ ...base, seed, floor: 1 + k }, 'water'))
       expect(new Set(route).size, `seed ${seed}`).toBe(1)
       const fields = Array.from({ length: ROUTE_LENGTH }, (_, k) => fieldOf({ ...base, seed, floor: 1 + k }, 'forest'))
       expect(new Set(fields).size).toBe(1)
@@ -3176,5 +3177,23 @@ describe('o rival lembra de você', () => {
     expect(F.rivalPayback({ ...enc, boss: { kind: 'gym' } }, { missed: [19] }, data).payback).toBeUndefined()
     const beat = F.winFloor({ ...base, encounter: { ...enc, payback: 19, foes: [{ id: 19, level: 5, iv: 0, ev: 0 }] } }, data, { hp: [1] })
     expect(beat.pending.payback).toBe(19)
+  })
+})
+
+describe('o tempo vira no meio da rota', () => {
+  it('da metade em diante, às vezes o clima muda (sempre para outro), nunca antes nem na cidade (igual ao app)', async () => {
+    const F = await import('./factoryRun')
+    const base = { ...F.startRun(F.emptyFactory(), data, 1, 42), leg: 1, boss: { region: 0, step: 1 } }
+    const shifts = []
+    for (let s = 1; s <= 40; s++) {
+      const r = { ...base, seed: s }
+      expect(F.weatherShifts({ ...r, floor: 3 })).toBe(false)
+      expect(F.weatherShifts({ ...r, floor: 1 + F.ROUTE_LENGTH })).toBe(false)
+      if (F.weatherShifts({ ...r, floor: 7 })) shifts.push([s, F.weatherOf({ ...r, floor: 3 }, 'grass', null, data), F.weatherOf({ ...r, floor: 7 }, 'grass', null, data)])
+      else expect(F.weatherOf({ ...r, floor: 7 }, 'grass', null, data)).toBe(F.weatherOf({ ...r, floor: 3 }, 'grass', null, data))
+    }
+    for (const [, before, after] of shifts) expect(after).not.toBe(before)
+    // O mesmo sorteio no app.
+    expect(shifts).toEqual([[1, '', 'rain'], [4, 'rain', 'sun'], [5, '', 'sun'], [8, '', 'sun'], [12, '', 'rain'], [17, '', 'sun'], [21, '', 'rain'], [24, 'sun', ''], [25, '', 'rain'], [29, '', 'rain'], [33, 'sun', ''], [34, '', 'rain'], [38, '', 'sun']])
   })
 })

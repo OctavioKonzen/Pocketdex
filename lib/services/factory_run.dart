@@ -7112,12 +7112,31 @@ class FactoryRun {
         sceneWeather[scene];
     if (table == null) return '';
     final mixed = (_int(run['seed'] ?? 0) ^ ((climateKey(run) * 40503) & 0xFFFFFFFF)) & 0xFFFFFFFF;
-    var roll = ((mixed * 2246822519) & 0xFFFFFFFF) / 4294967296;
+    double at(int k) => ((mixed * k) & 0xFFFFFFFF) / 4294967296;
+    var roll = at(2246822519);
+    var first = '';
     for (final (weather, chance) in table) {
-      if (roll < chance) return weather;
+      if (roll < chance) {
+        first = weather;
+        break;
+      }
       roll -= chance;
     }
-    return '';
+    // O tempo vira no meio da rota: outro clima de lá (ou o céu abre).
+    if (!weatherShifts(run)) return first;
+    final others = <String>[];
+    for (final w in [for (final (weather, _) in table) weather, '']) {
+      if (w != first && !others.contains(w)) others.add(w);
+    }
+    return others.isEmpty ? first : others[(at(668265263) * others.length).floor()];
+  }
+
+  /// O tempo vira da metade da rota em diante ([weatherShift] das rotas; não nos lugares nem na cidade). Igual ao site.
+  static const weatherShift = 0.35, weatherShiftAt = 5;
+  static bool weatherShifts(Json run) {
+    if (run['dungeon'] != null || routePos(run) < weatherShiftAt || routePos(run) >= routeLength) return false;
+    final mixed = (_int(run['seed'] ?? 0) ^ ((climateKey(run) * 40503) & 0xFFFFFFFF)) & 0xFFFFFFFF;
+    return ((mixed * 3266489917) & 0xFFFFFFFF) / 4294967296 < weatherShift;
   }
 
   /// O efeito de cada lugar (chances): terrenos de verdade, os efeitos do lugar que ferem ou curam por turno e, no céu,

@@ -17043,5 +17043,17 @@
   "fr": "Votre rival a entraîné le {0} que vous avez laissé filer !",
   "es": "¡Tu rival entrenó al {0} que dejaste escapar!",
   "pt": "O rival treinou o {0} que você deixou escapar!"
+ },
+ "O tempo virou: agora é {0}!": {
+  "en": "The weather changed: now it's {0}!",
+  "fr": "Le temps a changé : maintenant c'est {0} !",
+  "es": "¡El tiempo cambió: ahora hay {0}!",
+  "pt": "O tempo virou: agora é {0}!"
+ },
+ "☀️ céu limpo": {
+  "en": "☀️ clear skies",
+  "fr": "☀️ ciel dégagé",
+  "es": "☀️ cielo despejado",
+  "pt": "☀️ céu limpo"
  }
 }

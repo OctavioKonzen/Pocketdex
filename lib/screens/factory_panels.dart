@@ -6775,6 +6775,12 @@ class _FactoryScreenState extends State<FactoryScreen> {
       if (town && pos == FactoryRun.routeLength && boss['kind'] != 'villain')
         tr(FactoryRun.daycareHere(data, run) ? 'Bem-vindo a {0}! O Poké Mart, o Centro Pokémon e a Creche aparecem pelos caminhos da cidade; o líder espera no último andar.' : 'Bem-vindo a {0}! O Poké Mart e o Centro Pokémon aparecem pelos caminhos da cidade; o líder espera no último andar.').replaceAll('{0}', cities.to),
       if (dungeon != null && dungeon['cleared'] == true) '🌊 ${tr('Você venceu o chefe daqui! Dá para seguir mais fundo ou voltar.')}',
+      // O tempo virou no meio da rota. Igual ao site.
+      if (!town && dungeon == null && pos == FactoryRun.weatherShiftAt && FactoryRun.weatherShifts(run))
+        '🌦️ ${tr('O tempo virou: agora é {0}!').replaceAll('{0}', () {
+          final now = FactoryRun.weatherOf(run, FactoryRun.shownScene(run, '${(run['route'] as Map?)?['biome'] ?? 'grass'}', data), null, data);
+          return now.isEmpty ? tr('☀️ céu limpo') : tr(_weatherLabel[now] ?? now);
+        }())}',
       for (final o in options)
         if (o['roam'] == true)
           '🐾 ${tr('{0} passou correndo por aqui! Ele foge depois do primeiro turno (dormindo ou congelado, não foge).').replaceAll('{0}', _name(o['legend']))}',

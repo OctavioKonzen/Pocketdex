@@ -5191,12 +5191,24 @@ export function weatherOf(run, scene, season = null, data = null) {
   if (!OPEN_SCENES.includes(scene)) return ''
   const table = climateOf(data, run, scene)?.w ?? SCENE_WEATHER[scene]
   if (!table) return ''
-  let roll = (Math.imul(((run.seed ?? 0) ^ (climateKey(run) * 40503)) | 0, 2246822519) >>> 0) / 4294967296
+  const at = (k) => (Math.imul(((run.seed ?? 0) ^ (climateKey(run) * 40503)) | 0, k) >>> 0) / 4294967296
+  let roll = at(2246822519)
+  let first = ''
   for (const [weather, chance] of table) {
-    if (roll < chance) return weather
+    if (roll < chance) { first = weather; break }
     roll -= chance
   }
-  return ''
+  // O tempo vira no meio da rota: outro clima de lá (ou o céu abre).
+  if (!weatherShifts(run)) return first
+  const others = [...table.map(([w]) => w), ''].filter((w, i, all) => w !== first && all.indexOf(w) === i)
+  return others[Math.floor(at(668265263) * others.length)] ?? first
+}
+/** O tempo vira da metade da rota em diante (WEATHER_SHIFT das rotas; não nos lugares nem na cidade). Igual ao app. */
+export const WEATHER_SHIFT = 0.35
+export const WEATHER_SHIFT_AT = 5
+export function weatherShifts(run) {
+  if (run.dungeon || routePos(run) < WEATHER_SHIFT_AT || routePos(run) >= ROUTE_LENGTH) return false
+  return (Math.imul(((run.seed ?? 0) ^ (climateKey(run) * 40503)) | 0, 3266489917) >>> 0) / 4294967296 < WEATHER_SHIFT
 }
 
 /**

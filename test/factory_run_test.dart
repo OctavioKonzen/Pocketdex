@@ -350,6 +350,24 @@ void main() {
       };
   int gameOf(String name) => data.bosses.indexWhere((b) => b['game'] == name);
 
+  test('o tempo vira no meio da rota: da metade em diante, às vezes muda (sempre para outro) (igual ao site)', () {
+    final base = {...FactoryRun.startRun(FactoryRun.empty(), data, 1, 42)!, 'leg': 1, 'boss': {'region': 0, 'step': 1}};
+    final shifts = [];
+    for (var s = 1; s <= 40; s++) {
+      final r = {...base, 'seed': s};
+      expect(FactoryRun.weatherShifts({...r, 'floor': 3}), isFalse);
+      expect(FactoryRun.weatherShifts({...r, 'floor': 1 + FactoryRun.routeLength}), isFalse);
+      final before = FactoryRun.weatherOf({...r, 'floor': 3}, 'grass', null, data), after = FactoryRun.weatherOf({...r, 'floor': 7}, 'grass', null, data);
+      if (FactoryRun.weatherShifts({...r, 'floor': 7})) {
+        expect(after, isNot(before));
+        shifts.add([s, before, after]);
+      } else {
+        expect(after, before);
+      }
+    }
+    expect(shifts, [[1, '', 'rain'], [4, 'rain', 'sun'], [5, '', 'sun'], [8, '', 'sun'], [12, '', 'rain'], [17, '', 'sun'], [21, '', 'rain'], [24, 'sun', ''], [25, '', 'rain'], [29, '', 'rain'], [33, 'sun', ''], [34, '', 'rain'], [38, '', 'sun']]);
+  });
+
   test('o rival lembra de você: quem você venceu sem capturar vai para o time dele (igual ao site)', () {
     final base = {...FactoryRun.startRun(FactoryRun.empty(), data, 1, 42)!, 'floor': 6};
     final won = FactoryRun.winFloor({...base, 'encounter': {'kind': 'wild', 'foes': [{'id': 19, 'level': 5, 'iv': 0, 'ev': 0}]}}, data, hp: [1]);
@@ -1431,11 +1449,11 @@ void main() {
     }
   });
 
-  test('o clima é sorteado no primeiro andar da rota e fica até o fim dela; num lugar, o dele; e atrai Pokémon diferentes (igual ao site)', () {
+  test('o clima é sorteado no primeiro andar da rota e fica até a metade dela (depois pode virar); num lugar, o dele; e atrai Pokémon diferentes (igual ao site)', () {
     final base = {...FactoryRun.startRun(FactoryRun.empty(), data, 1, 42)!, 'leg': 1};
     var changed = 0;
     for (var seed = 1; seed <= 120; seed++) {
-      final route = {for (var k = 0; k < FactoryRun.routeLength; k++) FactoryRun.weatherOf({...base, 'seed': seed, 'floor': 1 + k}, 'water')};
+      final route = {for (var k = 0; k < FactoryRun.weatherShiftAt; k++) FactoryRun.weatherOf({...base, 'seed': seed, 'floor': 1 + k}, 'water')};
       expect(route, hasLength(1), reason: 'seed $seed');
       expect({for (var k = 0; k < FactoryRun.routeLength; k++) FactoryRun.fieldOf({...base, 'seed': seed, 'floor': 1 + k}, 'forest')}, hasLength(1));
       if (FactoryRun.weatherOf({...base, 'seed': seed, 'floor': 21, 'leg': 21}, 'water') != route.first) changed++;
