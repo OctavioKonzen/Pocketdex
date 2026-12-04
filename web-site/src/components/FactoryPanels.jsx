@@ -45,6 +45,10 @@ import { saveWeekly, useAuth, watchRanking } from '../lib/auth'
 import { weekKey } from '../lib/league'
 import { dailyMissions, dailyOf, missionLabel, trackDaily } from '../lib/factoryDaily'
 import { useMyTrainer, useTrainers } from '../lib/trainers'
+import { FIREWORKS_MS, paintFireworks } from '../lib/fireworks'
+
+/** Os créditos começam a subir quando os fogos de artifício estão acabando (ms). Igual ao app. */
+const CREDITS_DELAY = 3000
 
 /** Os itens da árvore: o símbolo, o nome (do jogo, sem traduzir) e de onde cai. Igual ao app. */
 export const PIECE_INFO = {
@@ -2039,7 +2043,7 @@ function Field({ biome = 'grass', fieldRef, children, testid, wipe = null }) {
   return (
     <div ref={fieldRef} className="absolute inset-0 overflow-clip" style={{ background: '#9fdcff' }} data-testid={testid} data-layout="bw">
       <BattleBackground scene={battleScene(biome)} layout="bw" bleed />
-      {anims && <MapAmbience scene={battleScene(biome)} />}
+      {anims && <MapAmbience scene={battleScene(biome)} season={clockOf().season} />}
       {children}
       {wipe != null && anims && <FloorWipe key={`wipe-${wipe}`} />}
     </div>
@@ -2399,8 +2403,36 @@ const TIPS = {
   help: 'Dúvidas? Em AJUDA tem a explicação de tudo, o cartão do treinador e a Pokédex.',
 }
 
-/** Os créditos depois do Campeão (como nos jogos): o time campeão passando, o treinador, a região, os números da corrida,
- * "Obrigado por jogar!" e FIM, subindo devagar; no fim (ou PULAR) segue para o resultado. Igual ao app. */
+/** Os fogos de artifício por cima dos créditos (os primeiros segundos, antes de eles subirem). Igual ao app. */
+function Fireworks() {
+  const ref = useRef(null)
+  const [on, setOn] = useState(true)
+  useEffect(() => {
+    const c = ref.current
+    const g = c?.getContext?.('2d')
+    if (!g || typeof requestAnimationFrame !== 'function') return undefined
+    const start = performance.now()
+    let id = 0
+    const frame = (now) => {
+      const ms = now - start
+      const w = c.clientWidth
+      const h = c.clientHeight
+      if (c.width !== w) c.width = w
+      if (c.height !== h) c.height = h
+      g.clearRect(0, 0, w, h)
+      if (ms > FIREWORKS_MS) return setOn(false)
+      paintFireworks(g, ms, w, h)
+      id = requestAnimationFrame(frame)
+    }
+    id = requestAnimationFrame(frame)
+    return () => cancelAnimationFrame(id)
+  }, [])
+  return on ? <canvas ref={ref} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" data-testid="credits-fireworks" /> : null
+}
+
+/** Os créditos depois do Campeão (como nos jogos): primeiro os fogos de artifício, depois o time campeão passando, o
+ * treinador, a região, os números da corrida, "Obrigado por jogar!" e FIM, subindo devagar; no fim (ou PULAR) segue para
+ * o resultado. Igual ao app. */
 function Credits({ run, data, name, onEnd }) {
   const me = useMyTrainer()
   const box = useRef(null)
@@ -2410,7 +2442,8 @@ function Credits({ run, data, name, onEnd }) {
     const el = box.current, c = inner.current
     if (!el || !c?.animate) return
     const dist = c.scrollHeight - el.clientHeight * 0.55
-    const anim = c.animate([{ transform: `translateY(${el.clientHeight}px)` }, { transform: `translateY(${-dist}px)` }], { duration: Math.min(30000, Math.max(4000, dist * 28)), easing: 'linear', fill: 'forwards' })
+    // Os créditos começam a subir quando os fogos estão acabando.
+    const anim = c.animate([{ transform: `translateY(${el.clientHeight}px)` }, { transform: `translateY(${-dist}px)` }], { duration: Math.min(30000, Math.max(4000, dist * 28)), delay: CREDITS_DELAY, easing: 'linear', fill: 'both' })
     let timer
     anim.finished.then(() => { timer = setTimeout(onEnd, 1500) }).catch(() => {})
     return () => { anim.cancel(); clearTimeout(timer) }
@@ -2419,6 +2452,7 @@ function Credits({ run, data, name, onEnd }) {
   const game = data?.bosses?.[run.boss.region]
   return (
     <div ref={box} className="absolute inset-0 overflow-hidden bg-[#020617f2]" data-testid="credits">
+      <Fireworks />
       <div ref={inner} className="flex flex-col items-center gap-[1.2cqw] text-center text-white" style={{ transform: 'translateY(100%)' }}>
         <p className="text-[3.4cqw] font-black text-yellow-400">🏆 {t('Campeão de {0}!').replace('{0}', game?.region ?? '')}</p>
         {run.team.map((m, i) => (

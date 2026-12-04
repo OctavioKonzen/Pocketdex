@@ -306,10 +306,14 @@ export function BattleBackground({ weather = '', scene = 'grass', layout = 'clas
 }
 
 /** O que se mexe em cada cenário do mapa (nada nos lugares fechados). Igual ao app (MapAmbience.kindsOf). */
-export function ambienceKinds(scene, hour = new Date().getHours()) {
+/** Os lugares a céu aberto que mudam com a estação (flores, folhas laranja, neve). Igual ao app. */
+export const SEASON_SCENES = ['grass', 'forest', 'flowers', 'bamboo', 'park', 'lakeside', 'lake', 'mountain', 'swamp', 'city', 'ruins', 'wildarea', 'bridge', 'town-village', 'town-forest', 'town-flower', 'town-city', 'town-water', 'town-port']
+export function ambienceKinds(scene, hour = new Date().getHours(), season = null) {
   const night = hour >= 19 || hour < 6
   const has = (list) => list.includes(scene)
   return [
+    // A estação (como no Black & White): flores na primavera, folhas laranja no outono, neve no inverno.
+    ...(season && season !== 'summer' && has(SEASON_SCENES) ? [season] : []),
     ...(NIGHT_SCENES.includes(scene) && !night && scene !== 'underwater' ? ['clouds'] : []),
     ...(has(['forest', 'flowers', 'bamboo', 'town-forest', 'town-flower', 'park']) ? ['leaves'] : []),
     ...(has(['water', 'beach', 'lake', 'lakeside', 'town-port', 'town-island', 'town-water']) ? ['waves'] : []),
@@ -380,6 +384,49 @@ export function paintAmbience(g, kinds, t, w, h) {
         const k = (t * 2 + rnd(i)) % 1
         circle(((rnd(i + 100) + Math.sin(k * 6 + i) * 0.02 + 1) % 1) * w, k * h, w * 0.0035, 'rgba(255,255,255,0.8)')
       }
+    } else if (kind === 'spring') {
+      // Florzinhas no chão balançando e pétalas rosa caindo.
+      for (let i = 0; i < 14; i++) {
+        const x = rnd(i + 300) * w
+        const y = h * (0.72 + 0.26 * rnd(i + 320))
+        const sway = Math.sin(t * 30 + i) * w * 0.002
+        const c = ['#f9a8d4', '#fde047', '#ffffff', '#c4b5fd'][i % 4]
+        for (let p = 0; p < 4; p++) circle(x + sway + Math.cos(p * Math.PI / 2) * w * 0.004, y + Math.sin(p * Math.PI / 2) * w * 0.004, w * 0.0035, c)
+        circle(x + sway, y, w * 0.0025, '#f59e0b')
+      }
+      for (let i = 0; i < 12; i++) {
+        const k = (t * 2.5 + rnd(i + 340)) % 1
+        g.save()
+        g.translate(((rnd(i + 360) + k * 0.25 + Math.sin((k + i) * 7) * 0.03) % 1) * w, k * h * 1.1 - h * 0.05)
+        g.rotate(k * 10 + i)
+        oval(0, 0, w * 0.009, w * 0.005, 'rgba(249,168,212,0.85)')
+        g.restore()
+      }
+    } else if (kind === 'autumn') {
+      // Tudo um pouco alaranjado e folhas laranja e vermelhas caindo.
+      g.fillStyle = 'rgba(234,120,40,0.13)'
+      g.fillRect(0, 0, w, h)
+      for (let i = 0; i < 14; i++) {
+        const k = (t * 2.2 + rnd(i + 400)) % 1
+        g.save()
+        g.translate(((rnd(i + 420) + k * 0.35 + Math.sin((k + i) * 6) * 0.04) % 1) * w, k * h * 1.1 - h * 0.05)
+        g.rotate(k * 12 + i)
+        oval(0, 0, w * 0.014, w * 0.007, ['rgba(234,88,12,0.9)', 'rgba(220,38,38,0.85)', 'rgba(245,158,11,0.9)'][i % 3])
+        g.restore()
+      }
+    } else if (kind === 'winter') {
+      // Tudo mais frio (azulado), geada no chão e neve fina caindo.
+      g.fillStyle = 'rgba(200,225,255,0.16)'
+      g.fillRect(0, 0, w, h)
+      const frost = g.createLinearGradient(0, h * 0.7, 0, h)
+      frost.addColorStop(0, 'rgba(255,255,255,0)')
+      frost.addColorStop(1, 'rgba(255,255,255,0.35)')
+      g.fillStyle = frost
+      g.fillRect(0, h * 0.7, w, h * 0.3)
+      for (let i = 0; i < 30; i++) {
+        const k = (t * 1.6 + rnd(i + 500)) % 1
+        circle(((rnd(i + 520) + Math.sin(k * 6 + i) * 0.02 + 1) % 1) * w, k * h, w * (0.0025 + 0.002 * rnd(i + 540)), 'rgba(255,255,255,0.85)')
+      }
     } else if (kind === 'fireflies') {
       for (let i = 0; i < 10; i++) {
         const a = 0.5 + 0.5 * Math.sin(t * 40 + i * 2)
@@ -393,9 +440,9 @@ export function paintAmbience(g, kinds, t, w, h) {
 }
 
 /** O cenário vivo do mapa num <canvas> por cima do fundo (nuvens, folhas, ondas, fumaça, neve, vagalumes). Igual ao app. */
-export function MapAmbience({ scene }) {
+export function MapAmbience({ scene, season = null }) {
   const ref = useRef(null)
-  const kinds = ambienceKinds(scene)
+  const kinds = ambienceKinds(scene, new Date().getHours(), season)
   const key = kinds.join('-')
   useEffect(() => {
     const c = ref.current

@@ -30,6 +30,12 @@ describe('cenário vivo do mapa (igual ao app)', () => {
     expect(ambienceKinds('beach', 12)).toEqual(['clouds', 'waves'])
     expect(ambienceKinds('town-industrial', 12)).toEqual(['clouds', 'smoke'])
     expect(ambienceKinds('snow', 2)).toEqual(['snow'])
+    // A estação nos lugares abertos (igual ao app).
+    expect(ambienceKinds('grass', 12, 'spring')).toEqual(['spring', 'clouds'])
+    expect(ambienceKinds('forest', 12, 'autumn')).toEqual(['autumn', 'clouds', 'leaves'])
+    expect(ambienceKinds('grass', 22, 'winter')).toEqual(['winter', 'fireflies'])
+    expect(ambienceKinds('grass', 12, 'summer')).toEqual(['clouds'])
+    expect(ambienceKinds('cave', 12, 'winter')).toEqual([])
     expect(ambienceKinds('cave', 12)).toEqual([])
     expect(ambienceKinds('gym', 22)).toEqual([])
   })

@@ -3297,7 +3297,7 @@ class _FactoryScreenState extends State<FactoryScreen> {
               return Stack(children: [
                 Positioned.fill(child: SceneBleed(child: BattleBackdrop(scene: _scene))),
                 // O cenário vivo: nuvens, folhas, ondas, fumaça, neve e vagalumes (só o Pokélike). Igual ao site.
-                if (AppSettings.instance.battleAnims) Positioned.fill(child: MapAmbience(scene: _scene)),
+                if (AppSettings.instance.battleAnims) Positioned.fill(child: MapAmbience(scene: _scene, season: FactoryRun.clockOf().season)),
                 ...children(w, h),
                 // A passagem de um andar para o outro (só no mapa).
                 if (wipe != null && AppSettings.instance.battleAnims) Positioned.fill(child: FloorWipe(key: ValueKey(('wipe', wipe)))),
@@ -7412,15 +7412,19 @@ class _Credits extends StatefulWidget {
   State<_Credits> createState() => _CreditsState();
 }
 
-class _CreditsState extends State<_Credits> {
+class _CreditsState extends State<_Credits> with SingleTickerProviderStateMixin {
   final _scroll = ScrollController();
-  Timer? _end;
+  Timer? _end, _start;
+
+  /// Os fogos de artifício (os primeiros segundos, antes de os créditos subirem). Igual ao site (fireworks.js).
+  late final AnimationController _fireworks = AnimationController(vsync: this, duration: const Duration(milliseconds: _FireworksPainter.total))..forward();
 
   @override
   void initState() {
     super.initState();
     BattleSounds.play('victory', volume: 0.6);
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
+    // Os créditos começam a subir quando os fogos estão acabando.
+    _start = Timer(const Duration(milliseconds: 3000), () async {
       if (!mounted || !_scroll.hasClients) return;
       final end = _scroll.position.maxScrollExtent;
       await _scroll.animateTo(end, duration: Duration(milliseconds: (end * 28).round().clamp(4000, 30000)), curve: Curves.linear);
@@ -7431,22 +7435,89 @@ class _CreditsState extends State<_Credits> {
   @override
   void dispose() {
     _end?.cancel();
+    _start?.cancel();
+    _fireworks.dispose();
     _scroll.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-        builder: (context, box) => SingleChildScrollView(
-          controller: _scroll,
-          physics: const NeverScrollableScrollPhysics(),
-          child: SizedBox(
-            width: box.maxWidth,
-            // Começa embaixo da tela e termina com o FIM no meio dela.
-            child: Column(children: [SizedBox(height: box.maxHeight), ...widget.children, SizedBox(height: box.maxHeight * 0.45)]),
+        builder: (context, box) => Stack(children: [
+          SingleChildScrollView(
+            controller: _scroll,
+            physics: const NeverScrollableScrollPhysics(),
+            child: SizedBox(
+              width: box.maxWidth,
+              // Começa embaixo da tela e termina com o FIM no meio dela.
+              child: Column(children: [SizedBox(height: box.maxHeight), ...widget.children, SizedBox(height: box.maxHeight * 0.45)]),
+            ),
           ),
-        ),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: AnimatedBuilder(
+                animation: _fireworks,
+                builder: (context, _) => _fireworks.isCompleted
+                    ? const SizedBox.shrink()
+                    : CustomPaint(key: const ValueKey('credits-fireworks'), painter: _FireworksPainter(_fireworks.value * _FireworksPainter.total)),
+              ),
+            ),
+          ),
+        ]),
       );
+}
+
+/// Os fogos de artifício depois de vencer o Campeão, em pixels como no Black & White 2: cada foguete sobe, estoura num
+/// círculo de faíscas quadradas que caem e somem. Igual ao site (fireworks.js).
+class _FireworksPainter extends CustomPainter {
+  _FireworksPainter(this.ms);
+  final double ms;
+  static const total = 3600;
+  static const _colors = [Color(0xFFFACC15), Color(0xFFF472B6), Color(0xFF60A5FA), Color(0xFF4ADE80), Color(0xFFF87171), Color(0xFFC084FC), Color(0xFFFFFFFF)];
+  static const _rise = 450.0, _fade = 1100.0, _sparks = 26;
+
+  static double _r(int i) {
+    final x = sin(i * 91.7 + 47.3) * 43758.5453;
+    return x - x.floorToDouble();
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width, h = size.height;
+    final px = max(2, (w / 240).round()).toDouble();
+    void dot(double x, double y, Color c, double a) => canvas.drawRect(
+        Rect.fromLTWH((x / px).roundToDouble() * px, (y / px).roundToDouble() * px, px, px), Paint()..color = c.withValues(alpha: a.clamp(0.0, 1.0)));
+    for (var i = 0; i < 9; i++) {
+      final k = ms - i * 230;
+      if (k < 0) continue;
+      final color = _colors[i % _colors.length];
+      final bx = (0.12 + 0.76 * _r(i)) * w, by = (0.15 + 0.3 * _r(i + 30)) * h;
+      if (k < _rise) {
+        // Sobe do chão deixando um rastro.
+        final u = k / _rise;
+        for (var s = 0; s < 4; s++) {
+          dot(bx, h - (h - by) * max(0, u - s * 0.04), const Color(0xFFFDE68A), 1 - s * 0.25);
+        }
+        continue;
+      }
+      final u = (k - _rise) / _fade;
+      if (u > 1) continue;
+      // O clarão do estouro.
+      if (u < 0.12) canvas.drawCircle(Offset(bx, by), w * 0.05, Paint()..color = Colors.white.withValues(alpha: 0.5 * (1 - u / 0.12)));
+      final radius = w * 0.13 * (1 - pow(1 - u, 3));
+      for (var s = 0; s < _sparks; s++) {
+        final a = s / _sparks * 2 * pi + _r(i * 50 + s) * 0.2;
+        final x = bx + cos(a) * radius, y = by + sin(a) * radius + h * 0.08 * u * u;
+        // Pisca no fim, como faísca apagando.
+        final alpha = u < 0.7 ? 1.0 : (1 - u) / 0.3 * ((k / 60).floor().isOdd ? 1 : 0.4);
+        dot(x, y, s % 3 == 0 ? Colors.white : color, alpha);
+        dot(x - cos(a) * px * 2, y - sin(a) * px * 2, color, alpha * 0.5);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_FireworksPainter old) => old.ms != ms;
 }
 
 /// A insígnia recebida (como nos jogos): um losango na cor do tipo do ginásio, crescendo e brilhando. Igual ao site.

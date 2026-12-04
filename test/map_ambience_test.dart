@@ -13,4 +13,13 @@ void main() {
     expect(MapAmbience.kindsOf('cave', 12), isEmpty);
     expect(MapAmbience.kindsOf('gym', 22), isEmpty);
   });
+
+  test('a estação nos lugares abertos: flores, folhas laranja e neve (no verão e nos fechados, nada)', () {
+    expect(MapAmbience.kindsOf('grass', 12, 'spring'), ['spring', 'clouds']);
+    expect(MapAmbience.kindsOf('forest', 12, 'autumn'), ['autumn', 'clouds', 'leaves']);
+    expect(MapAmbience.kindsOf('grass', 22, 'winter'), ['winter', 'fireflies']);
+    expect(MapAmbience.kindsOf('grass', 12, 'summer'), ['clouds']);
+    expect(MapAmbience.kindsOf('cave', 12, 'winter'), isEmpty);
+    expect(MapAmbience.kindsOf('snow', 12, 'winter'), isNot(contains('winter')));
+  });
 }

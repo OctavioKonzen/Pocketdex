@@ -506,15 +506,23 @@ class _StarsPainter extends CustomPainter {
 /// nas flores, o brilho das ondas no mar, fumaça nas cidades industriais e no vulcão, neve fininha na neve e vagalumes
 /// à noite no mato. Igual ao site (MapAmbience).
 class MapAmbience extends StatefulWidget {
-  const MapAmbience({super.key, required this.scene, this.hour});
+  const MapAmbience({super.key, required this.scene, this.hour, this.season});
   final String scene;
   final int? hour;
 
+  /// A estação (spring, summer, autumn, winter): flores, folhas laranja ou neve nos lugares abertos.
+  final String? season;
+
+  /// Os lugares a céu aberto que mudam com a estação. Igual ao site.
+  static const seasonScenes = ['grass', 'forest', 'flowers', 'bamboo', 'park', 'lakeside', 'lake', 'mountain', 'swamp', 'city', 'ruins', 'wildarea', 'bridge', 'town-village', 'town-forest', 'town-flower', 'town-city', 'town-water', 'town-port'];
+
   /// O que se mexe em cada cenário (sem nada nos lugares fechados).
-  static List<String> kindsOf(String scene, int hour) {
+  static List<String> kindsOf(String scene, int hour, [String? season]) {
     final night = hour >= 19 || hour < 6;
     final open = BattleBackdrop._nightScenes.contains(scene);
     return [
+      // A estação (como no Black & White): flores na primavera, folhas laranja no outono, neve no inverno.
+      if (season != null && season != 'summer' && seasonScenes.contains(scene)) season,
       if (open && !night && !const ['underwater'].contains(scene)) 'clouds',
       if (const ['forest', 'flowers', 'bamboo', 'town-forest', 'town-flower', 'park'].contains(scene)) 'leaves',
       if (const ['water', 'beach', 'lake', 'lakeside', 'town-port', 'town-island', 'town-water'].contains(scene)) 'waves',
@@ -539,7 +547,7 @@ class _MapAmbienceState extends State<MapAmbience> with SingleTickerProviderStat
 
   @override
   Widget build(BuildContext context) {
-    final kinds = MapAmbience.kindsOf(widget.scene, widget.hour ?? DateTime.now().hour);
+    final kinds = MapAmbience.kindsOf(widget.scene, widget.hour ?? DateTime.now().hour, widget.season);
     if (kinds.isEmpty) return const SizedBox.shrink();
     return IgnorePointer(
       child: AnimatedBuilder(
@@ -610,6 +618,48 @@ class _AmbiencePainter extends CustomPainter {
             final k = (t * 2 + _r(i)) % 1;
             final x = (_r(i + 100) + sin(k * 6 + i) * 0.02) % 1 * w;
             canvas.drawCircle(Offset(x, k * h), w * 0.0035, p);
+          }
+        case 'spring':
+          // Florzinhas no chão balançando e pétalas rosa caindo.
+          const petals = [Color(0xFFF9A8D4), Color(0xFFFDE047), Color(0xFFFFFFFF), Color(0xFFC4B5FD)];
+          for (var i = 0; i < 14; i++) {
+            final x = _r(i + 300) * w, y = h * (0.72 + 0.26 * _r(i + 320));
+            final sway = sin(t * 30 + i) * w * 0.002;
+            final p = Paint()..color = petals[i % 4];
+            for (var k = 0; k < 4; k++) {
+              canvas.drawCircle(Offset(x + sway + cos(k * pi / 2) * w * 0.004, y + sin(k * pi / 2) * w * 0.004), w * 0.0035, p);
+            }
+            canvas.drawCircle(Offset(x + sway, y), w * 0.0025, Paint()..color = const Color(0xFFF59E0B));
+          }
+          for (var i = 0; i < 12; i++) {
+            final k = (t * 2.5 + _r(i + 340)) % 1;
+            canvas.save();
+            canvas.translate((_r(i + 360) + k * 0.25 + sin((k + i) * 7) * 0.03) % 1 * w, k * h * 1.1 - h * 0.05);
+            canvas.rotate(k * 10 + i);
+            canvas.drawOval(Rect.fromCenter(center: Offset.zero, width: w * 0.009, height: w * 0.005), Paint()..color = const Color(0xD9F9A8D4));
+            canvas.restore();
+          }
+        case 'autumn':
+          // Tudo um pouco alaranjado e folhas laranja e vermelhas caindo.
+          canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0x21EA7828));
+          const leaves = [Color(0xE6EA580C), Color(0xD9DC2626), Color(0xE6F59E0B)];
+          for (var i = 0; i < 14; i++) {
+            final k = (t * 2.2 + _r(i + 400)) % 1;
+            canvas.save();
+            canvas.translate((_r(i + 420) + k * 0.35 + sin((k + i) * 6) * 0.04) % 1 * w, k * h * 1.1 - h * 0.05);
+            canvas.rotate(k * 12 + i);
+            canvas.drawOval(Rect.fromCenter(center: Offset.zero, width: w * 0.014, height: w * 0.007), Paint()..color = leaves[i % 3]);
+            canvas.restore();
+          }
+        case 'winter':
+          // Tudo mais frio (azulado), geada no chão e neve fina caindo.
+          canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0x29C8E1FF));
+          final frost = Rect.fromLTWH(0, h * 0.7, w, h * 0.3);
+          canvas.drawRect(frost, Paint()..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x00FFFFFF), Color(0x59FFFFFF)]).createShader(frost));
+          final flake = Paint()..color = const Color(0xD9FFFFFF);
+          for (var i = 0; i < 30; i++) {
+            final k = (t * 1.6 + _r(i + 500)) % 1;
+            canvas.drawCircle(Offset((_r(i + 520) + sin(k * 6 + i) * 0.02 + 1) % 1 * w, k * h), w * (0.0025 + 0.002 * _r(i + 540)), flake);
           }
         case 'fireflies':
           for (var i = 0; i < 10; i++) {

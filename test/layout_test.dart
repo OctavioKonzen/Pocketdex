@@ -685,6 +685,9 @@ final Map<String, Future<void> Function(WidgetTester)> actions = {
   },
   'Battle Factory (créditos)': (tester) async {
     expect(find.byKey(const ValueKey('factory-credits')), findsOneWidget);
+    // Antes de os créditos subirem, os fogos de artifício.
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byKey(const ValueKey('credits-fireworks')), findsOneWidget);
     // Em pé o menu fica estreito (o Pokelike é deitado): toca direto no botão.
     tester.widget<InkWell>(find.descendant(of: find.byKey(const ValueKey('credits-skip')), matching: find.byType(InkWell)).first).onTap!();
     for (var i = 0; i < 6; i++) {
