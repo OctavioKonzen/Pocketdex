@@ -106,6 +106,13 @@ class PokemonSprite extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final sprite = _sprite(context);
+    // O brilho do shiny em todo lugar (Pokédex, time, PC); na batalha ele já tem o brilho da entrada.
+    if (!shiny || battle || silhouette != null) return sprite;
+    return Stack(fit: StackFit.passthrough, children: [sprite, const Positioned.fill(child: IgnorePointer(child: ShinySparkle()))]);
+  }
+
+  Widget _sprite(BuildContext context) {
     // Se ele se mexe vem das Configurações; parado, fica no primeiro quadro do
     // mesmo GIF. Silhueta (jogo "Quem é esse Pokémon?")
     // é o sprite parado de sempre.
@@ -768,4 +775,82 @@ class _CrystalPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_CrystalPainter old) => old.image != image || old.dst != dst || old.color != color;
+}
+
+/// O brilho do shiny: estrelinhas de 4 pontas (pixel) piscando em volta dele. Igual ao site (ShinySparkle, index.css).
+class ShinySparkle extends StatefulWidget {
+  const ShinySparkle({super.key});
+
+  @override
+  State<ShinySparkle> createState() => _ShinySparkleState();
+}
+
+class _ShinySparkleState extends State<ShinySparkle> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2400));
+
+  @override
+  void initState() {
+    super.initState();
+    if (AppSettings.instance.battleAnims) _c.repeat();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        key: const ValueKey('shiny-sparkle'),
+        animation: _c,
+        builder: (context, _) => CustomPaint(painter: _SparklePainter(_c.isAnimating ? _c.value : null)),
+      );
+}
+
+class _SparklePainter extends CustomPainter {
+  _SparklePainter(this.t);
+
+  /// 0 a 1 (uma volta a cada 2,4 s); null: parado (animações desligadas).
+  final double? t;
+  static const _sparks = [(0.18, 0.2, 0.0), (0.8, 0.3, 0.8), (0.62, 0.78, 1.6)];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final big = (size.shortestSide * 0.22).clamp(6.0, 14.0);
+    for (final (x, y, delay) in _sparks) {
+      final tt = t;
+      double s;
+      double rot = 0;
+      if (tt == null) {
+        s = 0.7;
+      } else {
+        // Igual ao @keyframes shiny-spark: cresce até 20% da volta, some até 40% e fica apagada.
+        final p = ((tt * 2.4 - delay) % 2.4 + 2.4) % 2.4 / 2.4;
+        s = p < 0.2 ? p / 0.2 : p < 0.4 ? 1 - (p - 0.2) / 0.2 : 0;
+        rot = (p < 0.2 ? p / 0.2 : p < 0.4 ? 1 - (p - 0.2) / 0.2 : 0) * pi / 4;
+      }
+      if (s <= 0) continue;
+      final r = big * s / 2;
+      canvas.save();
+      canvas.translate(size.width * x, size.height * y);
+      canvas.rotate(rot);
+      final path = Path()
+        ..moveTo(0, -r)
+        ..lineTo(r * 0.24, -r * 0.24)
+        ..lineTo(r, 0)
+        ..lineTo(r * 0.24, r * 0.24)
+        ..lineTo(0, r)
+        ..lineTo(-r * 0.24, r * 0.24)
+        ..lineTo(-r, 0)
+        ..lineTo(-r * 0.24, -r * 0.24)
+        ..close();
+      canvas.drawPath(path, Paint()..color = const Color(0xAAFDE047)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2));
+      canvas.drawPath(path, Paint()..color = const Color(0xFFFFFFFF));
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(_SparklePainter old) => old.t != t;
 }
