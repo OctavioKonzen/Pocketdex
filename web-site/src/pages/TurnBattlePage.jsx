@@ -774,14 +774,23 @@ function TeraCrown({ color }) {
  */
 /** O Cherrim no sol forte abre as pétalas (Flower Gift, a forma Sunshine; só o sprite muda). Igual ao app. */
 export const spriteVariant = (id, weather) => (id === 421 && weather === 'sun' ? 'sunshine' : '')
-const PortSprite = forwardRef(function PortSprite({ mon, id, back, dmax, tera = '', fainted, variant = '', shade = 0, feet = 1 }, ref) {
+/** O Pokémon reage ao clima (como a prévia aprovada): na chuva, mais frio e com gotas escorrendo; na neve/granizo, o
+ * contorno branco e flocos presos; no sol forte, mais claro e com um brilho quente; na areia, amarelado. Igual ao app. */
+const WEATHER_LOOK = {
+  rain: 'saturate(0.85) brightness(0.92) hue-rotate(-8deg)',
+  snow: 'drop-shadow(0 -1px 0 #fff) drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) brightness(1.03)',
+  hail: 'drop-shadow(0 -1px 0 #fff) drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) brightness(1.03)',
+  sun: 'brightness(1.08) saturate(1.1) drop-shadow(0 0 6px rgba(255, 210, 90, 0.9)) drop-shadow(0 0 14px rgba(255, 170, 40, 0.5))',
+  sand: 'sepia(0.25) brightness(0.97)',
+}
+const PortSprite = forwardRef(function PortSprite({ mon, id, back, dmax, tera = '', fainted, variant = '', shade = 0, feet = 1, weather = '' }, ref) {
   const [failed, setFailed] = useState(false)
   const kind = back ? (mon.shiny ? 'back-shiny' : 'back') : mon.shiny ? 'shiny' : 'front'
   // O Alfa: maior e com o brilho vermelho (como em Legends: Arceus). Igual ao app.
   const glow = dmax ? 'drop-shadow(0 0 6px #e11d48) drop-shadow(0 0 2px #e11d48)' : tera ? `drop-shadow(0 0 6px ${typeColor(tera)}) drop-shadow(0 0 2px #fff)` : mon.alpha ? ALPHA_STYLE.filter : mon.totem ? TOTEM_STYLE.filter : mon.shadow ? SHADOW_STYLE.filter : undefined
   return (
     <div className={`h-full w-full origin-bottom transition-all duration-500 ${fainted ? 'translate-y-[30%] opacity-0' : ''}`} style={dmax ? { transform: 'scale(1.3)', transition: 'transform 1.2s cubic-bezier(.3,1.5,.5,1)' } : mon.alpha ? { transform: ALPHA_STYLE.transform } : mon.totem ? { transform: TOTEM_STYLE.transform } : undefined} data-alpha={mon.alpha ? '' : undefined} data-totem={mon.totem ? '' : undefined}>
-      <div ref={ref} className="relative isolate h-full w-full" style={{ filter: glow }} data-tera={tera || undefined}>
+      <div ref={ref} className="relative isolate h-full w-full" style={{ filter: [glow, WEATHER_LOOK[weather]].filter(Boolean).join(' ') || undefined }} data-tera={tera || undefined} data-weather-look={WEATHER_LOOK[weather] ? weather : undefined}>
         {failed ? (
           <Sprite path={mon.shiny ? shinyPath(`pokemon/${id}${variant ? `-${variant}` : ''}.png`) : `pokemon/${id}${variant ? `-${variant}` : ''}.png`} fill={0.95} align="bottom" back={back} battle alt={mon.name} />
         ) : (
@@ -793,6 +802,11 @@ const PortSprite = forwardRef(function PortSprite({ mon, id, back, dmax, tera = 
                 className="pixelated pointer-events-none absolute inset-0 h-full w-full" style={{ filter: 'brightness(0)', opacity: shade, transform: 'scaleY(-0.22)', transformOrigin: `50% ${feet * 100}%`, zIndex: -1 }} />
             )}
             <img key={variant} src={spriteUrl(`animated/${kind}/${id}${variant ? `-${variant}` : ''}.gif`)} alt={mon.name} draggable={false} onError={() => setFailed(true)} className="pixelated pointer-events-none relative h-full w-full" data-testid="port-sprite" />
+            {/* As gotas escorrendo (chuva) ou os flocos presos (neve), só em cima do corpo (a máscara é o próprio desenho). */}
+            {(weather === 'rain' || weather === 'snow' || weather === 'hail') && (
+              <div aria-hidden="true" className={`pointer-events-none absolute inset-0 ${weather === 'rain' ? 'mon-rain' : 'mon-snow'}`}
+                style={{ WebkitMask: `url(${spriteUrl(`animated/${kind}/${id}${variant ? `-${variant}` : ''}.gif`)}) center / 100% 100%`, mask: `url(${spriteUrl(`animated/${kind}/${id}${variant ? `-${variant}` : ''}.gif`)}) center / 100% 100%` }} />
+            )}
           </>
         )}
       </div>
@@ -1974,7 +1988,7 @@ waiting && !locked && (menu === 'fight' || menu === 'rotate') ? <MenuButton onCl
               <div className="absolute" style={{ left: pct(spot.box.left, W0), top: pct(spot.box.top, H0), width: pct(spot.box.w, W0), height: pct(spot.box.h, H0) }} data-testid={`port-${side === 1 ? 'foe' : 'me'}`}>
                 <div className={`poke-${poke[side] || 'shown'} h-full w-full${side === 1 && reveal ? ' wild-reveal' : ''}`}>
                   <PortSprite ref={sprites[side]} mon={mon} id={id} back={side === 0} dmax={shown.dmax[side]} tera={shown.tera[side]} fainted={shown.fainted[side]} variant={spriteVariant(id, shown.weather) || (id === mon.id ? mon.variant ?? "" : "")}
-                    shade={shadowAlpha(scene, shown.weather)} feet={Math.min(1, Math.max(0, ((spot.ground ?? spot.y) - spot.box.top) / spot.box.h))} />
+                    shade={shadowAlpha(scene, shown.weather)} weather={shown.weather} feet={Math.min(1, Math.max(0, ((spot.ground ?? spot.y) - spot.box.top) / spot.box.h))} />
                 </div>
                 {extras}
               </div>

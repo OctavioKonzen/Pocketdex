@@ -2968,6 +2968,7 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
                                     fainted: _fainted[side],
                                     // O Cherrim no sol forte abre as pétalas. Igual ao site.
                                     variant: _spriteVariant(_form[side] ?? (side == 1 ? foe : me).id, side == 1 ? foe : me),
+                                    weather: _weather,
                                     fallback: _Sprite(key: _sprites[side], mon: side == 1 ? foe : me, id: _form[side] ?? (side == 1 ? foe : me).id, dmax: _dmax[side], tera: _tera[side], back: side == 0, fainted: _fainted[side], variant: _spriteVariant(_form[side] ?? (side == 1 ? foe : me).id, side == 1 ? foe : me)),
                                   ),
                                 ),
@@ -4190,9 +4191,12 @@ class _TrainerSlide extends StatelessWidget {
 }
 
 class _PortSprite extends StatelessWidget {
-  const _PortSprite({required this.mon, required this.id, required this.back, required this.dmax, required this.tera, required this.fainted, required this.fallback, this.variant = ''});
+  const _PortSprite({required this.mon, required this.id, required this.back, required this.dmax, required this.tera, required this.fainted, required this.fallback, this.variant = '', this.weather = ''});
   final BattleMon mon;
   final String variant;
+
+  /// O clima (o Pokémon reage: na chuva, mais frio e com gotas; na neve, o contorno branco e flocos; no sol, o brilho).
+  final String weather;
   final int id;
   final bool back, dmax, fainted;
   final String tera;
@@ -4216,6 +4220,7 @@ class _PortSprite extends StatelessWidget {
       gaplessPlayback: true,
       errorBuilder: (context, error, stack) => fallback,
     );
+    img = weatherLook(img, weather);
     if (glow != null) {
       img = Stack(fit: StackFit.expand, children: [
         ImageFiltered(imageFilter: ImageFilter.blur(sigmaX: 4, sigmaY: 4), child: ColorFiltered(colorFilter: ColorFilter.mode(glow, BlendMode.srcIn), child: img)),
@@ -4238,6 +4243,102 @@ class _PortSprite extends StatelessWidget {
       ),
     );
   }
+}
+
+/// O Pokémon reage ao clima (como a prévia aprovada): na chuva, mais frio e com gotas escorrendo; na neve/granizo, o
+/// contorno branco e flocos presos; no sol forte, mais claro e com um brilho quente; na areia, amarelado. Igual ao site.
+Widget weatherLook(Widget img, String weather) {
+  // Um grupo isolado: as gotas e os flocos só aparecem em cima do corpo (srcATop).
+  // (0,99: com 0,999 o Flutter arredonda para 255 e não cria a camada; sem ela, as gotas cairiam no cenário também.)
+  Widget masked(Widget base, String kind) => Opacity(
+        opacity: 0.99,
+        child: Stack(fit: StackFit.expand, children: [base, IgnorePointer(child: _WeatherOnMon(kind: kind))]),
+      );
+  switch (weather) {
+    case 'rain':
+      return masked(
+          ColorFiltered(
+              key: const ValueKey('mon-rain'),
+              colorFilter: const ColorFilter.matrix([0.82, 0, 0.04, 0, 0, 0, 0.86, 0.04, 0, 0, 0.02, 0.04, 0.96, 0, 4, 0, 0, 0, 1, 0]),
+              child: img),
+          'rain');
+    case 'snow' || 'hail':
+      Widget rim(Offset o) => Transform.translate(offset: o, child: ColorFiltered(colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn), child: img));
+      return masked(
+          Stack(key: const ValueKey('mon-snow'), fit: StackFit.expand, children: [rim(const Offset(0, -1)), rim(const Offset(1, 0)), rim(const Offset(-1, 0)), img]),
+          'snow');
+    case 'sun':
+      return Stack(key: const ValueKey('mon-sun'), fit: StackFit.expand, children: [
+        ImageFiltered(
+            imageFilter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+            child: ColorFiltered(colorFilter: const ColorFilter.mode(Color(0xB3FFC850), BlendMode.srcIn), child: img)),
+        ColorFiltered(colorFilter: const ColorFilter.matrix([1.1, 0, 0, 0, 6, 0, 1.08, 0, 0, 4, 0, 0, 1.02, 0, 0, 0, 0, 0, 1, 0]), child: img),
+      ]);
+    case 'sand':
+      return ColorFiltered(
+          key: const ValueKey('mon-sand'),
+          colorFilter: const ColorFilter.matrix([0.9, 0.1, 0.03, 0, 0, 0.06, 0.92, 0.03, 0, 0, 0.05, 0.08, 0.8, 0, 0, 0, 0, 0, 1, 0]),
+          child: img);
+  }
+  return img;
+}
+
+/// As gotas que escorrem (chuva) ou os flocos presos (neve), desenhados só em cima do corpo (srcATop).
+class _WeatherOnMon extends StatefulWidget {
+  const _WeatherOnMon({required this.kind});
+  final String kind;
+
+  @override
+  State<_WeatherOnMon> createState() => _WeatherOnMonState();
+}
+
+class _WeatherOnMonState extends State<_WeatherOnMon> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: _c,
+        builder: (context, _) => CustomPaint(painter: _WeatherOnMonPainter(widget.kind, widget.kind == 'rain' ? _c.value : 0), size: Size.infinite),
+      );
+}
+
+class _WeatherOnMonPainter extends CustomPainter {
+  _WeatherOnMonPainter(this.kind, this.t);
+  final String kind;
+  final double t;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (kind == 'rain') {
+      final p = Paint()
+        ..color = const Color(0x8CC8E6FF)
+        ..strokeWidth = size.width / 110
+        ..blendMode = BlendMode.srcATop;
+      final gap = size.width / 7;
+      final shift = t * gap * 2;
+      for (var x = -size.height * 0.2; x < size.width + gap; x += gap) {
+        for (var y = -gap * 2 + shift; y < size.height; y += gap * 2) {
+          canvas.drawLine(Offset(x + y * 0.18, y), Offset(x + (y + gap * 0.8) * 0.18, y + gap * 0.8), p);
+        }
+      }
+    } else {
+      final p = Paint()
+        ..color = Colors.white
+        ..blendMode = BlendMode.srcATop;
+      for (final (x, y) in const [(0.35, 0.22), (0.55, 0.45), (0.7, 0.2), (0.45, 0.7), (0.8, 0.6), (0.25, 0.5)]) {
+        canvas.drawCircle(Offset(size.width * x, size.height * y), size.width / 70, p);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _WeatherOnMonPainter old) => old.t != t || old.kind != kind;
 }
 
 class _Sprite extends StatefulWidget {
