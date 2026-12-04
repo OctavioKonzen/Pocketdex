@@ -1,0 +1,1845 @@
+POCKETDEX — OS EVENTOS DE CADA CIDADE, EM TODAS AS REGIÕES
+========================================================================
+
+TODA CIDADE TEM (o sorteio de cada caminho: Comum 64% · Raro 25% · Épico 10% · Lendário 1%):
+  COMUM ... 🛒 Poké Mart (uso único) · 🏥 Centro Pokémon (uso único) · 🧢 Treinador · 🌿 Pokémon selvagem · ❓ Evento
+  RARO .... 💪 Treinador forte · 🔁 Troca · 🧳 Comerciante viajante (uso único) · 🎪 Missão da Funfest
+  ÉPICO ... 🏆 Torneio relâmpago (1× por região) · 🎀 Concurso Pokémon · ❔ Ovo misterioso (em ~30% das cidades)
+  SEMPRE .. 🦴 Laboratório, quando você tem um fóssil (até reviver)
+  (Lendário: nenhum na cidade; cai para Épico.)
+
+ABAIXO: O QUE É SÓ DAQUELA CIDADE (entra no sorteio como RARO, ou aparece sempre, até ser usado):
+  🏡 Creche · 🔁 Troca do morador · 🏬 Loja de departamentos · 🎰 Game Corner · 🧓 Casa do tutor (RAROS)
+  🎁 Presente da cidade (SEMPRE, até pegar)
+  🕳️ Lugares para entrar (nas bifurcações da cidade, dez andares e um chefe) · ⛴️ Balsa (portos e ilhas, com o S.S. Ticket)
+  🎒 Ao chegar: itens-chave que a cidade dá
+
+
+########################################################################
+KANTO — Red/Blue
+########################################################################
+
+► Pewter City (cidade de montanha)
+  ROTA    🛤️ Route 1 · Route 2 (mato)
+  ROTA    🕳️ Viridian Forest (lugar do caminho)
+  RARO    🔁 Troca do morador: ele quer Abra e dá Mr Mime
+  LUGAR   🕳️ Pewter Museum
+  PRÊMIO  🦴 Vencendo Pewter Museum: um fóssil revivido (Omanyte, Kabuto, Aerodactyl)
+
+► Cerulean City (cidade sobre a água)
+  ROTA    🛤️ Route 3 · Route 4 (montanha)
+  ROTA    🕳️ Mt. Moon (lugar do caminho)
+  RARO    🔁 Troca do morador: ele quer Poliwhirl e dá Jynx
+  LUGAR   🕳️ Nugget Bridge
+  CHEGADA 🎒 Ganha S.S. Ticket
+  CHEGADA 🎒 Ganha Bicycle
+
+► Vermilion City (porto)
+  ROTA    🛤️ Route 5 · Route 6 (mato)
+  ROTA    🕳️ Underground Path (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  RARO    🏡 Creche
+  RARO    🔁 Troca do morador: ele quer Spearow e dá Farfetchd
+  LUGAR   🕳️ S.S. Anne
+  LUGAR   🕳️ Vermilion Harbor
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+  CHEGADA 🎒 Ganha Old Rod
+
+► Celadon City (metrópole)
+  ROTA    🛤️ Route 9 · Rock Tunnel (caverna)
+  CHAVE   🔑 Rocket Hideout pede Silph Scope
+  CHAVE   🔑 Pok Mon Tower pede Poké Flute
+  RARO    🏬 Celadon Department Store: Fire Stone, Water Stone, Thunder Stone, Leaf Stone, Moon Stone, Hp Up, Protein, Iron, Calcium, Carbos, Tm Ice Beam, Tm Thunderbolt ...
+  RARO    🎰 Rocket Game Corner: prêmios Abra (18 fichas), Clefairy (50 fichas), Nidorina (120 fichas), Nidorino (120 fichas), Dratini (280 fichas), Scyther (550 fichas), Pinsir (550 fichas), Porygon (1000 fichas)
+  SEMPRE  🎁 Presente: Eevee
+  LUGAR   🕳️ Rocket Hideout
+  LUGAR   🕳️ Pokémon Tower (precisa de Silph Scope)
+
+► Fuchsia City (vila pequena)
+  ROTA    🛤️ Route 12 · Route 15 (mato)
+  ROTA    🎣 Pesca e Surf (mar)
+  ROTA    🚲 Ciclovia: a Bicicleta vale 2 andares
+  ROTA    💤 Snorlax dormindo no caminho (precisa de Poké Flute)
+  ROTA    🦒 Safari Zone
+  RARO    🔁 Troca do morador: ele quer Slowbro e dá Lickitung
+  LUGAR   🕳️ Fuchsia Beach
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  CHEGADA 🎒 Ganha Good Rod
+  CHEGADA 🎒 Ganha Super Rod
+
+► Saffron City (metrópole)
+  ROTA    🛤️ Route 7 · Route 8 (cidade)
+  ROTA    🕳️ Power Plant (lugar do caminho)
+  LENDA   🐉 Zapdos em Power Plant
+  SEMPRE  🎁 Presente: Lapras — depois de Silph Co 
+  SEMPRE  🎁 Presente: Hitmonlee ou Hitmonchan — depois de Fighting Dojo
+  LUGAR   🕳️ Silph Co.
+  LUGAR   🕳️ Fighting Dojo
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  PRÊMIO  🏅 Vencendo Silph Co : Master Ball
+
+► Cinnabar Island (cidade de vulcão)
+  ROTA    🛤️ Route 19 · Route 20 (mar)
+  ROTA    🕳️ Seafoam Islands (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  LENDA   🐉 Articuno em Seafoam Islands
+  RARO    🔁 Troca do morador: ele quer Venonat e dá Tangela
+  LUGAR   🕳️ Pokémon Mansion
+  LUGAR   🕳️ Cinnabar Lab
+  LUGAR   🕳️ Cinnabar Beach
+
+► Indigo Plateau (Liga Pokémon): Elite dos Quatro e Campeão em sequência; sem os eventos de cidade.
+
+########################################################################
+KANTO — Yellow
+########################################################################
+
+► Pewter City (cidade de montanha)
+  ROTA    🛤️ Route 1 · Route 2 (mato)
+  ROTA    🕳️ Viridian Forest (lugar do caminho)
+  RARO    🔁 Troca do morador: ele quer Abra e dá Mr Mime
+  LUGAR   🕳️ Pewter Museum
+  PRÊMIO  🦴 Vencendo Pewter Museum: um fóssil revivido (Omanyte, Kabuto, Aerodactyl)
+
+► Cerulean City (cidade sobre a água)
+  ROTA    🛤️ Route 3 · Route 4 (montanha)
+  ROTA    🕳️ Mt. Moon (lugar do caminho)
+  RARO    🔁 Troca do morador: ele quer Poliwhirl e dá Jynx
+  SEMPRE  🎁 Presente: Bulbasaur
+  SEMPRE  🎁 Presente: Charmander
+  LUGAR   🕳️ Nugget Bridge
+  CHEGADA 🎒 Ganha S.S. Ticket
+  CHEGADA 🎒 Ganha Bicycle
+
+► Vermilion City (porto)
+  ROTA    🛤️ Route 5 · Route 6 (mato)
+  ROTA    🕳️ Underground Path (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  RARO    🏡 Creche
+  RARO    🔁 Troca do morador: ele quer Spearow e dá Farfetchd
+  SEMPRE  🎁 Presente: Squirtle
+  LUGAR   🕳️ S.S. Anne
+  LUGAR   🕳️ Vermilion Harbor
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+  CHEGADA 🎒 Ganha Old Rod
+
+► Celadon City (metrópole)
+  ROTA    🛤️ Route 9 · Rock Tunnel (caverna)
+  CHAVE   🔑 Rocket Hideout pede Silph Scope
+  CHAVE   🔑 Pok Mon Tower pede Poké Flute
+  RARO    🏬 Celadon Department Store: Fire Stone, Water Stone, Thunder Stone, Leaf Stone, Moon Stone, Hp Up, Protein, Iron, Calcium, Carbos, Tm Ice Beam, Tm Thunderbolt ...
+  RARO    🎰 Rocket Game Corner: prêmios Abra (18 fichas), Clefairy (50 fichas), Nidorina (120 fichas), Nidorino (120 fichas), Dratini (280 fichas), Scyther (550 fichas), Pinsir (550 fichas), Porygon (1000 fichas)
+  SEMPRE  🎁 Presente: Eevee
+  LUGAR   🕳️ Rocket Hideout
+  LUGAR   🕳️ Pokémon Tower (precisa de Silph Scope)
+
+► Fuchsia City (vila pequena)
+  ROTA    🛤️ Route 12 · Route 15 (mato)
+  ROTA    🎣 Pesca e Surf (mar)
+  ROTA    🚲 Ciclovia: a Bicicleta vale 2 andares
+  ROTA    💤 Snorlax dormindo no caminho (precisa de Poké Flute)
+  ROTA    🦒 Safari Zone
+  RARO    🔁 Troca do morador: ele quer Golduck e dá Lickitung
+  LUGAR   🕳️ Fuchsia Beach
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  CHEGADA 🎒 Ganha Good Rod
+  CHEGADA 🎒 Ganha Super Rod
+
+► Saffron City (metrópole)
+  ROTA    🛤️ Route 7 · Route 8 (cidade)
+  ROTA    🕳️ Power Plant (lugar do caminho)
+  LENDA   🐉 Zapdos em Power Plant
+  SEMPRE  🎁 Presente: Lapras — depois de Silph Co 
+  SEMPRE  🎁 Presente: Hitmonlee ou Hitmonchan — depois de Fighting Dojo
+  LUGAR   🕳️ Silph Co.
+  LUGAR   🕳️ Fighting Dojo
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  PRÊMIO  🏅 Vencendo Silph Co : Master Ball
+
+► Cinnabar Island (cidade de vulcão)
+  ROTA    🛤️ Route 19 · Route 20 (mar)
+  ROTA    🕳️ Seafoam Islands (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  LENDA   🐉 Articuno em Seafoam Islands
+  RARO    🔁 Troca do morador: ele quer Venonat e dá Tangela
+  LUGAR   🕳️ Pokémon Mansion
+  LUGAR   🕳️ Cinnabar Lab
+  LUGAR   🕳️ Cinnabar Beach
+
+► Indigo Plateau (Liga Pokémon): Elite dos Quatro e Campeão em sequência; sem os eventos de cidade.
+
+########################################################################
+JOHTO — Gold/Silver
+########################################################################
+
+► Violet City (cidade histórica)
+  ROTA    🛤️ Route 29 · Route 30 · Route 31 (mato)
+  ROTA    🕳️ Dark Cave (lugar do caminho)
+  RARO    🔁 Troca do morador: ele quer Bellsprout e dá Onix
+  SEMPRE  🎁 Presente: Togepi (ovo)
+  LUGAR   🕳️ Sprout Tower
+  LUGAR   🕳️ Ruins of Alph
+
+► Azalea Town (vila pequena)
+  ROTA    🛤️ Route 32 · Route 33 (mato)
+  ROTA    🕳️ Union Cave (lugar do caminho)
+  LUGAR   🕳️ Slowpoke Well
+  CHEGADA 🎒 Ganha Old Rod
+
+► Goldenrod City (metrópole)
+  ROTA    🛤️ Route 34 (mato)
+  ROTA    🕳️ Ilex Forest (lugar do caminho)
+  CHAVE   🔑 Gym pede Squirt Bottle
+  RARO    🏡 Creche
+  RARO    🔁 Troca do morador: ele quer Drowzee e dá Machop
+  RARO    🏬 Goldenrod Department Store: Fire Stone, Water Stone, Thunder Stone, Leaf Stone, Hp Up, Protein, Iron, Calcium, Carbos, Tm Dig, Tm Body Slam, Tm Double Edge ...
+  RARO    🎰 Goldenrod Game Corner: prêmios Abra (20 fichas), Ekans (70 fichas), Sandshrew (70 fichas), Dratini (210 fichas)
+  SEMPRE  🎁 Presente: Eevee
+  LUGAR   🕳️ Goldenrod Tunnel
+  LUGAR   🕳️ Radio Tower
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  CHEGADA 🎒 Ganha Bicycle
+  PRÊMIO  🏅 Vencendo Radio Tower: Max Revive
+
+► Ecruteak City (cidade histórica)
+  ROTA    🛤️ Route 35 · Route 36 · Route 37 (mato)
+  ROTA    🕳️ National Park (lugar do caminho)
+  ROTA    💤 Sudowoodo dormindo no caminho (precisa de Squirt Bottle)
+  LUGAR   🕳️ Burned Tower
+  LUGAR   🕳️ Bell Tower
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+
+► Cianwood City (ilha)
+  ROTA    🛤️ Route 40 · Route 41 (mar)
+  ROTA    🕳️ Whirl Islands (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  ROTA    🌊 Cachoeira (Waterfall)
+  SEMPRE  🎁 Presente: Shuckle
+  LUGAR   🕳️ Cianwood Beach
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+
+► Olivine City (porto)
+  ROTA    🛤️ Route 38 · Route 39 (praia)
+  ROTA    🎣 Pesca e Surf (mar)
+  RARO    🔁 Troca do morador: ele quer Krabby e dá Voltorb
+  LUGAR   🕳️ Glitter Lighthouse
+  LUGAR   🕳️ Olivine Beach
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  CHEGADA 🎒 Ganha Good Rod
+  CHEGADA 🎒 Ganha S.S. Ticket
+
+► Mahogany Town (vila pequena)
+  ROTA    🛤️ Route 42 (mato)
+  ROTA    🕳️ Mt. Mortar (lugar do caminho)
+  LUGAR   🕳️ Rocket Hideout
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+
+► Blackthorn City (cidade de montanha)
+  ROTA    🛤️ Route 44 · Ice Path (icecave)
+  ROTA    🕳️ Lake of Rage (lugar do caminho)
+  RARO    🔁 Troca do morador: ele quer Dragonair e dá Dodrio
+  RARO    🧓 Casa do tutor: Move Deleter
+  LUGAR   🕳️ Dragon's Den
+
+► Indigo Plateau (Liga Pokémon): Elite dos Quatro e Campeão em sequência; sem os eventos de cidade.
+
+► Pewter City (cidade de montanha)
+  ROTA    🛤️ Route 1 · Route 2 (mato)
+  ROTA    🕳️ Viridian Forest (lugar do caminho)
+  LUGAR   🕳️ Pewter Museum
+
+► Cerulean City (cidade sobre a água)
+  ROTA    🛤️ Route 3 · Route 4 (montanha)
+  ROTA    🕳️ Mt. Moon (lugar do caminho)
+  LUGAR   🕳️ Nugget Bridge
+
+► Vermilion City (porto)
+  ROTA    🛤️ Route 5 · Route 6 (mato)
+  ROTA    🕳️ Underground Path (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  ROTA    💤 Snorlax dormindo no caminho (precisa de Poké Flute)
+  LUGAR   🕳️ Vermilion Harbor
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+
+► Celadon City (metrópole)
+  ROTA    🛤️ Route 9 · Rock Tunnel (caverna)
+  RARO    🏬 Celadon Department Store: Fire Stone, Water Stone, Thunder Stone, Leaf Stone, Moon Stone, Hp Up, Protein, Iron, Calcium, Carbos, Tm Ice Beam, Tm Thunderbolt ...
+  RARO    🎰 Celadon Game Corner: prêmios Mr Mime (330 fichas), Eevee (660 fichas), Porygon (1000 fichas)
+  LUGAR   🕳️ Celadon Game Corner
+
+► Fuchsia City (vila pequena)
+  ROTA    🛤️ Route 12 · Route 15 (mato)
+  ROTA    🎣 Pesca e Surf (mar)
+  ROTA    🚲 Ciclovia: a Bicicleta vale 2 andares
+  RARO    🧓 Casa do tutor: Move Deleter
+  LUGAR   🕳️ Fuchsia Beach
+  CHEGADA 🎒 Ganha Super Rod
+
+► Saffron City (metrópole)
+  ROTA    🛤️ Route 7 · Route 8 (cidade)
+  ROTA    🕳️ Power Plant (lugar do caminho)
+  LUGAR   🕳️ Silph Co.
+  LUGAR   🕳️ Fighting Dojo
+
+► Seafoam Islands (ilha)
+  ROTA    🛤️ Route 20 (mar)
+  ROTA    🕳️ Seafoam Islands (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  LUGAR   🕳️ Seafoam Beach
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+
+► Viridian City (vila pequena)
+  ROTA    🛤️ Route 21 · Route 1 (praia)
+  ROTA    🎣 Pesca e Surf (mar)
+
+########################################################################
+JOHTO — Crystal
+########################################################################
+
+► Violet City (cidade histórica)
+  ROTA    🛤️ Route 29 · Route 30 · Route 31 (mato)
+  ROTA    🕳️ Dark Cave (lugar do caminho)
+  RARO    🔁 Troca do morador: ele quer Bellsprout e dá Onix
+  SEMPRE  🎁 Presente: Togepi (ovo)
+  LUGAR   🕳️ Sprout Tower
+  LUGAR   🕳️ Ruins of Alph
+
+► Azalea Town (vila pequena)
+  ROTA    🛤️ Route 32 · Route 33 (mato)
+  ROTA    🕳️ Union Cave (lugar do caminho)
+  LUGAR   🕳️ Slowpoke Well
+  CHEGADA 🎒 Ganha Old Rod
+
+► Goldenrod City (metrópole)
+  ROTA    🛤️ Route 34 (mato)
+  ROTA    🕳️ Ilex Forest (lugar do caminho)
+  CHAVE   🔑 Gym pede Squirt Bottle
+  RARO    🏡 Creche
+  RARO    🔁 Troca do morador: ele quer Drowzee e dá Machop
+  RARO    🏬 Goldenrod Department Store: Fire Stone, Water Stone, Thunder Stone, Leaf Stone, Hp Up, Protein, Iron, Calcium, Carbos, Tm Dig, Tm Body Slam, Tm Double Edge ...
+  RARO    🎰 Goldenrod Game Corner: prêmios Abra (20 fichas), Cubone (80 fichas), Wobbuffet (150 fichas)
+  SEMPRE  🎁 Presente: Eevee
+  SEMPRE  🎁 Presente: ovo misterioso: Pichu, Cleffa, Igglybuff, Tyrogue, Smoochum, Elekid, Magby (às vezes shiny)
+  LUGAR   🕳️ Goldenrod Tunnel
+  LUGAR   🕳️ Radio Tower
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  CHEGADA 🎒 Ganha Bicycle
+  PRÊMIO  🏅 Vencendo Radio Tower: Max Revive
+
+► Ecruteak City (cidade histórica)
+  ROTA    🛤️ Route 35 · Route 36 · Route 37 (mato)
+  ROTA    🕳️ National Park (lugar do caminho)
+  ROTA    💤 Sudowoodo dormindo no caminho (precisa de Squirt Bottle)
+  LUGAR   🕳️ Burned Tower
+  LUGAR   🕳️ Bell Tower
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+
+► Cianwood City (ilha)
+  ROTA    🛤️ Route 40 · Route 41 (mar)
+  ROTA    🕳️ Whirl Islands (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  ROTA    🌊 Cachoeira (Waterfall)
+  SEMPRE  🎁 Presente: Shuckle
+  LUGAR   🕳️ Cianwood Beach
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+
+► Olivine City (porto)
+  ROTA    🛤️ Route 38 · Route 39 (praia)
+  ROTA    🎣 Pesca e Surf (mar)
+  RARO    🔁 Troca do morador: ele quer Krabby e dá Voltorb
+  LUGAR   🕳️ Glitter Lighthouse
+  LUGAR   🕳️ Olivine Beach
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  CHEGADA 🎒 Ganha Good Rod
+  CHEGADA 🎒 Ganha S.S. Ticket
+
+► Mahogany Town (vila pequena)
+  ROTA    🛤️ Route 42 (mato)
+  ROTA    🕳️ Mt. Mortar (lugar do caminho)
+  LUGAR   🕳️ Rocket Hideout
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+
+► Blackthorn City (cidade de montanha)
+  ROTA    🛤️ Route 44 · Ice Path (icecave)
+  ROTA    🕳️ Lake of Rage (lugar do caminho)
+  RARO    🔁 Troca do morador: ele quer Dragonair e dá Dodrio
+  RARO    🧓 Casa do tutor: Move Deleter
+  SEMPRE  🎁 Presente: Dratini — depois de Dragon S Den
+  LUGAR   🕳️ Dragon's Den
+
+► Indigo Plateau (Liga Pokémon): Elite dos Quatro e Campeão em sequência; sem os eventos de cidade.
+
+► Pewter City (cidade de montanha)
+  ROTA    🛤️ Route 1 · Route 2 (mato)
+  ROTA    🕳️ Viridian Forest (lugar do caminho)
+  LUGAR   🕳️ Pewter Museum
+
+► Cerulean City (cidade sobre a água)
+  ROTA    🛤️ Route 3 · Route 4 (montanha)
+  ROTA    🕳️ Mt. Moon (lugar do caminho)
+  LUGAR   🕳️ Nugget Bridge
+
+► Vermilion City (porto)
+  ROTA    🛤️ Route 5 · Route 6 (mato)
+  ROTA    🕳️ Underground Path (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  ROTA    💤 Snorlax dormindo no caminho (precisa de Poké Flute)
+  LUGAR   🕳️ Vermilion Harbor
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+
+► Celadon City (metrópole)
+  ROTA    🛤️ Route 9 · Rock Tunnel (caverna)
+  RARO    🏬 Celadon Department Store: Fire Stone, Water Stone, Thunder Stone, Leaf Stone, Moon Stone, Hp Up, Protein, Iron, Calcium, Carbos, Tm Ice Beam, Tm Thunderbolt ...
+  RARO    🎰 Celadon Game Corner: prêmios Mr Mime (330 fichas), Eevee (660 fichas), Porygon (1000 fichas)
+  LUGAR   🕳️ Celadon Game Corner
+
+► Fuchsia City (vila pequena)
+  ROTA    🛤️ Route 12 · Route 15 (mato)
+  ROTA    🎣 Pesca e Surf (mar)
+  ROTA    🚲 Ciclovia: a Bicicleta vale 2 andares
+  RARO    🧓 Casa do tutor: Move Deleter
+  LUGAR   🕳️ Fuchsia Beach
+  CHEGADA 🎒 Ganha Super Rod
+
+► Saffron City (metrópole)
+  ROTA    🛤️ Route 7 · Route 8 (cidade)
+  ROTA    🕳️ Power Plant (lugar do caminho)
+  LUGAR   🕳️ Silph Co.
+  LUGAR   🕳️ Fighting Dojo
+
+► Seafoam Islands (ilha)
+  ROTA    🛤️ Route 20 (mar)
+  ROTA    🕳️ Seafoam Islands (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  LUGAR   🕳️ Seafoam Beach
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+
+► Viridian City (vila pequena)
+  ROTA    🛤️ Route 21 · Route 1 (praia)
+  ROTA    🎣 Pesca e Surf (mar)
+
+########################################################################
+HOENN — Ruby/Sapphire
+########################################################################
+
+► Rustboro City (metrópole)
+  ROTA    🛤️ Route 101 · Route 102 · Route 104 (mato)
+  ROTA    🕳️ Petalburg Woods (lugar do caminho)
+  RARO    🔁 Troca do morador: ele quer Slakoth e dá Makuhita
+  LUGAR   🕳️ Devon Corporation
+  LUGAR   🕳️ Trainers' School
+  PRÊMIO  🦴 Vencendo Devon Corporation: um fóssil revivido (Lileep, Anorith)
+
+► Dewford Town (ilha)
+  ROTA    🛤️ Route 105 · Route 106 (mar)
+  ROTA    🕳️ Granite Cave (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  LUGAR   🕳️ Dewford Beach
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+  CHEGADA 🎒 Ganha Old Rod
+  CHEGADA 🎒 Ganha S.S. Ticket
+
+► Mauville City (metrópole)
+  ROTA    🛤️ Route 109 · Route 110 (praia)
+  ROTA    🕳️ New Mauville (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  ROTA    🚲 Ciclovia: a Bicicleta vale 2 andares
+  RARO    🏡 Creche
+  RARO    🎰 Mauville Game Corner: prêmios Tm Shadow Ball (150 fichas), Tm Psychic (350 fichas), Tm Flamethrower (400 fichas), Tm Thunderbolt (400 fichas), Tm Ice Beam (400 fichas)
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  CHEGADA 🎒 Ganha Bicycle
+  CHEGADA 🎒 Ganha Good Rod
+
+► Lavaridge Town (cidade de vulcão)
+  ROTA    🛤️ Route 111 · Route 112 (montanha)
+  ROTA    🕳️ Fiery Path (lugar do caminho)
+  RARO    🧓 Casa do tutor: Move Reminder e heart-scale
+  SEMPRE  🎁 Presente: Wynaut (ovo)
+  LUGAR   🕳️ Lavaridge Herb Shop
+
+► Petalburg City (vila pequena)
+  ROTA    🛤️ Route 111 · Route 102 (deserto)
+  ROTA    🕳️ Mirage Tower (lugar do caminho)
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+
+► Fortree City (cidade na floresta)
+  ROTA    🛤️ Route 119 (floresta)
+  ROTA    🕳️ Weather Institute (lugar do caminho)
+  RARO    🔁 Troca do morador: ele quer Pikachu e dá Skitty
+  SEMPRE  🎁 Presente: Castform — depois de Weather Institute
+
+► Mossdeep City (ilha)
+  ROTA    🛤️ Route 124 · Route 125 (mar)
+  ROTA    🕳️ Shoal Cave (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (deep)
+  ROTA    🦒 Safari Zone
+  RARO    🧓 Casa do tutor: Move Deleter
+  LUGAR   🕳️ Space Center
+  LUGAR   🕳️ Mossdeep Beach
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  CHEGADA 🎒 Ganha Super Rod
+
+► Sootopolis City (cidade sobre a água)
+  ROTA    🛤️ Route 126 · Route 127 (mar)
+  ROTA    🕳️ Seafloor Cavern (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (cave)
+  ROTA    🌊 Cachoeira (Waterfall)
+  LUGAR   🕳️ Cave of Origin
+
+► Ever Grande City (Liga Pokémon): Elite dos Quatro e Campeão em sequência; sem os eventos de cidade.
+
+########################################################################
+HOENN — Emerald
+########################################################################
+
+► Rustboro City (metrópole)
+  ROTA    🛤️ Route 101 · Route 102 · Route 104 (mato)
+  ROTA    🕳️ Petalburg Woods (lugar do caminho)
+  RARO    🔁 Troca do morador: ele quer Ralts e dá Seedot
+  LUGAR   🕳️ Devon Corporation
+  LUGAR   🕳️ Trainers' School
+  PRÊMIO  🦴 Vencendo Devon Corporation: um fóssil revivido (Lileep, Anorith)
+
+► Dewford Town (ilha)
+  ROTA    🛤️ Route 105 · Route 106 (mar)
+  ROTA    🕳️ Granite Cave (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  LUGAR   🕳️ Dewford Beach
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+  CHEGADA 🎒 Ganha Old Rod
+  CHEGADA 🎒 Ganha S.S. Ticket
+
+► Mauville City (metrópole)
+  ROTA    🛤️ Route 109 · Route 110 (praia)
+  ROTA    🕳️ New Mauville (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  ROTA    🚲 Ciclovia: a Bicicleta vale 2 andares
+  RARO    🏡 Creche
+  RARO    🎰 Mauville Game Corner: prêmios Tm Shadow Ball (150 fichas), Tm Psychic (350 fichas), Tm Flamethrower (400 fichas), Tm Thunderbolt (400 fichas), Tm Ice Beam (400 fichas)
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  CHEGADA 🎒 Ganha Bicycle
+  CHEGADA 🎒 Ganha Good Rod
+
+► Lavaridge Town (cidade de vulcão)
+  ROTA    🛤️ Route 111 · Route 112 (montanha)
+  ROTA    🕳️ Fiery Path (lugar do caminho)
+  RARO    🧓 Casa do tutor: Move Reminder e heart-scale
+  SEMPRE  🎁 Presente: Wynaut (ovo)
+  LUGAR   🕳️ Lavaridge Herb Shop
+
+► Petalburg City (vila pequena)
+  ROTA    🛤️ Route 111 · Route 102 (deserto)
+  ROTA    🕳️ Mirage Tower (lugar do caminho)
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+
+► Fortree City (cidade na floresta)
+  ROTA    🛤️ Route 119 (floresta)
+  ROTA    🕳️ Weather Institute (lugar do caminho)
+  RARO    🔁 Troca do morador: ele quer Volbeat e dá Plusle
+  SEMPRE  🎁 Presente: Castform — depois de Weather Institute
+
+► Mossdeep City (ilha)
+  ROTA    🛤️ Route 124 · Route 125 (mar)
+  ROTA    🕳️ Shoal Cave (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (deep)
+  ROTA    🦒 Safari Zone
+  RARO    🧓 Casa do tutor: Move Deleter
+  SEMPRE  🎁 Presente: Beldum
+  LUGAR   🕳️ Space Center
+  LUGAR   🕳️ Mossdeep Beach
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  CHEGADA 🎒 Ganha Super Rod
+
+► Sootopolis City (cidade sobre a água)
+  ROTA    🛤️ Route 126 · Route 127 (mar)
+  ROTA    🕳️ Seafloor Cavern (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (cave)
+  ROTA    🌊 Cachoeira (Waterfall)
+  LUGAR   🕳️ Cave of Origin
+
+► Ever Grande City (Liga Pokémon): Elite dos Quatro e Campeão em sequência; sem os eventos de cidade.
+
+########################################################################
+KANTO — FireRed/LeafGreen
+########################################################################
+
+► Pewter City (cidade de montanha)
+  ROTA    🛤️ Route 1 · Route 2 (mato)
+  ROTA    🕳️ Viridian Forest (lugar do caminho)
+  RARO    🔁 Troca do morador: ele quer Abra e dá Mr Mime
+  LUGAR   🕳️ Pewter Museum
+  PRÊMIO  🦴 Vencendo Pewter Museum: um fóssil revivido (Omanyte, Kabuto, Aerodactyl)
+
+► Cerulean City (cidade sobre a água)
+  ROTA    🛤️ Route 3 · Route 4 (montanha)
+  ROTA    🕳️ Mt. Moon (lugar do caminho)
+  RARO    🔁 Troca do morador: ele quer Poliwhirl e dá Jynx
+  LUGAR   🕳️ Nugget Bridge
+  CHEGADA 🎒 Ganha S.S. Ticket
+  CHEGADA 🎒 Ganha Bicycle
+
+► Vermilion City (porto)
+  ROTA    🛤️ Route 5 · Route 6 (mato)
+  ROTA    🕳️ Underground Path (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  RARO    🏡 Creche
+  RARO    🔁 Troca do morador: ele quer Spearow e dá Farfetchd
+  LUGAR   🕳️ S.S. Anne
+  LUGAR   🕳️ Vermilion Harbor
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+  CHEGADA 🎒 Ganha Old Rod
+
+► Celadon City (metrópole)
+  ROTA    🛤️ Route 9 · Rock Tunnel (caverna)
+  CHAVE   🔑 Rocket Hideout pede Silph Scope
+  CHAVE   🔑 Pok Mon Tower pede Poké Flute
+  RARO    🏬 Celadon Department Store: Fire Stone, Water Stone, Thunder Stone, Leaf Stone, Moon Stone, Hp Up, Protein, Iron, Calcium, Carbos, Tm Ice Beam, Tm Thunderbolt ...
+  RARO    🎰 Rocket Game Corner: prêmios Abra (18 fichas), Clefairy (50 fichas), Nidorina (120 fichas), Nidorino (120 fichas), Dratini (280 fichas), Scyther (550 fichas), Pinsir (550 fichas), Porygon (1000 fichas)
+  SEMPRE  🎁 Presente: Eevee
+  LUGAR   🕳️ Rocket Hideout
+  LUGAR   🕳️ Pokémon Tower (precisa de Silph Scope)
+
+► Fuchsia City (vila pequena)
+  ROTA    🛤️ Route 12 · Route 15 (mato)
+  ROTA    🎣 Pesca e Surf (mar)
+  ROTA    🚲 Ciclovia: a Bicicleta vale 2 andares
+  ROTA    💤 Snorlax dormindo no caminho (precisa de Poké Flute)
+  ROTA    🦒 Safari Zone
+  RARO    🔁 Troca do morador: ele quer Golduck e dá Lickitung
+  RARO    🧓 Casa do tutor: Move Deleter
+  LUGAR   🕳️ Fuchsia Beach
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  CHEGADA 🎒 Ganha Good Rod
+  CHEGADA 🎒 Ganha Super Rod
+
+► Saffron City (metrópole)
+  ROTA    🛤️ Route 7 · Route 8 (cidade)
+  ROTA    🕳️ Power Plant (lugar do caminho)
+  LENDA   🐉 Zapdos em Power Plant
+  SEMPRE  🎁 Presente: Lapras — depois de Silph Co 
+  SEMPRE  🎁 Presente: Hitmonlee ou Hitmonchan — depois de Fighting Dojo
+  LUGAR   🕳️ Silph Co.
+  LUGAR   🕳️ Fighting Dojo
+  PRÊMIO  🏅 Vencendo Silph Co : Master Ball
+
+► Cinnabar Island (cidade de vulcão)
+  ROTA    🛤️ Route 19 · Route 20 (mar)
+  ROTA    🕳️ Seafoam Islands (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  LENDA   🐉 Articuno em Seafoam Islands
+  RARO    🔁 Troca do morador: ele quer Venonat e dá Tangela
+  LUGAR   🕳️ Pokémon Mansion
+  LUGAR   🕳️ Cinnabar Lab
+  LUGAR   🕳️ Cinnabar Beach
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+
+► Viridian City (vila pequena)
+  ROTA    🛤️ Route 21 · Route 1 (praia)
+  ROTA    🎣 Pesca e Surf (mar)
+
+► Indigo Plateau (Liga Pokémon): Elite dos Quatro e Campeão em sequência; sem os eventos de cidade.
+
+########################################################################
+SINNOH — Diamond/Pearl
+########################################################################
+
+► Oreburgh City (cidade industrial)
+  ROTA    🛤️ Route 201 · Route 202 · Route 203 (mato)
+  ROTA    🕳️ Oreburgh Gate (lugar do caminho)
+  RARO    🔁 Troca do morador: ele quer Machop e dá Abra
+  LUGAR   🕳️ Oreburgh Mining Museum
+  CHEGADA 🎒 Ganha Old Rod
+  PRÊMIO  🦴 Vencendo Oreburgh Mining Museum: um fóssil revivido (Cranidos, Shieldon)
+
+► Eterna City (cidade histórica)
+  ROTA    🛤️ Route 204 · Route 205 (floresta)
+  ROTA    🕳️ Eterna Forest (lugar do caminho)
+  RARO    🔁 Troca do morador: ele quer Buizel e dá Chatot
+  SEMPRE  🎁 Presente: Togepi (ovo)
+  LUGAR   🕳️ Galactic Eterna Building
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  CHEGADA 🎒 Ganha Bicycle
+
+► Hearthome City (metrópole)
+  ROTA    🛤️ Route 206 · Route 207 · Route 208 (mato)
+  ROTA    🕳️ Mt. Coronet (lugar do caminho)
+  ROTA    🚲 Ciclovia: a Bicicleta vale 2 andares
+  SEMPRE  🎁 Presente: Eevee
+  LUGAR   🕳️ Hearthome Contest Hall
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  CHEGADA 🎒 Ganha Good Rod
+
+► Veilstone City (cidade de montanha)
+  ROTA    🛤️ Route 209 · Route 210 · Route 215 (montanha)
+  ROTA    🕳️ Lost Tower (lugar do caminho)
+  RARO    🏡 Creche
+  RARO    🏬 Veilstone Department Store: Hp Up, Protein, Iron, Calcium, Zinc, Carbos, Tm Shadow Ball, Tm Earthquake, Tm Psychic, Tm Energy Ball, Hyper Potion, Max Potion ...
+  RARO    🎰 Veilstone Game Corner: prêmios Tm Dark Pulse (200 fichas), Tm Earthquake (400 fichas), Tm Thunderbolt (400 fichas), Tm Ice Beam (400 fichas), Tm Flamethrower (400 fichas)
+  LUGAR   🕳️ Galactic HQ
+  PRÊMIO  🏅 Vencendo Galactic Hq: Master Ball
+
+► Pastoria City (cidade sobre a água)
+  ROTA    🛤️ Route 213 · Route 214 (pântano)
+  ROTA    🕳️ Ruin Maniac Cave (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  ROTA    🦒 Great Marsh
+  RARO    🧓 Casa do tutor: Move Reminder e heart-scale
+  LUGAR   🕳️ Valor Lakefront
+
+► Canalave City (porto)
+  ROTA    🛤️ Route 218 (mar)
+  ROTA    🕳️ Iron Island (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  RARO    🧓 Casa do tutor: Move Deleter
+  SEMPRE  🎁 Presente: Riolu (ovo) — depois de Iron Island
+  LUGAR   🕳️ Canalave Library
+  LUGAR   🕳️ Canalave Harbor
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  CHEGADA 🎒 Ganha S.S. Ticket
+
+► Snowpoint City (cidade de neve)
+  ROTA    🛤️ Route 216 · Route 217 (neve)
+  ROTA    🕳️ Lake Acuity (lugar do caminho)
+  RARO    🔁 Troca do morador: ele quer Medicham e dá Haunter
+  LUGAR   🕳️ Snowpoint Temple
+  LUGAR   🕳️ Snowpoint Harbor
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+
+► Sunyshore City (porto)
+  ROTA    🛤️ Route 222 (praia)
+  ROTA    🎣 Pesca e Surf (mar)
+  ROTA    🌊 Cachoeira (Waterfall)
+  LUGAR   🕳️ Vista Lighthouse
+  LUGAR   🕳️ Sunyshore Beach
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+  CHEGADA 🎒 Ganha Super Rod
+
+► Pokémon League (Liga Pokémon): Elite dos Quatro e Campeão em sequência; sem os eventos de cidade.
+
+########################################################################
+SINNOH — Platinum
+########################################################################
+
+► Oreburgh City (cidade industrial)
+  ROTA    🛤️ Route 201 · Route 202 · Route 203 (mato)
+  ROTA    🕳️ Oreburgh Gate (lugar do caminho)
+  RARO    🔁 Troca do morador: ele quer Machop e dá Abra
+  LUGAR   🕳️ Oreburgh Mining Museum
+  CHEGADA 🎒 Ganha Old Rod
+  PRÊMIO  🦴 Vencendo Oreburgh Mining Museum: um fóssil revivido (Cranidos, Shieldon)
+
+► Eterna City (cidade histórica)
+  ROTA    🛤️ Route 204 · Route 205 (floresta)
+  ROTA    🕳️ Eterna Forest (lugar do caminho)
+  RARO    🔁 Troca do morador: ele quer Buizel e dá Chatot
+  SEMPRE  🎁 Presente: Togepi (ovo)
+  LUGAR   🕳️ Galactic Eterna Building
+  CHEGADA 🎒 Ganha Bicycle
+
+► Hearthome City (metrópole)
+  ROTA    🛤️ Route 206 · Route 207 · Route 208 (mato)
+  ROTA    🕳️ Mt. Coronet (lugar do caminho)
+  ROTA    🚲 Ciclovia: a Bicicleta vale 2 andares
+  SEMPRE  🎁 Presente: Eevee
+  LUGAR   🕳️ Hearthome Contest Hall
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  CHEGADA 🎒 Ganha Good Rod
+
+► Veilstone City (cidade de montanha)
+  ROTA    🛤️ Route 209 · Route 210 · Route 215 (montanha)
+  ROTA    🕳️ Lost Tower (lugar do caminho)
+  RARO    🏡 Creche
+  RARO    🏬 Veilstone Department Store: Hp Up, Protein, Iron, Calcium, Zinc, Carbos, Tm Shadow Ball, Tm Earthquake, Tm Psychic, Tm Energy Ball, Hyper Potion, Max Potion ...
+  RARO    🎰 Veilstone Game Corner: prêmios Tm Dark Pulse (200 fichas), Tm Earthquake (400 fichas), Tm Thunderbolt (400 fichas), Tm Ice Beam (400 fichas), Tm Flamethrower (400 fichas)
+  LUGAR   🕳️ Galactic HQ
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  PRÊMIO  🏅 Vencendo Galactic Hq: Master Ball
+
+► Pastoria City (cidade sobre a água)
+  ROTA    🛤️ Route 213 · Route 214 (pântano)
+  ROTA    🕳️ Ruin Maniac Cave (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  ROTA    🦒 Great Marsh
+  RARO    🧓 Casa do tutor: Move Reminder e heart-scale
+  LUGAR   🕳️ Valor Lakefront
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+
+► Canalave City (porto)
+  ROTA    🛤️ Route 218 (mar)
+  ROTA    🕳️ Iron Island (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  RARO    🧓 Casa do tutor: Move Deleter
+  SEMPRE  🎁 Presente: Riolu (ovo) — depois de Iron Island
+  LUGAR   🕳️ Canalave Library
+  LUGAR   🕳️ Canalave Harbor
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  CHEGADA 🎒 Ganha S.S. Ticket
+
+► Snowpoint City (cidade de neve)
+  ROTA    🛤️ Route 216 · Route 217 (neve)
+  ROTA    🕳️ Lake Acuity (lugar do caminho)
+  RARO    🔁 Troca do morador: ele quer Medicham e dá Haunter
+  LUGAR   🕳️ Snowpoint Temple
+  LUGAR   🕳️ Snowpoint Harbor
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+
+► Sunyshore City (porto)
+  ROTA    🛤️ Route 222 (praia)
+  ROTA    🎣 Pesca e Surf (mar)
+  ROTA    🌊 Cachoeira (Waterfall)
+  LUGAR   🕳️ Vista Lighthouse
+  LUGAR   🕳️ Sunyshore Beach
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+  CHEGADA 🎒 Ganha Super Rod
+
+► Pokémon League (Liga Pokémon): Elite dos Quatro e Campeão em sequência; sem os eventos de cidade.
+
+########################################################################
+JOHTO — HeartGold/SoulSilver
+########################################################################
+
+► Violet City (cidade histórica)
+  ROTA    🛤️ Route 29 · Route 30 · Route 31 (mato)
+  ROTA    🕳️ Dark Cave (lugar do caminho)
+  RARO    🔁 Troca do morador: ele quer Bellsprout e dá Onix
+  SEMPRE  🎁 Presente: Togepi (ovo)
+  LUGAR   🕳️ Sprout Tower
+  LUGAR   🕳️ Ruins of Alph
+
+► Azalea Town (vila pequena)
+  ROTA    🛤️ Route 32 · Route 33 (mato)
+  ROTA    🕳️ Union Cave (lugar do caminho)
+  LUGAR   🕳️ Slowpoke Well
+  CHEGADA 🎒 Ganha Old Rod
+
+► Goldenrod City (metrópole)
+  ROTA    🛤️ Route 34 (mato)
+  ROTA    🕳️ Ilex Forest (lugar do caminho)
+  CHAVE   🔑 Gym pede Squirt Bottle
+  RARO    🏡 Creche
+  RARO    🔁 Troca do morador: ele quer Drowzee e dá Machop
+  RARO    🏬 Goldenrod Department Store: Fire Stone, Water Stone, Thunder Stone, Leaf Stone, Hp Up, Protein, Iron, Calcium, Carbos, Tm Dig, Tm Body Slam, Tm Double Edge ...
+  RARO    🎰 Goldenrod Game Corner: prêmios Abra (20 fichas), Ekans (70 fichas), Sandshrew (70 fichas), Dratini (210 fichas)
+  SEMPRE  🎁 Presente: Eevee
+  LUGAR   🕳️ Goldenrod Tunnel
+  LUGAR   🕳️ Radio Tower
+  CHEGADA 🎒 Ganha Bicycle
+  PRÊMIO  🏅 Vencendo Radio Tower: Max Revive
+
+► Ecruteak City (cidade histórica)
+  ROTA    🛤️ Route 35 · Route 36 · Route 37 (mato)
+  ROTA    🕳️ National Park (lugar do caminho)
+  ROTA    💤 Sudowoodo dormindo no caminho (precisa de Squirt Bottle)
+  LUGAR   🕳️ Burned Tower
+  LUGAR   🕳️ Bell Tower
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+
+► Cianwood City (ilha)
+  ROTA    🛤️ Route 40 · Route 41 (mar)
+  ROTA    🕳️ Whirl Islands (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  ROTA    🌊 Cachoeira (Waterfall)
+  ROTA    🦒 Safari Zone
+  SEMPRE  🎁 Presente: Shuckle
+  LUGAR   🕳️ Cianwood Beach
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+
+► Olivine City (porto)
+  ROTA    🛤️ Route 38 · Route 39 (praia)
+  ROTA    🎣 Pesca e Surf (mar)
+  RARO    🔁 Troca do morador: ele quer Krabby e dá Voltorb
+  LUGAR   🕳️ Glitter Lighthouse
+  LUGAR   🕳️ Olivine Beach
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  CHEGADA 🎒 Ganha Good Rod
+  CHEGADA 🎒 Ganha S.S. Ticket
+
+► Mahogany Town (vila pequena)
+  ROTA    🛤️ Route 42 (mato)
+  ROTA    🕳️ Mt. Mortar (lugar do caminho)
+  LUGAR   🕳️ Rocket Hideout
+
+► Blackthorn City (cidade de montanha)
+  ROTA    🛤️ Route 44 · Ice Path (icecave)
+  ROTA    🕳️ Lake of Rage (lugar do caminho)
+  RARO    🔁 Troca do morador: ele quer Dragonair e dá Dodrio
+  RARO    🧓 Casa do tutor: Move Deleter e Move Reminder
+  SEMPRE  🎁 Presente: Dratini — depois de Dragon S Den
+  LUGAR   🕳️ Dragon's Den
+
+► Indigo Plateau (Liga Pokémon): Elite dos Quatro e Campeão em sequência; sem os eventos de cidade.
+
+► Pewter City (cidade de montanha)
+  ROTA    🛤️ Route 1 · Route 2 (mato)
+  ROTA    🕳️ Viridian Forest (lugar do caminho)
+  LUGAR   🕳️ Pewter Museum
+  PRÊMIO  🦴 Vencendo Pewter Museum: um fóssil revivido (Omanyte, Kabuto, Aerodactyl)
+
+► Cerulean City (cidade sobre a água)
+  ROTA    🛤️ Route 3 · Route 4 (montanha)
+  ROTA    🕳️ Mt. Moon (lugar do caminho)
+  LUGAR   🕳️ Nugget Bridge
+
+► Vermilion City (porto)
+  ROTA    🛤️ Route 5 · Route 6 (mato)
+  ROTA    🕳️ Underground Path (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  ROTA    💤 Snorlax dormindo no caminho (precisa de Poké Flute)
+  LUGAR   🕳️ Vermilion Harbor
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+
+► Celadon City (metrópole)
+  ROTA    🛤️ Route 9 · Rock Tunnel (caverna)
+  RARO    🏬 Celadon Department Store: Fire Stone, Water Stone, Thunder Stone, Leaf Stone, Moon Stone, Hp Up, Protein, Iron, Calcium, Carbos, Tm Ice Beam, Tm Thunderbolt ...
+  LUGAR   🕳️ Celadon Game Corner
+
+► Fuchsia City (vila pequena)
+  ROTA    🛤️ Route 12 · Route 15 (mato)
+  ROTA    🎣 Pesca e Surf (mar)
+  ROTA    🚲 Ciclovia: a Bicicleta vale 2 andares
+  RARO    🧓 Casa do tutor: Move Deleter
+  LUGAR   🕳️ Fuchsia Beach
+  CHEGADA 🎒 Ganha Super Rod
+
+► Saffron City (metrópole)
+  ROTA    🛤️ Route 7 · Route 8 (cidade)
+  ROTA    🕳️ Power Plant (lugar do caminho)
+  LENDA   🐉 Zapdos em Power Plant
+  LUGAR   🕳️ Silph Co.
+  LUGAR   🕳️ Fighting Dojo
+
+► Seafoam Islands (ilha)
+  ROTA    🛤️ Route 20 (mar)
+  ROTA    🕳️ Seafoam Islands (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  LENDA   🐉 Articuno em Seafoam Islands
+  LUGAR   🕳️ Seafoam Beach
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+
+► Viridian City (vila pequena)
+  ROTA    🛤️ Route 21 · Route 1 (praia)
+  ROTA    🎣 Pesca e Surf (mar)
+
+########################################################################
+UNOVA — Black/White
+########################################################################
+
+► Striaton City (vila pequena)
+  ROTA    🛤️ Route 1 · Route 2 (mato)
+  ROTA    🕳️ Dreamyard (lugar do caminho)
+
+► Nacrene City (cidade industrial)
+  ROTA    🛤️ Route 3 (mato)
+  ROTA    🕳️ Wellspring Cave (lugar do caminho)
+  RARO    🏡 Creche
+  RARO    🔁 Troca do morador: ele quer Cottonee e dá Petilil
+  LUGAR   🕳️ Nacrene Museum
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  PRÊMIO  🦴 Vencendo Nacrene Museum: um fóssil revivido (Tirtouga, Archen)
+
+► Castelia City (metrópole)
+  ROTA    🛤️ Pinwheel Forest · Skyarrow Bridge (floresta)
+  ROTA    🕳️ Pinwheel Forest (lugar do caminho)
+  LUGAR   🕳️ Castelia Sewers
+  LUGAR   🕳️ Castelia Pier
+  CHEGADA 🎒 Ganha Old Rod
+  CHEGADA 🎒 Ganha S.S. Ticket
+
+► Nimbasa City (metrópole)
+  ROTA    🛤️ Route 4 (deserto)
+  ROTA    🕳️ Relic Castle (lugar do caminho)
+  LUGAR   🕳️ Battle Subway
+  LUGAR   🕳️ Nimbasa Amusement Park
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  CHEGADA 🎒 Ganha Bicycle
+
+► Driftveil City (porto)
+  ROTA    🛤️ Route 5 · Driftveil Drawbridge (mato)
+  RARO    🔁 Troca do morador: ele quer Minccino e dá Basculin Red Striped
+  LUGAR   🕳️ Cold Storage
+  LUGAR   🕳️ Driftveil Market
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  CHEGADA 🎒 Ganha Good Rod
+
+► Mistralton City (cidade de montanha)
+  ROTA    🛤️ Route 6 (montanha)
+  ROTA    🕳️ Chargestone Cave (lugar do caminho)
+  RARO    🧓 Casa do tutor: Move Deleter e Move Reminder
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+
+► Icirrus City (cidade de neve)
+  ROTA    🛤️ Route 7 (neve)
+  ROTA    🕳️ Twist Mountain (lugar do caminho)
+  RARO    🔁 Troca do morador: ele quer Boldore e dá Emolga
+  LUGAR   🕳️ Dragonspiral Tower
+
+► Opelucid City (cidade histórica)
+  ROTA    🛤️ Route 8 · Route 9 (pântano)
+  ROTA    🕳️ Moor of Icirrus (lugar do caminho)
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+
+► Pokémon League (Liga Pokémon): Elite dos Quatro e Campeão em sequência; sem os eventos de cidade.
+
+########################################################################
+UNOVA — Black 2/White 2
+########################################################################
+
+► Aspertia City (vila pequena)
+  ROTA    🛤️ Route 19 (mato)
+  ROTA    🕳️ Floccesy Ranch (lugar do caminho)
+
+► Virbank City (cidade industrial)
+  ROTA    🛤️ Route 20 (mato)
+  LUGAR   🕳️ Virbank Complex
+  LUGAR   🕳️ Pokéstar Studios
+
+► Castelia City (metrópole)
+  ROTA    🛤️ Pinwheel Forest · Skyarrow Bridge (floresta)
+  ROTA    🕳️ Pinwheel Forest (lugar do caminho)
+  LUGAR   🕳️ Castelia Sewers
+  LUGAR   🕳️ Castelia Pier
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  CHEGADA 🎒 Ganha Old Rod
+  CHEGADA 🎒 Ganha S.S. Ticket
+
+► Nimbasa City (metrópole)
+  ROTA    🛤️ Route 4 (deserto)
+  ROTA    🕳️ Relic Castle (lugar do caminho)
+  LUGAR   🕳️ Battle Subway
+  LUGAR   🕳️ Nimbasa Amusement Park
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  CHEGADA 🎒 Ganha Bicycle
+
+► Driftveil City (porto)
+  ROTA    🛤️ Route 5 · Driftveil Drawbridge (mato)
+  RARO    🔁 Troca do morador: ele quer Minccino e dá Basculin Red Striped
+  SEMPRE  🎁 Presente: Zorua
+  LUGAR   🕳️ Cold Storage
+  LUGAR   🕳️ Driftveil Market
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  CHEGADA 🎒 Ganha Good Rod
+
+► Mistralton City (cidade de montanha)
+  ROTA    🛤️ Route 6 (montanha)
+  ROTA    🕳️ Chargestone Cave (lugar do caminho)
+  RARO    🧓 Casa do tutor: Move Deleter e Move Reminder
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+
+► Opelucid City (cidade histórica)
+  ROTA    🛤️ Route 8 · Route 9 (pântano)
+  ROTA    🕳️ Moor of Icirrus (lugar do caminho)
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+
+► Humilau City (ilha)
+  ROTA    🛤️ Route 21 · Route 22 (praia)
+  ROTA    🕳️ Seaside Cave (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (deep)
+  RARO    🔁 Troca do morador: ele quer Mantine e dá Tangrowth
+  LUGAR   🕳️ Plasma Frigate
+  LUGAR   🕳️ Humilau Beach
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+  CHEGADA 🎒 Ganha Super Rod
+
+► Pokémon League (Liga Pokémon): Elite dos Quatro e Campeão em sequência; sem os eventos de cidade.
+
+########################################################################
+KALOS — X/Y
+########################################################################
+
+► Santalune City (vila pequena)
+  ROTA    🛤️ Route 2 · Santalune Forest (floresta)
+  ROTA    🕳️ Santalune Forest (lugar do caminho)
+
+► Cyllage City (cidade de montanha)
+  ROTA    🛤️ Route 7 · Route 8 (praia)
+  ROTA    🕳️ Connecting Cave (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  RARO    🏡 Creche
+  RARO    🔁 Troca do morador: ele quer Luvdisc e dá Steelix
+  LUGAR   🕳️ Cyllage Beach
+  CHEGADA 🎒 Ganha Bicycle
+  CHEGADA 🎒 Ganha Old Rod
+
+► Shalour City (porto)
+  ROTA    🛤️ Route 10 · Route 11 (praia)
+  ROTA    🕳️ Reflection Cave (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  SEMPRE  🎁 Presente: Lucario — depois de Tower Of Mastery
+  LUGAR   🕳️ Tower of Mastery
+  LUGAR   🕳️ Shalour Beach
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+
+► Coumarine City (porto)
+  ROTA    🛤️ Route 12 (praia)
+  ROTA    🕳️ Glittering Cave (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  LUGAR   🕳️ Coumarine Harbor
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  CHEGADA 🎒 Ganha Good Rod
+  CHEGADA 🎒 Ganha S.S. Ticket
+  PRÊMIO  🦴 Vencendo Glittering Cave: um fóssil revivido (Tyrunt, Amaura)
+
+► Lumiose City (metrópole)
+  ROTA    🛤️ Route 13 (deserto)
+  ROTA    🕳️ Kalos Power Plant (lugar do caminho)
+  RARO    🧓 Casa do tutor: Move Deleter e Move Reminder
+  LUGAR   🕳️ Lysandre Labs
+  LUGAR   🕳️ Prism Tower
+  LUGAR   🕳️ Lumiose Sewers
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+
+► Laverre City (cidade na floresta)
+  ROTA    🛤️ Route 14 (pântano)
+  ROTA    🕳️ Lost Hotel (lugar do caminho)
+  LUGAR   🕳️ Poké Ball Factory
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+
+► Anistar City (cidade histórica)
+  ROTA    🛤️ Route 15 · Route 16 (floresta)
+  ROTA    🕳️ Frost Cavern (lugar do caminho)
+  LUGAR   🕳️ Anistar Sundial
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  CHEGADA 🎒 Ganha Super Rod
+
+► Snowbelle City (cidade de neve)
+  ROTA    🛤️ Route 17 · Route 19 (neve)
+  ROTA    🕳️ Pokémon Village (lugar do caminho)
+  LUGAR   🕳️ Team Flare Secret HQ
+
+► Pokémon League (Liga Pokémon): Elite dos Quatro e Campeão em sequência; sem os eventos de cidade.
+
+########################################################################
+HOENN — Omega Ruby/Alpha Sapphire
+########################################################################
+
+► Rustboro City (metrópole)
+  ROTA    🛤️ Route 101 · Route 102 · Route 104 (mato)
+  ROTA    🕳️ Petalburg Woods (lugar do caminho)
+  RARO    🔁 Troca do morador: ele quer Slakoth e dá Makuhita
+  LUGAR   🕳️ Devon Corporation
+  LUGAR   🕳️ Trainers' School
+  PRÊMIO  🦴 Vencendo Devon Corporation: um fóssil revivido (Lileep, Anorith)
+
+► Dewford Town (ilha)
+  ROTA    🛤️ Route 105 · Route 106 (mar)
+  ROTA    🕳️ Granite Cave (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  LUGAR   🕳️ Dewford Beach
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+  CHEGADA 🎒 Ganha Old Rod
+  CHEGADA 🎒 Ganha S.S. Ticket
+
+► Mauville City (metrópole)
+  ROTA    🛤️ Route 109 · Route 110 (praia)
+  ROTA    🕳️ New Mauville (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  ROTA    🚲 Ciclovia: a Bicicleta vale 2 andares
+  RARO    🏡 Creche
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  CHEGADA 🎒 Ganha Bicycle
+  CHEGADA 🎒 Ganha Good Rod
+
+► Lavaridge Town (cidade de vulcão)
+  ROTA    🛤️ Route 111 · Route 112 (montanha)
+  ROTA    🕳️ Fiery Path (lugar do caminho)
+  RARO    🧓 Casa do tutor: Move Reminder e heart-scale
+  SEMPRE  🎁 Presente: Wynaut (ovo)
+  LUGAR   🕳️ Lavaridge Herb Shop
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+
+► Petalburg City (vila pequena)
+  ROTA    🛤️ Route 111 · Route 102 (deserto)
+  ROTA    🕳️ Mirage Tower (lugar do caminho)
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+
+► Fortree City (cidade na floresta)
+  ROTA    🛤️ Route 119 (floresta)
+  ROTA    🕳️ Weather Institute (lugar do caminho)
+  RARO    🔁 Troca do morador: ele quer Pikachu e dá Skitty
+  SEMPRE  🎁 Presente: Castform — depois de Weather Institute
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+
+► Mossdeep City (ilha)
+  ROTA    🛤️ Route 124 · Route 125 (mar)
+  ROTA    🕳️ Shoal Cave (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (deep)
+  ROTA    🦒 Safari Zone
+  RARO    🧓 Casa do tutor: Move Deleter
+  SEMPRE  🎁 Presente: Beldum
+  LUGAR   🕳️ Space Center
+  LUGAR   🕳️ Mossdeep Beach
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  CHEGADA 🎒 Ganha Super Rod
+
+► Sootopolis City (cidade sobre a água)
+  ROTA    🛤️ Route 126 · Route 127 (mar)
+  ROTA    🕳️ Seafloor Cavern (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (cave)
+  ROTA    🌊 Cachoeira (Waterfall)
+  LUGAR   🕳️ Cave of Origin
+
+► Ever Grande City (Liga Pokémon): Elite dos Quatro e Campeão em sequência; sem os eventos de cidade.
+
+########################################################################
+ALOLA — Sun/Moon
+########################################################################
+
+► Verdant Cavern (ilha)
+  ROTA    🛤️ Route 1 · Route 2 (mato)
+  ROTA    🕳️ Verdant Cavern (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  RARO    🔁 Troca do morador: ele quer Spearow e dá Machop
+  LUGAR   🕳️ Hau'oli Shopping District
+  LUGAR   🕳️ Hau'oli Beach
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+  CHEGADA 🎒 Ganha Bicycle
+
+► Iki Town (ilha)
+  ROTA    🛤️ Route 1 (mato)
+  ROTA    🕳️ Ten Carat Hill (lugar do caminho)
+  LUGAR   🕳️ Iki Town Dais
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+
+► Brooklet Hill (ilha)
+  ROTA    🛤️ Route 5 (mato)
+  ROTA    🕳️ Brooklet Hill (lugar do caminho)
+  RARO    🏡 Creche
+  RARO    🔁 Troca do morador: ele quer Lillipup e dá Bounsweet
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  CHEGADA 🎒 Ganha Old Rod
+
+► Wela Volcano Park (cidade de vulcão)
+  ROTA    🛤️ Route 7 (mato)
+  ROTA    🕳️ Wela Volcano Park (lugar do caminho)
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+
+► Lush Jungle (cidade na floresta)
+  ROTA    🛤️ Route 8 (mato)
+  ROTA    🕳️ Lush Jungle (lugar do caminho)
+
+► Ruins of Life (ilha)
+  ROTA    🛤️ Route 4 · Route 5 (praia)
+  ROTA    🎣 Pesca e Surf (mar)
+  LUGAR   🕳️ Ruins of Life
+  LUGAR   🕳️ Hano Beach
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+
+► Hokulani Observatory (cidade de montanha)
+  ROTA    🛤️ Mount Hokulani (montanha)
+  LUGAR   🕳️ Hokulani Observatory
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+
+► Malie City (cidade histórica)
+  ROTA    🛤️ Route 10 · Route 11 (cidade)
+  ROTA    🕳️ Blush Mountain (lugar do caminho)
+  RARO    🔁 Troca do morador: ele quer Pancham e dá Happiny
+  RARO    🧓 Casa do tutor: Move Deleter e Move Reminder
+  LUGAR   🕳️ Malie Garden
+  LUGAR   🕳️ Malie Library
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  CHEGADA 🎒 Ganha Good Rod
+
+► Vast Poni Canyon (cidade de montanha)
+  ROTA    🛤️ Poni Plains (montanha)
+  ROTA    🕳️ Vast Poni Canyon (lugar do caminho)
+
+► Mount Lanakila (cidade de neve)
+  ROTA    🛤️ Route 17 · Mount Lanakila (neve)
+  ROTA    🕳️ Mount Lanakila (lugar do caminho)
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+
+########################################################################
+ALOLA — Ultra Sun/Ultra Moon
+########################################################################
+
+► Verdant Cavern (ilha)
+  ROTA    🛤️ Route 1 · Route 2 (mato)
+  ROTA    🕳️ Verdant Cavern (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  RARO    🔁 Troca do morador: ele quer Spearow e dá Machop
+  LUGAR   🕳️ Hau'oli Shopping District
+  LUGAR   🕳️ Hau'oli Beach
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+  CHEGADA 🎒 Ganha Bicycle
+
+► Iki Town (ilha)
+  ROTA    🛤️ Route 1 (mato)
+  ROTA    🕳️ Ten Carat Hill (lugar do caminho)
+  LUGAR   🕳️ Iki Town Dais
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+
+► Brooklet Hill (ilha)
+  ROTA    🛤️ Route 5 (mato)
+  ROTA    🕳️ Brooklet Hill (lugar do caminho)
+  RARO    🏡 Creche
+  RARO    🔁 Troca do morador: ele quer Lillipup e dá Bounsweet
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  CHEGADA 🎒 Ganha Old Rod
+
+► Wela Volcano Park (cidade de vulcão)
+  ROTA    🛤️ Route 7 (mato)
+  ROTA    🕳️ Wela Volcano Park (lugar do caminho)
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+
+► Lush Jungle (cidade na floresta)
+  ROTA    🛤️ Route 8 (mato)
+  ROTA    🕳️ Lush Jungle (lugar do caminho)
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+
+► Ruins of Life (ilha)
+  ROTA    🛤️ Route 4 · Route 5 (praia)
+  ROTA    🎣 Pesca e Surf (mar)
+  LUGAR   🕳️ Ruins of Life
+  LUGAR   🕳️ Hano Beach
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+
+► Hokulani Observatory (cidade de montanha)
+  ROTA    🛤️ Mount Hokulani (montanha)
+  LUGAR   🕳️ Hokulani Observatory
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+
+► Malie City (cidade histórica)
+  ROTA    🛤️ Route 10 · Route 11 (cidade)
+  ROTA    🕳️ Blush Mountain (lugar do caminho)
+  RARO    🔁 Troca do morador: ele quer Pancham e dá Happiny
+  RARO    🧓 Casa do tutor: Move Deleter e Move Reminder
+  LUGAR   🕳️ Malie Garden
+  LUGAR   🕳️ Malie Library
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  CHEGADA 🎒 Ganha Good Rod
+
+► Seafolk Village (porto)
+  ROTA    🛤️ Route 15 (mar)
+  ROTA    🎣 Pesca e Surf (mar)
+  RARO    🔁 Troca do morador: ele quer Granbull e dá Steenee
+  LUGAR   🕳️ Seafolk Village Pier
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  CHEGADA 🎒 Ganha S.S. Ticket
+  CHEGADA 🎒 Ganha Super Rod
+
+► Vast Poni Canyon (cidade de montanha)
+  ROTA    🛤️ Poni Plains (montanha)
+  ROTA    🕳️ Vast Poni Canyon (lugar do caminho)
+
+► Mount Lanakila (cidade de neve)
+  ROTA    🛤️ Route 17 · Mount Lanakila (neve)
+  ROTA    🕳️ Mount Lanakila (lugar do caminho)
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+
+########################################################################
+GALAR — Sword/Shield
+########################################################################
+
+► Turffield (cidade de flores)
+  ROTA    🛤️ Route 1 · Wild Area · Route 3 (mato)
+  ROTA    🕳️ Galar Mine (lugar do caminho)
+  LUGAR   🕳️ Turffield Geoglyph
+
+► Hulbury (porto)
+  ROTA    🛤️ Route 4 · Route 5 (mato)
+  ROTA    🕳️ Galar Mine No. 2 (lugar do caminho)
+  RARO    🏡 Creche
+  RARO    🔁 Troca do morador: ele quer Minccino e dá Cottonee
+  SEMPRE  🎁 Presente: Toxel (ovo)
+  LUGAR   🕳️ Hulbury Harbor
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+  CHEGADA 🎒 Ganha Old Rod
+  CHEGADA 🎒 Ganha Bicycle
+  CHEGADA 🎒 Ganha S.S. Ticket
+
+► Motostoke (cidade industrial)
+  ROTA    🛤️ Motostoke Riverbank (mato)
+  ROTA    🕳️ Wild Area (lugar do caminho)
+  RARO    🔁 Troca do morador: ele quer Bunnelby e dá Skwovet
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  CHEGADA 🎒 Ganha Good Rod
+
+► Stow-on-Side (cidade do deserto)
+  ROTA    🛤️ Route 6 (deserto)
+  LUGAR   🕳️ Stow-on-Side Ruins
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  PRÊMIO  🦴 Vencendo Stow On Side Ruins: um fóssil revivido (Dracozolt, Arctozolt, Dracovish, Arctovish)
+
+► Ballonlea (cidade na floresta)
+  ROTA    🛤️ Glimwood Tangle (floresta)
+  ROTA    🕳️ Glimwood Tangle (lugar do caminho)
+
+► Circhester (cidade de neve)
+  ROTA    🛤️ Route 8 (neve)
+  ROTA    🕳️ Route 8 Ruins (lugar do caminho)
+  RARO    🔁 Troca do morador: ele quer Vanillish e dá Throh
+
+► Spikemuth (cidade industrial)
+  ROTA    🛤️ Route 9 (praia)
+  ROTA    🕳️ Route 9 Tunnel (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  LUGAR   🕳️ Spikemuth Back Alley
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  CHEGADA 🎒 Ganha Super Rod
+
+► Hammerlocke (cidade histórica)
+  ROTA    🛤️ Route 9 · Route 10 (cidade)
+  RARO    🔁 Troca do morador: ele quer Toxel e dá Togepi
+  LUGAR   🕳️ Energy Plant
+  LUGAR   🕳️ Hammerlocke Vault
+
+► Wyndon (metrópole)
+  ROTA    🛤️ Route 10 (neve)
+  RARO    🔁 Troca do morador: ele quer Frosmoth e dá Duraludon
+  SEMPRE  🎁 Presente: Type Null
+  LUGAR   🕳️ Rose Tower
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+
+########################################################################
+SINNOH — Brilliant Diamond/Shining Pearl
+########################################################################
+
+► Oreburgh City (cidade industrial)
+  ROTA    🛤️ Route 201 · Route 202 · Route 203 (mato)
+  ROTA    🕳️ Oreburgh Gate (lugar do caminho)
+  RARO    🔁 Troca do morador: ele quer Machop e dá Abra
+  LUGAR   🕳️ Oreburgh Mining Museum
+  CHEGADA 🎒 Ganha Old Rod
+  PRÊMIO  🦴 Vencendo Oreburgh Mining Museum: um fóssil revivido (Cranidos, Shieldon)
+
+► Eterna City (cidade histórica)
+  ROTA    🛤️ Route 204 · Route 205 (floresta)
+  ROTA    🕳️ Eterna Forest (lugar do caminho)
+  RARO    🔁 Troca do morador: ele quer Buizel e dá Chatot
+  SEMPRE  🎁 Presente: Togepi (ovo)
+  LUGAR   🕳️ Galactic Eterna Building
+  CHEGADA 🎒 Ganha Bicycle
+
+► Hearthome City (metrópole)
+  ROTA    🛤️ Route 206 · Route 207 · Route 208 (mato)
+  ROTA    🕳️ Mt. Coronet (lugar do caminho)
+  ROTA    🚲 Ciclovia: a Bicicleta vale 2 andares
+  SEMPRE  🎁 Presente: Eevee
+  LUGAR   🕳️ Hearthome Contest Hall
+  CHEGADA 🎒 Ganha Good Rod
+
+► Veilstone City (cidade de montanha)
+  ROTA    🛤️ Route 209 · Route 210 · Route 215 (montanha)
+  ROTA    🕳️ Lost Tower (lugar do caminho)
+  RARO    🏡 Creche
+  RARO    🏬 Veilstone Department Store: Hp Up, Protein, Iron, Calcium, Zinc, Carbos, Tm Shadow Ball, Tm Earthquake, Tm Psychic, Tm Energy Ball, Hyper Potion, Max Potion ...
+  LUGAR   🕳️ Galactic HQ
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  PRÊMIO  🏅 Vencendo Galactic Hq: Master Ball
+
+► Pastoria City (cidade sobre a água)
+  ROTA    🛤️ Route 213 · Route 214 (pântano)
+  ROTA    🕳️ Ruin Maniac Cave (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  ROTA    🦒 Great Marsh
+  RARO    🧓 Casa do tutor: Move Reminder e heart-scale
+  LUGAR   🕳️ Valor Lakefront
+
+► Canalave City (porto)
+  ROTA    🛤️ Route 218 (mar)
+  ROTA    🕳️ Iron Island (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  RARO    🧓 Casa do tutor: Move Deleter
+  SEMPRE  🎁 Presente: Riolu (ovo) — depois de Iron Island
+  LUGAR   🕳️ Canalave Library
+  LUGAR   🕳️ Canalave Harbor
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  CHEGADA 🎒 Ganha S.S. Ticket
+
+► Snowpoint City (cidade de neve)
+  ROTA    🛤️ Route 216 · Route 217 (neve)
+  ROTA    🕳️ Lake Acuity (lugar do caminho)
+  RARO    🔁 Troca do morador: ele quer Medicham e dá Haunter
+  LUGAR   🕳️ Snowpoint Temple
+  LUGAR   🕳️ Snowpoint Harbor
+
+► Sunyshore City (porto)
+  ROTA    🛤️ Route 222 (praia)
+  ROTA    🎣 Pesca e Surf (mar)
+  ROTA    🌊 Cachoeira (Waterfall)
+  LUGAR   🕳️ Vista Lighthouse
+  LUGAR   🕳️ Sunyshore Beach
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+  CHEGADA 🎒 Ganha Super Rod
+
+► Pokémon League (Liga Pokémon): Elite dos Quatro e Campeão em sequência; sem os eventos de cidade.
+
+########################################################################
+PALDEA — Scarlet/Violet
+########################################################################
+
+► Cortondo (cidade de flores)
+  ROTA    🛤️ South Province (Area One) (mato)
+  ROTA    🕳️ Inlet Grotto (lugar do caminho)
+  RARO    🏡 Creche
+  RARO    🔁 Troca do morador: ele quer Flabebe e dá Snom
+  CHEGADA 🎒 Ganha Bicycle
+
+► Artazon (cidade de flores)
+  ROTA    🛤️ South Province (Area Three) (flowers)
+  RARO    🏡 Creche
+
+► Levincia (porto)
+  ROTA    🛤️ East Province (Area One) (praia)
+  ROTA    🎣 Pesca e Surf (mar)
+  RARO    🏡 Creche
+  RARO    🔁 Troca do morador: ele quer Pincurchin e dá Haunter
+  LUGAR   🕳️ Team Star Dark Crew
+  LUGAR   🕳️ Levincia Beach
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  CHEGADA 🎒 Ganha Old Rod
+  CHEGADA 🎒 Ganha S.S. Ticket
+
+► Cascarrafa (cidade do deserto)
+  ROTA    🛤️ Asado Desert (deserto)
+  ROTA    🕳️ Asado Desert (lugar do caminho)
+  RARO    🏡 Creche
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  CHEGADA 🎒 Ganha Good Rod
+
+► Medali (vila pequena)
+  ROTA    🛤️ West Province (Area Two) (mato)
+  RARO    🏡 Creche
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+
+► Montenevera (cidade de neve)
+  ROTA    🛤️ Glaseado Mountain (montanha)
+  ROTA    🕳️ Dalizapa Passage (lugar do caminho)
+  RARO    🏡 Creche
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+  CHEGADA 🎒 Ganha Super Rod
+
+► Alfornada (cidade de montanha)
+  ROTA    🛤️ South Province (Area Six) (montanha)
+  ROTA    🕳️ Alfornada Cavern (lugar do caminho)
+  RARO    🏡 Creche
+  LUGAR   🕳️ Team Star Fighting Crew
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+
+► Glaseado (cidade de neve)
+  ROTA    🛤️ Glaseado Mountain (neve)
+  ROTA    🕳️ Dalizapa Passage (lugar do caminho)
+  RARO    🏡 Creche
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+
+► Pokémon League (Liga Pokémon): Elite dos Quatro e Campeão em sequência; sem os eventos de cidade.
+
+########################################################################
+HISUI — Legends: Arceus
+########################################################################
+
+► Obsidian Fieldlands (vila pequena)
+  ROTA    🛤️ Obsidian Fieldlands (mato)
+  ROTA    🕳️ Grandtree Arena (lugar do caminho)
+  LUGAR   🕳️ Lake Verity
+
+► Crimson Mirelands (vila pequena)
+  ROTA    🛤️ Crimson Mirelands (pântano)
+  ROTA    🕳️ Brava Arena (lugar do caminho)
+  LUGAR   🕳️ Diamond Settlement
+  LUGAR   🕳️ Lake Valor
+
+► Cobalt Coastlands (ilha)
+  ROTA    🛤️ Cobalt Coastlands (mar)
+  ROTA    🕳️ Firespit Island (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  LUGAR   🕳️ Tombolo Walk
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+
+► Coronet Highlands (cidade de montanha)
+  ROTA    🛤️ Coronet Highlands (montanha)
+  ROTA    🕳️ Wayward Cave (lugar do caminho)
+  LUGAR   🕳️ Moonview Arena
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+
+► Alabaster Icelands (cidade de neve)
+  ROTA    🛤️ Alabaster Icelands (neve)
+  ROTA    🕳️ Avalugg's Legacy (lugar do caminho)
+  LUGAR   🕳️ Pearl Settlement
+  LUGAR   🕳️ Lake Acuity
+
+► Temple of Sinnoh (Liga Pokémon): Elite dos Quatro e Campeão em sequência; sem os eventos de cidade.
+
+########################################################################
+ORRE — Colosseum/XD
+########################################################################
+
+► Pyrite Town (cidade industrial)
+  ROTA    🛤️ Orre Desert (deserto)
+  ROTA    🕳️ Pyrite Cave (lugar do caminho)
+  LUGAR   🕳️ The Under
+
+► Agate Village (vila pequena)
+  ROTA    🛤️ Mt. Battle Road (montanha)
+  ROTA    🕳️ Mt. Battle (lugar do caminho)
+  LUGAR   🕳️ Relic Stone
+
+► Phenac City (metrópole)
+  ROTA    🛤️ Orre Desert (deserto)
+  ROTA    🕳️ Phenac Stadium (lugar do caminho)
+
+► Cipher Lab (cidade industrial)
+  ROTA    🛤️ Orre Desert (deserto)
+  ROTA    🕳️ Cipher Key Lair (lugar do caminho)
+
+► Desert Resort (cidade do deserto)
+  ROTA    🛤️ Orre Desert (deserto)
+  ROTA    🕳️ Cave Poké Spot (lugar do caminho)
+
+► Realgam Tower (Liga Pokémon): Elite dos Quatro e Campeão em sequência; sem os eventos de cidade.
+
+########################################################################
+FIORE — Ranger
+########################################################################
+
+► Fall City (vila pequena)
+  ROTA    🛤️ Kisara Plain (mato)
+  ROTA    🕳️ Lyra Forest (lugar do caminho)
+
+► Summerland (porto)
+  ROTA    🛤️ Fiore Coast (praia)
+  ROTA    🕳️ Panula Cave (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  LUGAR   🕳️ Summerland Beach
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+
+► Wintown (cidade de neve)
+  ROTA    🛤️ Fiore Snowfield (neve)
+  ROTA    🕳️ Wintown Cave (lugar do caminho)
+
+► Sekra Range (cidade de montanha)
+  ROTA    🛤️ Sekra Range (montanha)
+  ROTA    🕳️ Sekra Cave (lugar do caminho)
+
+► Fiore Temple (Liga Pokémon): Elite dos Quatro e Campeão em sequência; sem os eventos de cidade.
+
+########################################################################
+ALMIA — Shadows of Almia
+########################################################################
+
+► Pueltown (porto)
+  ROTA    🛤️ Almia Coast (praia)
+  ROTA    🕳️ Marine Cave (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  LUGAR   🕳️ Pueltown Harbor
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+
+► Chicole Village (cidade na floresta)
+  ROTA    🛤️ Chicole Path (floresta)
+  ROTA    🕳️ Altru Park (lugar do caminho)
+
+► Boyleland (cidade de vulcão)
+  ROTA    🛤️ Mt. Tember Road (montanha)
+  ROTA    🕳️ Volcano Cave (lugar do caminho)
+
+► Haruba Village (cidade do deserto)
+  ROTA    🛤️ Haruba Desert (deserto)
+  ROTA    🕳️ Hippowdon Temple (lugar do caminho)
+
+► Altru Building (metrópole)
+  ROTA    🛤️ Altru Road (mato)
+  ROTA    🕳️ Dim Sun Hideout (lugar do caminho)
+
+► Almia Castle (Liga Pokémon): Elite dos Quatro e Campeão em sequência; sem os eventos de cidade.
+
+########################################################################
+OBLIVIA — Guardian Signs
+########################################################################
+
+► Renbow Island (porto)
+  ROTA    🛤️ Renbow Coast (praia)
+  ROTA    🕳️ Renbow Cave (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+
+► Mitonga Island (cidade na floresta)
+  ROTA    🛤️ Mitonga Jungle (floresta)
+  ROTA    🕳️ Mitonga Ruins (lugar do caminho)
+
+► Layuda Island (cidade do deserto)
+  ROTA    🛤️ Layuda Dunes (deserto)
+  ROTA    🕳️ Layuda Temple (lugar do caminho)
+
+► Faldera Island (cidade de vulcão)
+  ROTA    🛤️ Faldera Road (montanha)
+  ROTA    🕳️ Faldera Volcano (lugar do caminho)
+
+► Oblivia Ruins (Liga Pokémon): Elite dos Quatro e Campeão em sequência; sem os eventos de cidade.
+
+########################################################################
+KITAKAMI — The Teal Mask
+########################################################################
+
+► Apple Hills (vila pequena)
+  ROTA    🛤️ Kitakami Road (mato)
+  ROTA    🕳️ Reveler’s Road (lugar do caminho)
+  LUGAR   🕳️ Mossui Fields
+
+► Oni Mountain (cidade de montanha)
+  ROTA    🛤️ Oni Mountain (montanha)
+  ROTA    🕳️ Fellhorn Gorge (lugar do caminho)
+
+► Kitakami Hall (vila pequena)
+  ROTA    🛤️ Loyalty Plaza (mato)
+  ROTA    🕳️ Wistful Fields (lugar do caminho)
+
+► Timeless Woods (cidade na floresta)
+  ROTA    🛤️ Kitakami Wilds (floresta)
+  ROTA    🕳️ Timeless Woods (lugar do caminho)
+
+► Crystal Pool (Liga Pokémon): Elite dos Quatro e Campeão em sequência; sem os eventos de cidade.
+
+########################################################################
+BLUEBERRY — The Indigo Disk
+########################################################################
+
+► Savanna Biome (cidade de flores)
+  ROTA    🛤️ Savanna Biome (mato)
+  ROTA    🕳️ Torchlit Labyrinth (lugar do caminho)
+
+► Coastal Biome (porto)
+  ROTA    🛤️ Coastal Biome (praia)
+  ROTA    🕳️ Coastal Plaza (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+
+► Canyon Biome (cidade de montanha)
+  ROTA    🛤️ Canyon Biome (montanha)
+  ROTA    🕳️ Canyon Plaza (lugar do caminho)
+
+► Polar Biome (cidade de neve)
+  ROTA    🛤️ Polar Biome (neve)
+  ROTA    🕳️ Chargestone Cavern (lugar do caminho)
+
+► League Club Room (Liga Pokémon): Elite dos Quatro e Campeão em sequência; sem os eventos de cidade.
+
+########################################################################
+SEVII — Sevii Islands
+########################################################################
+
+► Three Island (ilha)
+  ROTA    🛤️ Bond Bridge (mar)
+  ROTA    🕳️ Berry Forest (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  LUGAR   🕳️ Three Isle Port
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+
+► Four Island (ilha)
+  ROTA    🛤️ Four Island Shore (praia)
+  ROTA    🕳️ Icefall Cave (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  RARO    🏡 Creche
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+
+► Five Island (ilha)
+  ROTA    🛤️ Water Labyrinth (mar)
+  ROTA    🕳️ Memorial Pillar (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  LUGAR   🕳️ Rocket Warehouse
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+  LUGAR   🦹 Base da equipe vilã (antes do líder)
+
+► Six Island (ilha)
+  ROTA    🛤️ Outcast Island (mar)
+  ROTA    🕳️ Dotted Hole (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  LUGAR   🕳️ Ruin Valley
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+
+► Seven Island (cidade de montanha)
+  ROTA    🛤️ Sevault Canyon (montanha)
+  ROTA    🕳️ Tanoby Ruins (lugar do caminho)
+  LUGAR   🕳️ Trainer Tower
+
+########################################################################
+ARMOR — The Isle of Armor
+########################################################################
+
+► Soothing Wetlands (vila pequena)
+  ROTA    🛤️ Fields of Honor (pântano)
+  ROTA    🕳️ Forest of Focus (lugar do caminho)
+
+► Challenge Beach (porto)
+  ROTA    🛤️ Challenge Road (praia)
+  ROTA    🕳️ Brawlers’ Cave (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  LUGAR   🕳️ Courageous Cavern
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+
+► Tower of Two Fists (cidade de montanha)
+  ROTA    🛤️ Training Lowlands (montanha)
+  ROTA    🕳️ Potbottom Desert (lugar do caminho)
+
+► Master Dojo (Liga Pokémon): Elite dos Quatro e Campeão em sequência; sem os eventos de cidade.
+
+########################################################################
+CROWN — The Crown Tundra
+########################################################################
+
+► Ballimere Lake (cidade de neve)
+  ROTA    🛤️ Slippery Slope (neve)
+  ROTA    🕳️ Giant’s Bed (lugar do caminho)
+  LUGAR   🕳️ Dyna Tree Hill
+
+► Split-Decision Ruins (cidade de neve)
+  ROTA    🛤️ Frigid Sea (neve)
+  ROTA    🕳️ Iceberg Ruins (lugar do caminho)
+
+► Crown Shrine (cidade histórica)
+  ROTA    🛤️ Crown Shrine Path (neve)
+  ROTA    🕳️ Old Cemetery (lugar do caminho)
+
+► Freezington (cidade de neve)
+  ROTA    🛤️ Snowslide Slope (neve)
+  ROTA    🕳️ Max Lair (lugar do caminho)
+
+########################################################################
+ORANGE — Liga Laranja
+########################################################################
+
+► Mikan Island (ilha)
+  ROTA    🛤️ Orange Archipelago (mar)
+  ROTA    🕳️ Pinkan Island (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  LUGAR   🕳️ Mikan Beach
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+
+► Navel Island (ilha)
+  ROTA    🛤️ Navel Island Road (montanha)
+  ROTA    🕳️ Mt. Navel (lugar do caminho)
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+
+► Trovita Island (ilha)
+  ROTA    🛤️ Orange Archipelago (mar)
+  ROTA    🕳️ Shamouti Island (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  LUGAR   🕳️ Trovita Beach
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+
+► Kumquat Island (ilha)
+  ROTA    🛤️ Kumquat Shore (praia)
+  ROTA    🕳️ Kumquat Resort (lugar do caminho)
+  ROTA    🎣 Pesca e Surf (mar)
+  LUGAR   ⛴️ Balsa (com o S.S. Ticket)
+
+► Pummelo Island (Liga Pokémon): Elite dos Quatro e Campeão em sequência; sem os eventos de cidade.
