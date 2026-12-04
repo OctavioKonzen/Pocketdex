@@ -541,7 +541,22 @@ img:is([src*='/animated/'], [src*='/pokemon/']:not([src*='official-artwork']), [
 .vs-band-me { animation: vs-from-left 0.45s ease-out both; }
 .vs-foe { animation: vs-from-right 0.5s 0.15s ease-out both; }
 .vs-me { animation: vs-from-left 0.5s 0.15s ease-out both; }
-.vs-text { animation: vs-pop 0.5s 0.5s ease-out both; text-shadow: 0 0 12px #f59e0b, 0 4px 0 #7c2d12; }
+.vs-text { animation: vs-pop 0.5s 0.5s ease-out both, vs-flicker 0.5s 1s steps(1) 1; text-shadow: 0 0 12px #f59e0b, 0 4px 0 #7c2d12; }
+/* Como no Black & White 2: faixas diagonais com as linhas de velocidade correndo (a de cima para a esquerda, a de baixo
+   para a direita) e o VS piscando. Igual ao app (_VsSplash). */
+.vs-band { clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%); }
+.vs-band::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.22) 0 3px, transparent 3px 26px, rgb(255 255 255 / 0.1) 26px 28px, transparent 28px 61px); animation: vs-lines 0.4s linear infinite; }
+.vs-band-me::after { animation-direction: reverse; }
+@keyframes vs-lines { from { background-position-x: 0; } to { background-position-x: -61px; } }
+@keyframes vs-flicker { 0%, 40%, 80% { opacity: 0.15; } 20%, 60%, 100% { opacity: 1; } }
+/* Elite dos Quatro: o fundo pisca roxo. Campeão: o brilho dourado passa na faixa, estrelinhas e um clarão no VS. */
+.vs-kind-elite { animation: vs-elite 1.2s ease-in-out infinite; }
+@keyframes vs-elite { 50% { background-color: #2e1065; } }
+.vs-kind-champion .vs-band-foe::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(100deg, transparent 35%, rgb(255 255 255 / 0.7) 50%, transparent 65%); background-size: 300% 100%; animation: vs-sweep 1.4s 0.45s ease-in-out infinite both; }
+@keyframes vs-sweep { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.vs-kind-champion::after { content: ''; position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; animation: vs-flash 0.45s 0.55s ease-out both; }
+@keyframes vs-flash { 0% { opacity: 0.85; } 100% { opacity: 0; } }
+.vs-star { color: #fff; font-size: 1.4em; text-shadow: 0 0 8px #fde047; opacity: 0; animation: badge-spark 1.1s ease-in-out infinite; }
 @keyframes vs-from-right { from { transform: translateX(110%); } }
 @keyframes vs-from-left { from { transform: translateX(-110%); } }
 @keyframes vs-pop { from { transform: scale(3); opacity: 0; } 70% { transform: scale(0.9); opacity: 1; } }
@@ -576,6 +591,7 @@ img:is([src*='/animated/'], [src*='/pokemon/']:not([src*='official-artwork']), [
 @keyframes place-drift { 50% { transform: translateX(4%); opacity: 0.7; } }
 @keyframes place-current { to { background-position: 180px 0; } }
 @media (prefers-reduced-motion: reduce) {
+  .vs-band::after, .vs-band::before, .vs-kind-elite, .vs-kind-champion::after, .vs-star { animation: none; }
   .weather-layer, .weather-sun, .terrain-layer, .place-layer, .vs-band, .vs-foe, .vs-me, .vs-text, .evo-from, .evo-to, .evo-glow, .evo-spin { animation: none; }
   .evo-stage { animation: none; opacity: 0; }
   .evo-from { opacity: 0; }

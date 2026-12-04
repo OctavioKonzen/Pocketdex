@@ -116,6 +116,23 @@ export function runFx({ field, world, canvas, spriteEls, plan, rate = 1, live = 
       el.appendChild(c)
       return c
     })
+    // Quanto de vazio há entre os pés (o fim do desenho) e o fim da imagem: o corte do "afundar" começa nos pés.
+    const gaps = imgs.map((img, i) => {
+      const b = boxes[i]
+      if (!img || !b?.h) return 0
+      return Math.max(0, img.getBoundingClientRect().bottom - field.getBoundingClientRect().top - (b.top + b.h))
+    })
+    // Afunda no chão (desmaio): a imagem e a cor por cima descem e o que passa dos pés é cortado.
+    const sinkTo = (i, sink) => {
+      const d = sink * (boxes[i]?.h ?? 0)
+      for (const [node, gap] of [[imgs[i], gaps[i]], [overlays[i], 0]]) {
+        if (!node) continue
+        node.style.translate = d ? `0 ${d}px` : ''
+        node.style.clipPath = d ? `inset(0 0 ${gap + d}px 0)` : ''
+      }
+      // A sombra encolhe junto (o chão "engole" ele).
+      if (shades[i]) shades[i].style.opacity = sink ? String(1 - sink) : ''
+    }
     const start = performance.now()
     const reset = () => {
       world.style.transform = ''
@@ -125,6 +142,7 @@ export function runFx({ field, world, canvas, spriteEls, plan, rate = 1, live = 
         el.style.translate = ''
         el.style.scale = ''
         el.style.filter = ''
+        sinkTo(i, 0)
         if (shades[i]) {
           shades[i].style.translate = ''
           shades[i].style.visibility = ''
@@ -160,6 +178,7 @@ export function runFx({ field, world, canvas, spriteEls, plan, rate = 1, live = 
           shades[i].style.visibility = s.white ? 'hidden' : ''
         }
         el.style.opacity = s.hidden ? '0' : s.alpha < 1 ? String(s.alpha) : ''
+        sinkTo(i, s.sink)
       })
       g.setTransform(dpr, 0, 0, dpr, 0, 0)
       paintFx(g, plan, ms, W, H)

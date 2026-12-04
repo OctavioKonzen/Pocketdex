@@ -3103,15 +3103,18 @@ export function fxScene({ kind, side = 1, stage = FX_STAGE, seed = 1, ball = 'po
     if (kind === 'brn' || kind === 'psn') shake.push([500, 650, 2])
     dur = 1200
   } else {
-    // Desmaio: grito, desce do chão e some (como no jogo), a câmera chega perto.
-    cam = [[0, ...NEUTRAL], [300, ...look(c, side === 0 ? 1.1 : 1.3, toward)], [1200, ...look(c, side === 0 ? 1.1 : 1.3, toward)], [1500, ...NEUTRAL]]
-    SP.push({ who, k: 'move', t0: 300, t1: 1000, dx: 0, dy: S.h * 0.9, back: 0 })
-    SP.push({ who, k: 'fade', t0: 300, t1: 1000, a0: 1, a1: 0 })
-    SP.push({ who, k: 'tint', t0: 250, t1: 1000, color: '#1e1b4b', a: 0.5 })
-    SP.push({ who, k: 'hide', t0: 1000, t1: 99999 })
-    L.push({ s: 'particles', t0: 350, t1: 1100, n: 18, seed, x: S.x, y: S.y, sx: S.h * 0.4, sy: 6, v: 40, vy: -60, g: 0, life: 600, mode: 'stream', size: [14, 6], style: 'smoke', c: ['#94a3b8', '#64748b'] })
-    shake.push([300, 500, 4])
-    dur = 1550
+    // Desmaio teatral: cambaleia, afunda no chão (cortado na linha dos pés) e sobe uma nuvem de poeira.
+    cam = [[0, ...NEUTRAL], [300, ...look(c, side === 0 ? 1.1 : 1.3, toward)], [1300, ...look({ x: S.x, y: S.y - S.h * 0.3 }, side === 0 ? 1.15 : 1.35, toward)], [1650, ...NEUTRAL]]
+    SP.push({ who, k: 'move', t0: 120, t1: 420, dx: 5, dy: 0, bounce: 3 })
+    SP.push({ who, k: 'sink', t0: 380, t1: 1150 })
+    SP.push({ who, k: 'tint', t0: 250, t1: 1150, color: '#1e1b4b', a: 0.5 })
+    SP.push({ who, k: 'hide', t0: 1150, t1: 99999 })
+    // Poeira: um anel no chão abrindo para os lados e nuvens que sobem e se espalham.
+    L.push({ s: 'ring', t0: 420, t1: 900, x: S.x, y: S.y, r: [S.h * 0.2, S.h * 0.7], ratio: 0.22, w: [6, 1], c: '#cbd5e1', a: [0.8, 0], n: 1 })
+    L.push({ s: 'particles', t0: 400, t1: 1250, n: 22, seed, x: S.x, y: S.y, sx: S.h * 0.45, sy: 4, v: 70, vy: -45, g: 0, life: 700, mode: 'stream', size: [8, 20], style: 'smoke', c: ['#e2e8f0', '#cbd5e1', '#a8a29e'] })
+    L.push({ s: 'particles', t0: 650, t1: 1450, n: 14, seed: seed + 7, x: S.x, y: S.y - 6, sx: S.h * 0.3, sy: 4, v: 25, vy: -90, g: 0, life: 800, mode: 'stream', size: [10, 24], style: 'smoke', c: ['#f1f5f9', '#cbd5e1'] })
+    shake.push([380, 620, 4])
+    dur = 1700
   }
   // "from": o lado de quem é a cena (o A é ele).
   return { dur, cam, hud: [80, dur - 200], shake, sprites: SP, layers: L, contact: false, from: side, world: [stage.w, stage.h] }
@@ -3194,7 +3197,7 @@ export function fxHud(plan, ms) {
 
 /** Como fica cada sprite no instante [ms]: deslocamento, escala, cor por cima, silhueta branca e se aparece. */
 export function fxSprite(plan, who, ms) {
-  const out = { dx: 0, dy: 0, sx: 1, sy: 1, tint: null, tintA: 0, white: false, hidden: false, alpha: 1 }
+  const out = { dx: 0, dy: 0, sx: 1, sy: 1, tint: null, tintA: 0, white: false, hidden: false, alpha: 1, sink: 0 }
   for (const e of plan.sprites) {
     if (e.who !== who) continue
     if (e.k === 'flash') {
@@ -3222,6 +3225,8 @@ export function fxSprite(plan, who, ms) {
       out.sy *= g
     } else if (e.k === 'fade') out.alpha *= e.a0 + (e.a1 - e.a0) * k
     else if (e.k === 'silhouette') out.white = true
+    // Afunda no chão: desce [sink] da altura dele e o que passa dos pés não aparece (quem desenha corta).
+    else if (e.k === 'sink') out.sink = Math.max(out.sink, k * k * (3 - 2 * k))
     else if (e.k === 'squash') {
       const f = Math.sin(k * Math.PI)
       out.sx *= 1 + (e.sx - 1) * f

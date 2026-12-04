@@ -1990,8 +1990,8 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
           if (p == null) return child!;
           final look = BattleFx.sprite(p, (side == p.from) ? 'A' : 'T', _fxMs);
           if (look.hidden || look.white) return const SizedBox.shrink();
-          // Anda para os lados com ele (o avanço e o recuo do golpe), mas não sobe quando ele salta.
-          return Opacity(opacity: look.alpha.clamp(0.0, 1.0), child: Transform.translate(offset: Offset(look.dx * f, 0), child: child));
+          // Anda para os lados com ele (o avanço e o recuo do golpe), mas não sobe quando ele salta; some quando ele afunda.
+          return Opacity(opacity: (look.alpha * (1 - look.sink)).clamp(0.0, 1.0), child: Transform.translate(offset: Offset(look.dx * f, 0), child: child));
         },
       ),
     );
@@ -2010,6 +2010,11 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
             out = ColorFiltered(colorFilter: ColorFilter.mode(_fxColor(look.tint!).withValues(alpha: look.tintA.clamp(0.0, 1.0)), BlendMode.srcATop), child: out);
           }
           if (look.white) out = ColorFiltered(colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn), child: out);
+          // Desmaio: afunda no chão, cortado na linha dos pés.
+          if (look.sink > 0) {
+            final sink = look.sink;
+            out = ClipRect(child: LayoutBuilder(builder: (context, c) => Transform.translate(offset: Offset(0, sink * (c.maxHeight.isFinite ? c.maxHeight : 96)), child: out)));
+          }
           return Opacity(
             opacity: look.hidden ? 0 : look.alpha.clamp(0.0, 1.0),
             child: Transform.translate(
@@ -6421,11 +6426,64 @@ const _vsKinds = <String, (String, Color)>{
   'online': ('Online', Color(0xFF0284C7)),
 };
 
+/// A faixa da tela VS: um paralelogramo (a diagonal do Black & White 2). Igual ao site (clip-path).
+class _VsBandClip extends CustomClipper<Path> {
+  const _VsBandClip();
+  @override
+  Path getClip(Size s) => Path()
+    ..moveTo(s.width * 0.08, 0)
+    ..lineTo(s.width, 0)
+    ..lineTo(s.width * 0.92, s.height)
+    ..lineTo(0, s.height)
+    ..close();
+  @override
+  bool shouldReclip(covariant CustomClipper<Path> old) => false;
+}
+
+/// A cor da faixa com as linhas de velocidade correndo ([shift] de 0 a 1 por volta) e, no Campeão, o brilho passando.
+class _VsLinesPainter extends CustomPainter {
+  _VsLinesPainter(this.color, this.shift, {this.sweep});
+  final Color color;
+  final double shift;
+  final double? sweep;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(Offset.zero & size, Paint()..color = color);
+    const period = 61.0;
+    final strong = Paint()..color = const Color(0x38FFFFFF);
+    final weak = Paint()..color = const Color(0x1AFFFFFF);
+    for (var x = shift * period - period; x < size.width + period; x += period) {
+      canvas.drawRect(Rect.fromLTWH(x, 0, 3, size.height), strong);
+      canvas.drawRect(Rect.fromLTWH(x + 26, 0, 2, size.height), weak);
+    }
+    final t = sweep;
+    if (t != null) {
+      // 2,8 s por volta: o brilho atravessa em 1,4 s depois de 0,45 s.
+      final k = ((t * 2800 - 450) / 1400);
+      if (k > 0 && k < 1) {
+        final cx = size.width * (1.3 - 1.6 * k);
+        canvas.drawRect(
+          Offset.zero & size,
+          Paint()
+            ..shader = const LinearGradient(colors: [Color(0x00FFFFFF), Color(0xB3FFFFFF), Color(0x00FFFFFF)])
+                .createShader(Rect.fromCenter(center: Offset(cx, size.height / 2), width: size.width * 0.3, height: size.height)),
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_VsLinesPainter old) => old.shift != shift || old.sweep != sweep || old.color != color;
+}
+
 /// O nome do jogador cadastrado (a conta), senão "Você".
 String _myName() => AuthService.instance.user?.name ?? tr('Você');
 
-/// A tela VS (como no Black & White): as faixas entram dos lados, os treinadores e o nome do chefe; toque para pular.
-class _VsSplash extends StatelessWidget {
+/// A tela VS (como no Black & White 2): as faixas diagonais entram dos lados com as linhas de velocidade correndo, os
+/// treinadores deslizam e param, e o VS pisca. A Elite dos Quatro tem o fundo piscando roxo; o Campeão, o brilho dourado
+/// passando, estrelinhas e um clarão. Toque para pular. Igual ao site.
+class _VsSplash extends StatefulWidget {
   const _VsSplash({required this.vs, required this.me, required this.myName, this.foeMon, this.foeMons, required this.coach, required this.width, required this.onSkip});
   final Map vs;
   final Trainer? me, coach;
@@ -6437,8 +6495,45 @@ class _VsSplash extends StatelessWidget {
   final VoidCallback onSkip;
 
   @override
+  State<_VsSplash> createState() => _VsSplashState();
+}
+
+class _VsSplashState extends State<_VsSplash> with TickerProviderStateMixin {
+  // As linhas de velocidade (uma volta a cada 0,4 s) e o relógio da tela (o VS piscando, o clarão, o brilho).
+  late final AnimationController _lines = AnimationController(vsync: this, duration: const Duration(milliseconds: 400))..repeat();
+  late final AnimationController _clock = AnimationController(vsync: this, duration: const Duration(milliseconds: 2800))..repeat();
+
+  @override
+  void dispose() {
+    _lines.dispose();
+    _clock.dispose();
+    super.dispose();
+  }
+
+  Map get vs => widget.vs;
+  Trainer? get me => widget.me;
+  Trainer? get coach => widget.coach;
+  String get myName => widget.myName;
+  BattleMon? get foeMon => widget.foeMon;
+  List<BattleMon>? get foeMons => widget.foeMons;
+  double get width => widget.width;
+  VoidCallback get onSkip => widget.onSkip;
+
+  @override
   Widget build(BuildContext context) {
-    final (label, color) = _vsKinds[vs['kind']] ?? _vsKinds['trainer']!;
+    final kind = _vsKinds.containsKey(vs['kind']) ? '${vs['kind']}' : 'trainer';
+    final (label, color) = _vsKinds[kind]!;
+    // A faixa diagonal com as linhas de velocidade correndo (a de cima para a esquerda, a de baixo para a direita).
+    Widget bandOf(Color c, {required bool top}) => ClipPath(
+          clipper: const _VsBandClip(),
+          child: AnimatedBuilder(
+            animation: Listenable.merge([_lines, _clock]),
+            builder: (context, _) => CustomPaint(
+              painter: _VsLinesPainter(c, top ? -_lines.value : _lines.value, sweep: top && kind == 'champion' ? _clock.value : null),
+              child: const SizedBox.expand(),
+            ),
+          ),
+        );
     Widget slide(Widget child, {required bool fromRight, int delay = 0}) => TweenAnimationBuilder<double>(
           tween: Tween(begin: 1, end: 0),
           duration: Duration(milliseconds: 450 + delay),
@@ -6454,8 +6549,35 @@ class _VsSplash extends StatelessWidget {
         child: LayoutBuilder(builder: (context, box) {
           final band = box.maxHeight * 0.36;
           return Stack(children: [
-            Positioned(left: 0, right: 0, top: box.maxHeight * 0.1, height: band, child: slide(Transform(transform: Matrix4.skewX(-0.18), child: ColoredBox(color: color)), fromRight: true)),
-            Positioned(left: 0, right: 0, bottom: box.maxHeight * 0.1, height: band, child: slide(Transform(transform: Matrix4.skewX(-0.18), child: const ColoredBox(color: Color(0xFF1E293B))), fromRight: false)),
+            // A Elite dos Quatro: o fundo pisca roxo.
+            if (kind == 'elite')
+              Positioned.fill(
+                child: AnimatedBuilder(
+                  animation: _clock,
+                  builder: (context, _) => ColoredBox(color: Color.lerp(const Color(0xFF020617), const Color(0xFF2E1065), 0.5 - 0.5 * cos(_clock.value * 2 * pi * 2.33))!),
+                ),
+              ),
+            Positioned(left: 0, right: 0, top: box.maxHeight * 0.1, height: band, child: slide(bandOf(color, top: true), fromRight: true)),
+            Positioned(left: 0, right: 0, bottom: box.maxHeight * 0.1, height: band, child: slide(bandOf(const Color(0xFF1E293B), top: false), fromRight: false)),
+            // O Campeão: estrelinhas na faixa de cima.
+            if (kind == 'champion')
+              for (final (k, (x, y)) in const [(0.12, 0.3), (0.3, 0.7), (0.55, 0.2), (0.72, 0.62), (0.88, 0.35)].indexed)
+                Positioned(
+                  left: box.maxWidth * x,
+                  top: box.maxHeight * 0.1 + band * y,
+                  child: AnimatedBuilder(
+                    animation: _clock,
+                    builder: (context, _) {
+                      final ms = _clock.lastElapsedDuration?.inMilliseconds ?? 0;
+                      final a = ms < 500 + k * 180 ? 0.0 : sin((((ms - 500 - k * 180) / 1100) % 1) * pi);
+                      return Opacity(
+                        key: ValueKey('vs-star-$k'),
+                        opacity: a,
+                        child: Transform.scale(scale: 0.3 + 0.95 * a, child: Text('✦', style: TextStyle(color: Colors.white, fontSize: band * 0.14, shadows: const [Shadow(color: Color(0xFFFDE047), blurRadius: 8)]))),
+                      );
+                    },
+                  ),
+                ),
             Positioned(
               right: box.maxWidth * 0.08,
               top: box.maxHeight * 0.1,
@@ -6495,10 +6617,15 @@ class _VsSplash extends StatelessWidget {
             ),
             Center(
               child: TweenAnimationBuilder<double>(
-                tween: Tween(begin: 0, end: 1),
-                duration: const Duration(milliseconds: 1000),
-                curve: const Interval(0.5, 1, curve: Curves.easeOutBack),
-                builder: (context, v, child) => Opacity(opacity: v.clamp(0, 1), child: Transform.scale(scale: 3 - 2 * v, child: child)),
+                tween: Tween(begin: 0, end: 1.5),
+                duration: const Duration(milliseconds: 1500),
+                curve: Curves.linear,
+                builder: (context, t, child) {
+                  // 0,5 s a 1 s: o VS entra crescendo; de 1 s a 1,5 s, pisca três vezes. Igual ao site.
+                  final v = Curves.easeOutBack.transform(((t - 0.5) / 0.5).clamp(0.0, 1.0));
+                  final blink = t >= 1 && t < 1.5 && (((t - 1) / 0.1).floor().isEven) ? 0.15 : 1.0;
+                  return Opacity(opacity: (v.clamp(0.0, 1.0) * blink).toDouble(), child: Transform.scale(scale: 3 - 2 * v, child: child));
+                },
                 child: Text('VS',
                     style: TextStyle(
                         color: Colors.white,
@@ -6508,6 +6635,18 @@ class _VsSplash extends StatelessWidget {
                         shadows: const [Shadow(color: Color(0xFFF59E0B), blurRadius: 12), Shadow(color: Color(0xFF7C2D12), offset: Offset(0, 4))])),
               ),
             ),
+            // O Campeão: um clarão branco quando o VS aparece.
+            if (kind == 'champion')
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: TweenAnimationBuilder<double>(
+                    key: const ValueKey('vs-flash'),
+                    tween: Tween(begin: 0, end: 1),
+                    duration: const Duration(milliseconds: 1000),
+                    builder: (context, t, _) => ColoredBox(color: Colors.white.withValues(alpha: t < 0.55 ? 0 : 0.85 * (1 - ((t - 0.55) / 0.45)).clamp(0.0, 1.0))),
+                  ),
+                ),
+              ),
           ]);
         }),
       ),
