@@ -581,6 +581,46 @@ img:is([src*='/animated/'], [src*='/pokemon/']:not([src*='official-artwork']), [
 /* O brilho do shiny: estrelinhas de 4 pontas (pixel) piscando em volta dele. Igual ao app (ShinySparkle). */
 .shiny-spark { width: 22%; max-width: 14px; min-width: 6px; aspect-ratio: 1; translate: -50% -50%; background: #fff; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 2px #fde047); scale: 0; animation: shiny-spark 2.4s ease-in-out infinite; }
 @keyframes shiny-spark { 0%, 40%, 100% { scale: 0; } 20% { scale: 1; rotate: 45deg; } }
+/* Os ícones do time pulando (como nos jogos): dois quadros; o escolhido, mais rápido. Igual ao app (PartyHop). */
+.party-hop { display: block; animation: party-hop 0.6s steps(1) infinite; }
+.party-hop-fast { animation-duration: 0.3s; }
+@keyframes party-hop { 50% { translate: 0 -8%; } }
+@media (prefers-reduced-motion: reduce) { .party-hop { animation: none; } }
+/* Carregando: o Pikachu correndo na pista com poeira e "Carregando..." com os pontinhos. Igual ao app. */
+.pika-loader { display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: 90vw; }
+.pika-loader-track { position: relative; width: 100%; height: calc(var(--pika) + 10px); overflow: hidden; border-bottom: 3px solid rgb(100 116 139 / 0.55); }
+.pika-loader-track::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: repeating-linear-gradient(90deg, rgb(100 116 139 / 0.35) 0 6px, transparent 6px 16px); animation: pika-ground 0.4s linear infinite; }
+@keyframes pika-ground { to { background-position-x: -16px; } }
+.pika-loader-runner { position: absolute; bottom: 0; left: 0; height: var(--pika); animation: pika-run 2.6s linear infinite; }
+.pika-loader-runner img { position: relative; height: 100%; width: auto; }
+@keyframes pika-run { from { transform: translateX(calc(-1 * var(--pika) * 1.4)); } to { transform: translateX(calc(var(--pika) * 3 / 0.7 * 1)); } }
+.pika-loader-dust { position: absolute; left: 4%; bottom: 2px; width: calc(var(--pika) * 0.16); aspect-ratio: 1; border-radius: 50%; background: rgb(203 213 225 / 0.75); animation: pika-dust 0.45s ease-out infinite; }
+@keyframes pika-dust { from { translate: 0 0; scale: 0.5; opacity: 0.8; } to { translate: calc(var(--pika) * -0.3) calc(var(--pika) * -0.2); scale: 1.4; opacity: 0; } }
+.pika-loader-text { font-family: 'Pixelify Sans', monospace; font-size: 14px; font-weight: 700; opacity: 0.8; }
+.pika-loader-text::after { content: ''; display: inline-block; width: 1.2em; text-align: left; animation: pika-dots 1.2s steps(1) infinite; }
+@keyframes pika-dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
+@media (prefers-reduced-motion: reduce) { .pika-loader-runner { animation: none; left: 40%; } .pika-loader-dust, .pika-loader-track::after { animation: none; display: none; } }
+/* Os NPCs andando na cidade: atravessam a tela devagar dando passinhos (sobe e desce). Igual ao app (TownWalkers). */
+.town-walker { position: absolute; left: 0; height: 14%; aspect-ratio: 1; animation: town-walk linear infinite; }
+.town-walker-left { animation-name: town-walk-left; }
+.town-walker-left .town-walker-sprite { scale: -1 1; }
+.town-walker-sprite { position: absolute; inset: 0; background-size: auto 100%; background-position: 0 0; background-repeat: no-repeat; filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.25)); animation: town-step 0.42s steps(1) infinite; }
+@keyframes town-walk { from { left: -12%; } to { left: 104%; } }
+@keyframes town-walk-left { from { left: 104%; } to { left: -12%; } }
+@keyframes town-step { 50% { translate: 0 -3%; } }
+@media (prefers-reduced-motion: reduce) { .town-walker, .town-walker-sprite { animation: none; } .town-walker { display: none; } }
+/* A passagem do mapa para a batalha: a Poké Ball cresce girando e abre ao meio. Igual ao app (_BallZoom). */
+.ball-zoom-in { width: 260vmax; height: 260vmax; margin: -130vmax 0 0 -130vmax; animation: ball-zoom-in 450ms cubic-bezier(0.5, 0, 0.9, 0.6) both; }
+@keyframes ball-zoom-in { from { transform: scale(0.02) rotate(-540deg); } to { transform: scale(1) rotate(0); } }
+.ball-zoom-ball, .ball-zoom-ball::after { position: absolute; border-radius: 50%; }
+.ball-zoom-ball { inset: 0; background: linear-gradient(#ef4444 0 49.46%, #111827 49.46% 50.54%, #f8fafc 50.54%); }
+.ball-zoom-ball::after { content: ''; left: 46.5%; top: 46.5%; width: 7%; height: 7%; background: #f8fafc; box-shadow: 0 0 0 1.4vmax #111827; }
+.ball-half-top { background: #ef4444; border-bottom: 1.4vmax solid #111827; animation: ball-open-up 450ms ease-in both; }
+.ball-half-bottom { background: #f8fafc; border-top: 1.4vmax solid #111827; animation: ball-open-down 450ms ease-in both; }
+.ball-half-top::after { content: ''; position: absolute; left: 50%; bottom: -1.4vmax; width: 18vmax; height: 9vmax; margin-left: -9vmax; border-radius: 9vmax 9vmax 0 0; background: #f8fafc; box-shadow: 0 0 0 1.4vmax #111827; }
+.ball-half-bottom::after { content: ''; position: absolute; left: 50%; top: -1.4vmax; width: 18vmax; height: 9vmax; margin-left: -9vmax; border-radius: 0 0 9vmax 9vmax; background: #f8fafc; box-shadow: 0 0 0 1.4vmax #111827; }
+@keyframes ball-open-up { to { transform: translateY(-105%); } }
+@keyframes ball-open-down { to { transform: translateY(105%); } }
 @keyframes vs-from-right { from { transform: translateX(110%); } }
 @keyframes vs-from-left { from { transform: translateX(-110%); } }
 @keyframes vs-pop { from { transform: scale(3); opacity: 0; } 70% { transform: scale(0.9); opacity: 1; } }

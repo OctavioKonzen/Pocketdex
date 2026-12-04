@@ -1046,6 +1046,26 @@ const VS_KIND = {
 }
 /** Quanto a tela VS fica: uma volta da animação do treinador (como no app); sem animação, [fallback]. */
 const vsTime = (coach, fallback) => (coach?.frames > 1 ? coach.frames * 90 + 900 : fallback)
+/** Quanto leva cada metade da passagem da Poké Ball (fechar e abrir), em ms. Igual ao app. */
+const BALL_ZOOM_MS = 450
+/**
+ * A passagem do mapa do Pokélike para a batalha: a Poké Ball vem girando do meio, cresce até cobrir a tela ('close') e
+ * depois abre ao meio, a metade de cima subindo e a de baixo descendo ('open'). Igual ao app (_BallZoom).
+ */
+function BallZoom({ phase }) {
+  return (
+    <div className="pointer-events-none fixed inset-0 z-[80] overflow-hidden" aria-hidden="true" data-testid="ball-zoom" data-phase={phase}>
+      {phase === 'close' ? (
+        <div className="ball-zoom-in absolute left-1/2 top-1/2"><span className="ball-zoom-ball" /></div>
+      ) : (
+        <>
+          <div className="ball-half ball-half-top absolute inset-x-0 top-0 h-1/2" />
+          <div className="ball-half ball-half-bottom absolute inset-x-0 bottom-0 h-1/2" />
+        </>
+      )}
+    </div>
+  )
+}
 /** O nome do jogador cadastrado (a conta), senão "Você". */
 const useMyName = () => useAuth((s) => s.user?.name) || t('Você')
 /**
@@ -3012,6 +3032,8 @@ export default function TurnBattlePage() {
   const [game, setGame] = useState(null) // {battle, foeName, foeTrainer, challenge, endNote, next, key}
   const [factoryMode, setFactoryMode] = useState(false)
   const [factoryBusy, setFactoryBusy] = useState(false)
+  // A passagem do mapa para a batalha: a Poké Ball cresce girando até cobrir a tela e abre ao meio. Igual ao app.
+  const [ball, setBall] = useState(null)
   const [factoryError, setFactoryError] = useState('')
   const [hit, setHit] = useState(null)
   const [regions, setRegions] = useState([])
@@ -3103,8 +3125,11 @@ export default function TurnBattlePage() {
   const factoryFloor = async (run) => {
     setFactoryBusy(true)
     setFactoryError('')
+    const zoom = canPlayFx()
+    if (zoom) setBall('close')
     try {
-      let battle = await factoryBattle(run)
+      // A Poké Ball fecha a tela enquanto a batalha é montada.
+      let [battle] = await Promise.all([factoryBattle(run), zoom ? new Promise((r) => setTimeout(r, BALL_ZOOM_MS)) : null])
       // Saiu no meio da batalha do andar: refaz as jogadas guardadas (mesma semente) e continua de onde parou. Igual ao app.
       const saved = run.battle?.floor === run.floor ? run.battle.actions ?? [] : []
       if (saved.length && hit) {
@@ -3126,7 +3151,12 @@ export default function TurnBattlePage() {
         saveFactory({ ...f, run: { ...f.run, battle: { floor: f.run.floor, actions: [...battle.actions] } } })
       }
       setGame((g) => ({ battle, ...factoryFoe(run), key: (g?.key ?? 0) + 1 }))
+      if (zoom) {
+        setBall('open')
+        setTimeout(() => setBall(null), BALL_ZOOM_MS)
+      }
     } catch (e) {
+      setBall(null)
       setFactoryError(e.message || 'Não foi possível iniciar a batalha. Tente novamente.')
     } finally {
       setFactoryBusy(false)
@@ -3254,6 +3284,7 @@ export default function TurnBattlePage() {
 
   return (
     <div className="space-y-6">
+      {ball && <BallZoom phase={ball} />}
       <PageHeader
         eyebrow="Arena"
         title="Batalha"

@@ -468,5 +468,30 @@ export function MapAmbience({ scene, season = null }) {
   return <canvas ref={ref} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" data-testid="map-ambience" data-kinds={key} />
 }
 
+/** Quem anda pelas cidades (treinadores comuns). Igual ao app (TownWalkers). */
+const WALKERS = ['lass', 'gentleman', 'youngster', 'hiker', 'beauty', 'lady']
+// Cada faixa: o pé (fração da altura), quanto leva para atravessar (s), onde começa (0 a 1) e se vai para a esquerda.
+const WALK_LANES = [[0.505, 22, 0.1, false], [0.515, 30, 0.55, true], [0.53, 17, 0.8, false], [0.5, 26, 0.3, true]]
+/** Os NPCs andando na cidade (só nas cidades): quem é, a faixa, a velocidade e o sentido. Igual ao app. */
+export function townWalkers(scene) {
+  if (!String(scene ?? '').startsWith('town-')) return []
+  const seed = [...scene].reduce((a, c) => a + c.charCodeAt(0), 0)
+  return WALK_LANES.map(([foot, secs, start, left], i) => ({ id: WALKERS[(seed + i * 5) % WALKERS.length], foot, secs, start, left }))
+}
+/** Os NPCs andando de um lado para o outro na cidade, como nos jogos. Igual ao app (TownWalkers). */
+export function TownWalkers({ scene }) {
+  const list = townWalkers(scene)
+  if (!list.length) return null
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden" data-testid="town-walkers">
+      {list.map((w, i) => (
+        <span key={i} className={`town-walker ${w.left ? 'town-walker-left' : ''}`} style={{ top: `${(w.foot - 0.14) * 100}%`, animationDuration: `${w.secs}s`, animationDelay: `${-w.start * w.secs}s` }}>
+          <span className="town-walker-sprite pixelated" style={{ backgroundImage: `url(${spriteUrl(`trainers/${w.id}.png`)})`, animationDelay: `${i * 0.1}s` }} />
+        </span>
+      ))}
+    </div>
+  )
+}
+
 /** A passagem de um andar para o outro: uma faixa escura atravessa a tela. Igual ao app (FloorWipe). */
 export const FloorWipe = () => <div aria-hidden="true" className="floor-wipe pointer-events-none absolute inset-0 z-40" data-testid="floor-wipe" />

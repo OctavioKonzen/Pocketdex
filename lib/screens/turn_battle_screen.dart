@@ -381,12 +381,27 @@ class _TurnBattleScreenState extends State<TurnBattleScreen> {
     old?.dispose();
   }
 
+  /// A passagem do mapa para a batalha: 'close' (a Poké Ball cobre a tela), 'open' (abre ao meio) ou null.
+  String? _ball;
+  Timer? _ballEnd;
+
+  /// A Poké Ball por cima da tela toda durante a passagem. Igual ao site (BallZoom).
+  Widget _withBall(Widget child) => _ball == null ? child : Stack(children: [child, Positioned.fill(child: IgnorePointer(child: _BallZoom(key: ValueKey('ball-$_ball'), phase: _ball!)))]);
+
   /// Battle Factory: a batalha do andar atual da corrida.
   Future<void> _factoryFloor(Json run) async {
-    setState(() => _busy = true);
+    // A Poké Ball fecha a tela enquanto a batalha é montada (nos testes, sem ela).
+    final zoom = AppSettings.instance.battleAnims && !Platform.environment.containsKey('FLUTTER_TEST');
+    _ballEnd?.cancel();
+    setState(() {
+      _busy = true;
+      if (zoom) _ball = 'close';
+    });
     try {
       _factoryData ??= await FactoryData.load();
-      var (battle, order) = await factoryBattle(run);
+      final making = factoryBattle(run);
+      if (zoom) await Future<void>.delayed(const Duration(milliseconds: _BallZoom.ms));
+      var (battle, order) = await making;
       // Saiu no meio da batalha do andar: refaz as jogadas guardadas (mesma semente) e continua de onde parou.
       final saved = run['battle'] is Map && (run['battle'] as Map)['floor'] == run['floor'] ? ((run['battle'] as Map)['actions'] as List?) ?? const [] : const [];
       var resumed = false;
@@ -425,11 +440,16 @@ class _TurnBattleScreenState extends State<TurnBattleScreen> {
         _endNote = '';
         _next = null;
         _key++;
+        if (zoom) _ball = 'open';
       });
+      if (zoom) _ballEnd = Timer(const Duration(milliseconds: _BallZoom.ms), () => mounted ? setState(() => _ball = null) : null);
       old?.dispose();
     } catch (_) {
       if (mounted) {
-        setState(() => _busy = false);
+        setState(() {
+          _busy = false;
+          _ball = null;
+        });
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Não foi possível iniciar a batalha. Confira os times e tente novamente.')));
       }
     }
@@ -598,6 +618,7 @@ class _TurnBattleScreenState extends State<TurnBattleScreen> {
   @override
   void dispose() {
     RunGuard.takeovers.removeListener(_onTakeover);
+    _ballEnd?.cancel();
     _battle?.dispose();
     PhoneOrientation.portrait();
     super.dispose();
@@ -610,7 +631,7 @@ class _TurnBattleScreenState extends State<TurnBattleScreen> {
     if (battle != null && battle.scene.isEmpty) battle.scene = sceneOfBoss(_challenge?['kind'] as String?) ?? '';
     // Deitado: sem a barra de cima (a altura é pouca; voltar pelo gesto do celular).
     final lying = DsLayout.lying(context);
-    return Scaffold(
+    return _withBall(Scaffold(
       appBar: lying ? null : AppBar(title: const Text('Batalha')),
       body: SafeArea(
         top: lying,
@@ -710,7 +731,7 @@ class _TurnBattleScreenState extends State<TurnBattleScreen> {
           ),
         ),
       )),
-    );
+    ));
   }
 
   /// Prévia dos times: o do adversário e o seu, tocando em quem começa.
@@ -6427,6 +6448,89 @@ const _vsKinds = <String, (String, Color)>{
 };
 
 /// A faixa da tela VS: um paralelogramo (a diagonal do Black & White 2). Igual ao site (clip-path).
+/// A passagem do mapa do Pokélike para a batalha: a Poké Ball vem girando do meio e cresce até cobrir a tela ('close'),
+/// depois abre ao meio, a metade de cima subindo e a de baixo descendo ('open'). Igual ao site (BallZoom, index.css).
+class _BallZoom extends StatefulWidget {
+  const _BallZoom({super.key, required this.phase});
+  final String phase;
+  static const ms = 450;
+
+  @override
+  State<_BallZoom> createState() => _BallZoomState();
+}
+
+class _BallZoomState extends State<_BallZoom> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: _BallZoom.ms))..forward();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: _c,
+        builder: (context, _) => CustomPaint(
+          key: ValueKey('ball-zoom-${widget.phase}'),
+          painter: _BallZoomPainter(widget.phase == 'close', widget.phase == 'close' ? const Cubic(0.5, 0, 0.9, 0.6).transform(_c.value) : Curves.easeIn.transform(_c.value)),
+          size: Size.infinite,
+        ),
+      );
+}
+
+class _BallZoomPainter extends CustomPainter {
+  _BallZoomPainter(this.closing, this.k);
+  final bool closing;
+  final double k;
+  static const _red = Color(0xFFEF4444), _white = Color(0xFFF8FAFC), _black = Color(0xFF111827);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final vmax = max(size.width, size.height) / 100;
+    final band = 1.4 * vmax, button = 9 * vmax;
+    final c = size.center(Offset.zero);
+    if (closing) {
+      // A bola inteira (260vmax de diâmetro no fim), girando enquanto cresce.
+      final r = 130 * vmax * (0.02 + 0.98 * k);
+      final s = r / (130 * vmax);
+      canvas.save();
+      canvas.translate(c.dx, c.dy);
+      canvas.rotate(-3 * pi * (1 - k));
+      canvas.clipPath(Path()..addOval(Rect.fromCircle(center: Offset.zero, radius: r)));
+      canvas.drawRect(Rect.fromLTRB(-r, -r, r, 0), Paint()..color = _red);
+      canvas.drawRect(Rect.fromLTRB(-r, 0, r, r), Paint()..color = _white);
+      canvas.drawRect(Rect.fromLTRB(-r, -band * s, r, band * s), Paint()..color = _black);
+      canvas.drawCircle(Offset.zero, (button + band) * s, Paint()..color = _black);
+      canvas.drawCircle(Offset.zero, button * s, Paint()..color = _white);
+      canvas.restore();
+      return;
+    }
+    // Abre: a metade de cima sobe e a de baixo desce (cada uma com a metade do botão).
+    final h = size.height / 2;
+    final dy = h * 1.05 * k;
+    canvas.save();
+    canvas.translate(0, -dy);
+    canvas.drawRect(Rect.fromLTWH(0, 0, size.width, h), Paint()..color = _red);
+    canvas.drawRect(Rect.fromLTWH(0, h - band, size.width, band), Paint()..color = _black);
+    canvas.clipRect(Rect.fromLTWH(0, 0, size.width, h));
+    canvas.drawCircle(Offset(c.dx, h), button + band, Paint()..color = _black);
+    canvas.drawCircle(Offset(c.dx, h), button, Paint()..color = _white);
+    canvas.restore();
+    canvas.save();
+    canvas.translate(0, dy);
+    canvas.drawRect(Rect.fromLTWH(0, h, size.width, h), Paint()..color = _white);
+    canvas.drawRect(Rect.fromLTWH(0, h, size.width, band), Paint()..color = _black);
+    canvas.clipRect(Rect.fromLTWH(0, h, size.width, h));
+    canvas.drawCircle(Offset(c.dx, h), button + band, Paint()..color = _black);
+    canvas.drawCircle(Offset(c.dx, h), button, Paint()..color = _white);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_BallZoomPainter old) => old.k != k || old.closing != closing;
+}
+
 /// O VS de cada tipo: a cor e as sombras (igual ao index.css do site).
 Color _vsTextColor(String kind) => switch (kind) { 'champion' => const Color(0xFFFEF08A), 'villain' => const Color(0xFFFEE2E2), _ => Colors.white };
 List<Shadow> _vsShadows(String kind) => switch (kind) {

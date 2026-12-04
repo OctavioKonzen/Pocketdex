@@ -9,7 +9,7 @@ import { Children, cloneElement, Fragment, useCallback, useEffect, useLayoutEffe
 import PokeIcon from './PokeIcon'
 import PcPanel from './PcPanel'
 import Sprite, { standOf, useAnimated } from './Sprite'
-import { BattleBackground, battleScale, battleScene, farPerson, FloorWipe, foeBottom, MapAmbience, nearPerson, PlatformBase } from './BattleScene'
+import { BattleBackground, battleScale, battleScene, farPerson, FloorWipe, foeBottom, MapAmbience, nearPerson, PlatformBase, TownWalkers } from './BattleScene'
 import BwBag from './BwBag'
 import BwParty from './BwParty'
 import { SUMMARY_STATS } from './BwSummary'
@@ -2044,6 +2044,7 @@ function Field({ biome = 'grass', fieldRef, children, testid, wipe = null }) {
     <div ref={fieldRef} className="absolute inset-0 overflow-clip" style={{ background: '#9fdcff' }} data-testid={testid} data-layout="bw">
       <BattleBackground scene={battleScene(biome)} layout="bw" bleed />
       {anims && <MapAmbience scene={battleScene(biome)} season={clockOf().season} />}
+      {anims && <TownWalkers scene={battleScene(biome)} />}
       {children}
       {wipe != null && anims && <FloorWipe key={`wipe-${wipe}`} />}
     </div>

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { buzz, BUZZ_MS } from './uiFeedback'
 import { usePrefs } from './prefs'
-import { ambienceKinds } from '../components/BattleScene'
+import { ambienceKinds, townWalkers } from '../components/BattleScene'
 
 describe('vibração e sons da interface', () => {
   afterEach(() => {
@@ -36,6 +36,12 @@ describe('cenário vivo do mapa (igual ao app)', () => {
     expect(ambienceKinds('grass', 22, 'winter')).toEqual(['winter', 'fireflies'])
     expect(ambienceKinds('grass', 12, 'summer')).toEqual(['clouds'])
     expect(ambienceKinds('cave', 12, 'winter')).toEqual([])
+    // Os NPCs andando: só nas cidades, quatro diferentes, nos dois sentidos (igual ao app).
+    expect(townWalkers('grass')).toEqual([])
+    const walk = townWalkers('town-village')
+    expect(walk.map((w) => w.id)).toEqual(['lady', 'beauty', 'hiker', 'youngster'])
+    expect(new Set(walk.map((w) => w.id)).size).toBe(4)
+    expect(walk.some((w) => w.left) && walk.some((w) => !w.left)).toBe(true)
     expect(ambienceKinds('cave', 12)).toEqual([])
     expect(ambienceKinds('gym', 22)).toEqual([])
   })

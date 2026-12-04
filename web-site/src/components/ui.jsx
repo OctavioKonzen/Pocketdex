@@ -5,6 +5,7 @@ import { useEffect } from 'react'
 import { imageUrl, loaderUrl } from '../lib/data'
 import { capitalize, typeColor } from '../lib/pokemon'
 import { uiTab } from '../lib/uiFeedback'
+import { t } from '../lib/i18n'
 
 /** Etiqueta de tipo colorida (Fire, Water...). */
 export function TypeBadge({ type, small = false, outlined = false }) {
@@ -22,10 +23,22 @@ export function TypeBadge({ type, small = false, outlined = false }) {
 }
 
 /** Pikachu correndo, como no app. */
+/**
+ * Carregando: o Pikachu da tela de login correndo de um lado para o outro numa pista, levantando poeira, e
+ * "Carregando..." embaixo. Igual ao app (PikachuLoadingIndicator).
+ */
 export function Loader({ size = 80, className = '' }) {
   return (
-    <div className={`flex items-center justify-center p-6 ${className}`}>
-      <img src={loaderUrl} alt="Carregando..." width={size} height={size} className="pixelated" />
+    <div className={`flex items-center justify-center p-6 ${className}`} role="status" aria-label={t('Carregando')}>
+      <div className="pika-loader" style={{ width: size * 3, '--pika': `${size * 0.7}px` }} data-testid="loader">
+        <div className="pika-loader-track">
+          <span className="pika-loader-runner">
+            {[0, 1, 2].map((i) => <i key={i} className="pika-loader-dust" style={{ animationDelay: `${i * 0.15}s` }} />)}
+            <img src={loaderUrl} alt="" className="pixelated" />
+          </span>
+        </div>
+        {size >= 60 && <span className="pika-loader-text">{t('Carregando')}</span>}
+      </div>
     </div>
   )
 }

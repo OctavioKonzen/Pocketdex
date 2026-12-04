@@ -10,6 +10,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../i18n/i18n.dart';
+import '../services/app_settings.dart';
 import 'bw_party.dart' show PartySlot;
 import 'pokemon_sprite.dart';
 
@@ -87,7 +88,13 @@ class _PortPartyState extends State<PortParty> {
     final m = widget.team[i];
     final off = widget.disabled?.call(i) ?? false;
     final hp = m.hp.clamp(0.0, 1.0).toDouble();
-    final icon = Opacity(opacity: hp > 0 ? 1 : 0.5, child: SizedBox(width: big ? w * 0.11 : w * 0.055, height: big ? w * 0.11 : w * 0.055, child: PokemonSprite(m.id, shiny: m.shiny, fill: 0.95, lite: !big)));
+    final icon = Opacity(
+        opacity: hp > 0 ? 1 : 0.5,
+        child: PartyHop(
+            key: ValueKey('${widget.testKey}-hop-$i-${widget.selected == i}'),
+            on: hp > 0,
+            fast: widget.selected == i,
+            child: SizedBox(width: big ? w * 0.11 : w * 0.055, height: big ? w * 0.11 : w * 0.055, child: PokemonSprite(m.id, shiny: m.shiny, fill: 0.95, lite: !big))));
     final info = Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
       Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
         Expanded(child: Text(m.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: _font.copyWith(fontSize: big ? w * 0.026 : w * 0.019))),
@@ -287,4 +294,40 @@ class _PortPartyState extends State<PortParty> {
           ),
         );
       });
+}
+
+/// Como nos jogos: o ícone do time pula sem parar em dois quadros (o escolhido, mais rápido); desmaiado fica parado.
+/// Igual ao site (.party-hop).
+class PartyHop extends StatefulWidget {
+  const PartyHop({super.key, required this.child, this.on = true, this.fast = false});
+  final Widget child;
+  final bool on, fast;
+
+  @override
+  State<PartyHop> createState() => _PartyHopState();
+}
+
+class _PartyHopState extends State<PartyHop> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: Duration(milliseconds: widget.fast ? 300 : 600));
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.on && AppSettings.instance.battleAnims) _c.repeat();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => !_c.isAnimating
+      ? widget.child
+      : AnimatedBuilder(
+          animation: _c,
+          child: widget.child,
+          builder: (context, child) => FractionalTranslation(translation: Offset(0, _c.value >= 0.5 ? -0.08 : 0), child: child),
+        );
 }

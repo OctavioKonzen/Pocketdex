@@ -17151,5 +17151,11 @@
   "fr": "Le téléphone vibre sur les coups critiques, les coups super efficaces, les captures, les badges et les évolutions.",
   "es": "El móvil vibra con el golpe crítico, el supereficaz, la captura, la medalla y la evolución.",
   "pt": "O celular vibra no golpe crítico, no supereficaz, na captura, na insígnia e na evolução."
+ },
+ "Carregando": {
+  "en": "Loading",
+  "fr": "Chargement",
+  "es": "Cargando",
+  "pt": "Carregando"
  }
 }
