@@ -669,10 +669,18 @@ function MonDetails({ battle, side, mon }) {
 function PortHp({ mon, hp, mine, status, dmax, hpTestId, exp = null }) {
   const pct = Math.max(0, Math.min(100, (hp / mon.maxHp) * 100))
   const color = pct > 50 ? 'hp-green' : pct > 20 ? 'hp-yellow' : 'hp-red'
+  // A caixa viva: treme quando ele perde vida; com 20% ou menos, a borda pisca em vermelho. Igual ao app.
+  const prev = useRef(hp)
+  const [hit, setHit] = useState(0)
+  useEffect(() => {
+    if (hp < prev.current && canPlayFx()) setHit((n) => n + 1)
+    prev.current = hp
+  }, [hp])
+  const low = hp > 0 && pct <= 20
   // Como no Black & White: o ♂/♀ do lado do nome, "Lv" pequeno, o HP numa plaquinha; na sua, os números e o EXP.
   const gender = mon.gender === 'M' ? ['♂', 'port-male'] : mon.gender === 'F' ? ['♀', 'port-female'] : null
   return (
-    <div className={`port-hp ${mine ? 'port-hp-mine' : 'port-hp-foe'}`} data-testid={mine ? 'port-hp-me' : 'port-hp-foe'}>
+    <div key={hit} className={`port-hp ${mine ? 'port-hp-mine' : 'port-hp-foe'}${hit ? ' hp-hit' : ''}${low ? ' hp-low' : ''}`} data-testid={mine ? 'port-hp-me' : 'port-hp-foe'}>
       <div className="port-hp-row">
         {mon.alpha && <span className="port-alpha" title={t('Alfa')} data-testid="hp-alpha">α</span>}
         <span className="port-name truncate">{mon.name}</span>
@@ -1216,6 +1224,8 @@ function SingleBattle({ battle, foeName, foeTrainer = null, hit, onExit, onAgain
     return () => cancelAnimationFrame(raf)
   }, [])
   const [reveal, setReveal] = useState(false)
+  // O brilho no chão quando o Pokémon sai da Poké Ball (o lado e a vez). Igual ao app.
+  const [glow, setGlow] = useState(null)
   // O impacto do golpe (na cor do tipo) e a cor do último golpe que acertou.
   const [impact, setImpact] = useState(null)
   const lastHit = useRef(null)
@@ -1293,7 +1303,10 @@ function SingleBattle({ battle, foeName, foeTrainer = null, hit, onExit, onAgain
     if (STATUS_EMOJI[kind]) playSound(`status_${kind}`)
     const done = runFx({ field: field.current, world: world.current, canvas: fxCanvas.current, spriteEls: [sprites[0].current, sprites[1].current], plan, rate: fast(1000) / 1000, live: () => live.current, endHidden: kind === 'recall' || kind === 'faint' ? side : null })
     // Sai da Poké Ball: o sprite já existe (escondido pela cena até a bola abrir).
-    if (kind === 'sendout') requestAnimationFrame(() => setSide(setPoke, side, ''))
+    if (kind === 'sendout') requestAnimationFrame(() => {
+      setSide(setPoke, side, '')
+      setGlow({ side, n: Date.now() })
+    })
     await done
     if (kind === 'sendout') {
       setBurst({ side, ball: ballOf(side), n: Date.now() })
@@ -1413,6 +1426,12 @@ function SingleBattle({ battle, foeName, foeTrainer = null, hit, onExit, onAgain
       if (e.t === 'text' && (e.key === 'super' || e.key === 'weak')) lastEffect = e.key
       const sound = soundOf(e, lastEffect)
       if (sound) playSound(sound)
+      // Supereficaz: a tela para um instante (hit-stop), dá um soco de zoom e o celular vibra. Igual ao app.
+      if (e.t === 'hp' && lastEffect === 'super' && canPlayFx()) {
+        await new Promise((r) => setTimeout(r, 110))
+        field.current?.animate?.([{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: 280, easing: 'ease-out' })
+        navigator.vibrate?.(40)
+      }
       if (e.t === 'hp') lastEffect = null
       if (e.t === 'attack') lastAttacker.current = { side: e.side, index: shownRef.current.active[e.side] }
       if (e.t === 'faint' && lastAttacker.current && lastAttacker.current.side !== e.side) statOf(lastAttacker.current.side, lastAttacker.current.index).kos++
@@ -1963,6 +1982,10 @@ waiting && !locked && (menu === 'fight' || menu === 'rotate') ? <MenuButton onCl
           const spot = portStage?.[side === 1 ? 'far' : 'near']
           const extras = (
             <>
+              {glow?.side === side && spot?.box && (
+                <div key={glow.n} className="ground-glow pointer-events-none absolute" data-testid="ground-glow"
+                  style={{ left: `${((spot.x - spot.box.left - spot.box.w * 0.45) / spot.box.w) * 100}%`, top: `${(((spot.ground ?? spot.y) - spot.box.top - spot.box.w * 0.12) / spot.box.h) * 100}%`, width: '90%', height: `${((spot.box.w * 0.24) / spot.box.h) * 100}%` }} />
+              )}
               {morph?.side === side && <Morph key={morph.n} kind={morph.kind} type={morph.type} />}
               {shine?.side === side && <Sparkles key={shine.n} />}
               {burst?.side === side && <BallBurst key={burst.n} ball={burst.ball} />}

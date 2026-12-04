@@ -12,6 +12,7 @@ import 'dart:math';
 import 'dart:ui' show ImageFilter;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter/material.dart' hide Text;
 import '../utils/hud_colors.dart';
 import 'package:flutter/material.dart' as m show Text;
@@ -1433,6 +1434,10 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
   String? _gimmickPick;
   int? _gimmickMon;
   late final _shake = AnimationController(vsync: this, duration: const Duration(milliseconds: 650));
+  // O golpe supereficaz: a tela para um instante e dá um soco de zoom. Igual ao site.
+  late final _punch = AnimationController(vsync: this, duration: const Duration(milliseconds: 280));
+  // O brilho no chão quando o Pokémon sai da Poké Ball (o lado e uma chave para recomeçar). Igual ao site.
+  (int, int)? _glow;
 
   /// A câmera viva do Black & White 2: enquanto você escolhe, ela aproxima e afasta devagar; para (suave) quando a
   /// ação começa. Nos testes, parada. Igual ao site (idleCam).
@@ -1638,6 +1643,7 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
       if (kind == 'sendout') {
         _ball[side] = null;
         _poke[side] = '';
+        _glow = (side, (_glow?.$2 ?? 0) + 1);
       }
     });
     _fxCtl.duration = Duration(milliseconds: max(1, BattleSpeed.ms(p.dur.round())));
@@ -1799,6 +1805,7 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
       t.cancel();
     }
     _shake.dispose();
+    _punch.dispose();
     _idleCam.dispose();
     _fxCtl.dispose();
     BattleSounds.routes.unsubscribe(this);
@@ -2079,6 +2086,13 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
       if (e.t == 'text' && (e.key == 'super' || e.key == 'weak')) lastEffect = e.key;
       final sound = BattleSounds.of(e, lastEffect);
       if (sound != null) BattleSounds.play(sound);
+      // Supereficaz: a tela para um instante (hit-stop), dá um soco de zoom e o celular vibra.
+      if (e.t == 'hp' && lastEffect == 'super' && AppSettings.instance.battleAnims) {
+        await Future.delayed(const Duration(milliseconds: 110));
+        if (!mounted) return;
+        _punch.forward(from: 0);
+        HapticFeedback.mediumImpact();
+      }
       if (e.t == 'hp') lastEffect = null;
       switch (e.t) {
         case 'attack':
@@ -2862,10 +2876,10 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
                 final st = _portStage(_form[0] ?? me.id, _form[1] ?? foe.id, me.shiny, foe.shiny);
                 // Terremoto: o campo treme.
                 return AnimatedBuilder(
-                  animation: _shake,
+                  animation: Listenable.merge([_shake, _punch]),
                   builder: (context, child) => Transform.translate(
                     offset: Offset(_shake.isAnimating ? sin(_shake.value * pi * 10) * w * 0.015 : 0, 0),
-                    child: child,
+                    child: Transform.scale(scale: 1 + 0.06 * sin(pi * _punch.value), child: child),
                   ),
                   child: Stack(
                     children: [
@@ -2952,6 +2966,15 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
                             width: (side == 1 ? st.far : st.near).w * f,
                             height: (side == 1 ? st.far : st.near).boxH * f,
                             child: Stack(clipBehavior: Clip.none, fit: StackFit.expand, children: [
+                              // O brilho no chão quando ele sai da Poké Ball (a luz cresce e some; a sombra cresce junto com ele).
+                              if (_glow?.$1 == side)
+                                Positioned(
+                                  left: ((side == 1 ? st.far : st.near).x - (side == 1 ? st.far : st.near).left - (side == 1 ? st.far : st.near).w * 0.45) * f,
+                                  top: ((side == 1 ? st.far : st.near).ground - (side == 1 ? st.far : st.near).top - (side == 1 ? st.far : st.near).w * 0.12) * f,
+                                  width: (side == 1 ? st.far : st.near).w * 0.9 * f,
+                                  height: (side == 1 ? st.far : st.near).w * 0.24 * f,
+                                  child: _GroundGlow(key: ValueKey(('glow', _glow!.$2))),
+                                ),
                               // A sombra (como no Black & White 2): o próprio desenho, escuro e deitado no chão a partir dos pés.
                               _PokeOut(state: _poke[side], child: _portShadow(side, f, side == 1 ? st.far : st.near, side == 1 ? foe : me, _form[side] ?? (side == 1 ? foe : me).id, scene)),
                               _PokeOut(
@@ -3049,7 +3072,7 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
                               child: GestureDetector(
                                   key: const ValueKey('inspect-foe'),
                                   onTap: () => _inspect(1),
-                                  child: _PortHp(mon: foe, hp: _hp[1][_active[1]], status: _status[1][_active[1]], dmax: _dmax[1], w: w)))))),
+                                  child: _LiveHp(hp: _hp[1][_active[1]], max: foe.maxHp, child: _PortHp(mon: foe, hp: _hp[1][_active[1]], status: _status[1][_active[1]], dmax: _dmax[1], w: w))))))),
                       Positioned(
                           right: w * 0.0125,
                           bottom: h * 0.24,
@@ -3064,7 +3087,7 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
                               child: GestureDetector(
                                   key: const ValueKey('inspect-me'),
                                   onTap: () => _inspect(0),
-                                  child: _PortHp(mon: me, hp: _hp[0][_active[0]], status: _status[0][_active[0]], dmax: _dmax[0], mine: true, w: w, exp: expBarOf(_b, _active[0], _expFoe))))))),
+                                  child: _LiveHp(hp: _hp[0][_active[0]], max: me.maxHp, child: _PortHp(mon: me, hp: _hp[0][_active[0]], status: _status[0][_active[0]], dmax: _dmax[0], mine: true, w: w, exp: expBarOf(_b, _active[0], _expFoe)))))))),
                       // A habilidade em ação: a faixa sai do lado do Pokémon (o adversário à direita, o seu à esquerda).
                       if (_ability != null)
                         Positioned(
@@ -4029,6 +4052,104 @@ class _WeatherPainter extends CustomPainter {
 /// desmaiado (desce e some). Sem o GIF, o sprite de sempre ([fallback]). Igual ao site (PortSprite).
 /// A caixa de HP do port de Black & White: escura com o canto cortado, o nome, "Lv.50", o "HP" em verde-amarelo e a
 /// barra fina; a sua com os números e o XP embaixo. Igual ao site (PortHp).
+/// A caixa de HP viva: treme quando ele perde vida e, com 20% ou menos, a borda pisca em vermelho (com o alarme dos
+/// jogos, que já toca). Igual ao site.
+class _LiveHp extends StatefulWidget {
+  const _LiveHp({required this.hp, required this.max, required this.child});
+  final int hp, max;
+  final Widget child;
+
+  @override
+  State<_LiveHp> createState() => _LiveHpState();
+}
+
+class _LiveHpState extends State<_LiveHp> with TickerProviderStateMixin {
+  late final _shake = AnimationController(vsync: this, duration: const Duration(milliseconds: 380));
+  late final _blink = AnimationController(vsync: this, duration: const Duration(milliseconds: 520));
+
+  bool get _low => widget.max > 0 && widget.hp > 0 && widget.hp / widget.max <= 0.2;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_low) _blink.repeat(reverse: true);
+  }
+
+  @override
+  void didUpdateWidget(covariant _LiveHp old) {
+    super.didUpdateWidget(old);
+    if (widget.hp < old.hp && AppSettings.instance.battleAnims) _shake.forward(from: 0);
+    if (_low && !_blink.isAnimating) _blink.repeat(reverse: true);
+    if (!_low && _blink.isAnimating) _blink.reset();
+  }
+
+  @override
+  void dispose() {
+    _shake.dispose();
+    _blink.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: Listenable.merge([_shake, _blink]),
+        child: widget.child,
+        builder: (context, child) {
+          final dx = _shake.isAnimating ? sin(_shake.value * pi * 6) * 4 * (1 - _shake.value) : 0.0;
+          return Transform.translate(
+            offset: Offset(dx, 0),
+            child: _low
+                ? DecoratedBox(
+                    key: const ValueKey('hp-low'),
+                    position: DecorationPosition.foreground,
+                    decoration: BoxDecoration(border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.25 + 0.6 * _blink.value), width: 2)),
+                    child: child)
+                : child,
+          );
+        },
+      );
+}
+
+/// O brilho no chão quando o Pokémon sai da Poké Ball: a luz cresce e some (como no Black & White 2). Igual ao site.
+class _GroundGlow extends StatefulWidget {
+  const _GroundGlow({super.key});
+
+  @override
+  State<_GroundGlow> createState() => _GroundGlowState();
+}
+
+class _GroundGlowState extends State<_GroundGlow> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 750))..forward();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+        child: AnimatedBuilder(
+          animation: _c,
+          builder: (context, _) {
+            final k = Curves.easeOut.transform(_c.value);
+            return Opacity(
+              opacity: (1 - _c.value).clamp(0.0, 1.0),
+              child: Transform.scale(
+                scale: 0.3 + 0.9 * k,
+                child: const DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.rectangle,
+                    gradient: RadialGradient(colors: [Color(0xE6FFFFFF), Color(0x80FFF3B0), Color(0x00FFF3B0)], stops: [0, 0.4, 1]),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      );
+}
+
 class _PortHp extends StatelessWidget {
   const _PortHp({required this.mon, required this.hp, required this.w, this.status, this.dmax = false, this.mine = false, this.exp});
   final BattleMon mon;
