@@ -5,6 +5,7 @@
 // Igual ao app (lib/widgets/battle_scene.dart).
 
 import { spriteUrl } from '../lib/data'
+import { useEffect, useRef } from 'react'
 
 /** As cores de cada lugar: [céu, chão, base escura, base clara]. 'grass' é o campo de sempre. */
 export const SCENE_COLORS = {
@@ -303,3 +304,122 @@ export function BattleBackground({ weather = '', scene = 'grass', layout = 'clas
     </svg>
   )
 }
+
+/** O que se mexe em cada cenário do mapa (nada nos lugares fechados). Igual ao app (MapAmbience.kindsOf). */
+export function ambienceKinds(scene, hour = new Date().getHours()) {
+  const night = hour >= 19 || hour < 6
+  const has = (list) => list.includes(scene)
+  return [
+    ...(NIGHT_SCENES.includes(scene) && !night && scene !== 'underwater' ? ['clouds'] : []),
+    ...(has(['forest', 'flowers', 'bamboo', 'town-forest', 'town-flower', 'park']) ? ['leaves'] : []),
+    ...(has(['water', 'beach', 'lake', 'lakeside', 'town-port', 'town-island', 'town-water']) ? ['waves'] : []),
+    ...(has(['town-industrial', 'volcano', 'town-volcano']) ? ['smoke'] : []),
+    ...(has(['snow', 'town-snow', 'acuity']) ? ['snow'] : []),
+    ...(night && has(['grass', 'forest', 'flowers', 'swamp', 'lakeside', 'town-village', 'town-forest', 'park']) ? ['fireflies'] : []),
+  ]
+}
+
+// Um número de 0 a 1 que sempre dá o mesmo para i. Igual ao app.
+const rnd = (i) => {
+  const x = Math.sin(i * 127.1 + 311.7) * 43758.5453
+  return x - Math.floor(x)
+}
+
+/** Desenha o cenário vivo no tempo t (0 a 1, uma volta a cada 24 s). Igual ao app (_AmbiencePainter). */
+export function paintAmbience(g, kinds, t, w, h) {
+  const circle = (x, y, r, c) => {
+    g.fillStyle = c
+    g.beginPath()
+    g.arc(x, y, r, 0, Math.PI * 2)
+    g.fill()
+  }
+  const oval = (x, y, ow, oh, c) => {
+    g.fillStyle = c
+    g.beginPath()
+    g.ellipse(x, y, ow / 2, oh / 2, 0, 0, Math.PI * 2)
+    g.fill()
+  }
+  for (const kind of kinds) {
+    if (kind === 'clouds') {
+      for (let i = 0; i < 3; i++) {
+        const x = ((t * (0.6 + i * 0.25) + rnd(i)) % 1.3 - 0.15) * w
+        const y = h * (0.05 + 0.08 * i)
+        oval(x, y, w * 0.22, h * 0.05, 'rgba(255,255,255,0.25)')
+        oval(x + w * 0.05, y - h * 0.02, w * 0.12, h * 0.05, 'rgba(255,255,255,0.25)')
+      }
+    } else if (kind === 'leaves') {
+      for (let i = 0; i < 9; i++) {
+        const k = (t * 3 + rnd(i)) % 1
+        const x = ((rnd(i + 20) + k * 0.3 + Math.sin((k + i) * 6) * 0.03) % 1) * w
+        const y = k * h * 1.1 - h * 0.05
+        g.save()
+        g.translate(x, y)
+        g.rotate(k * 12 + i)
+        oval(0, 0, w * 0.012, w * 0.006, i % 2 === 0 ? 'rgba(124,179,66,0.8)' : 'rgba(224,160,48,0.8)')
+        g.restore()
+      }
+    } else if (kind === 'waves') {
+      g.lineWidth = h * 0.004
+      for (let i = 0; i < 10; i++) {
+        const k = (t * 4 + rnd(i)) % 1
+        g.strokeStyle = `rgba(255,255,255,${0.55 * Math.sin(k * Math.PI)})`
+        const x = rnd(i + 40) * w
+        const y = h * (0.42 + 0.25 * rnd(i + 60))
+        g.beginPath()
+        g.moveTo(x, y)
+        g.lineTo(x + w * 0.04, y)
+        g.stroke()
+      }
+    } else if (kind === 'smoke') {
+      for (let i = 0; i < 6; i++) {
+        const k = (t * 2 + rnd(i)) % 1
+        circle((0.15 + 0.7 * rnd(i + 80)) * w + Math.sin(k * 4 + i) * w * 0.02, h * (0.45 - 0.4 * k), w * (0.012 + 0.03 * k), `rgba(120,120,130,${0.35 * (1 - k)})`)
+      }
+    } else if (kind === 'snow') {
+      for (let i = 0; i < 24; i++) {
+        const k = (t * 2 + rnd(i)) % 1
+        circle(((rnd(i + 100) + Math.sin(k * 6 + i) * 0.02 + 1) % 1) * w, k * h, w * 0.0035, 'rgba(255,255,255,0.8)')
+      }
+    } else if (kind === 'fireflies') {
+      for (let i = 0; i < 10; i++) {
+        const a = 0.5 + 0.5 * Math.sin(t * 40 + i * 2)
+        const x = (rnd(i + 200) + Math.sin(t * 6 + i) * 0.04) * w
+        const y = h * (0.45 + 0.4 * rnd(i + 220) + Math.cos(t * 5 + i) * 0.03)
+        circle(x, y, w * 0.008, `rgba(255,240,120,${0.25 * a})`)
+        circle(x, y, w * 0.003, `rgba(255,250,180,${0.9 * a})`)
+      }
+    }
+  }
+}
+
+/** O cenário vivo do mapa num <canvas> por cima do fundo (nuvens, folhas, ondas, fumaça, neve, vagalumes). Igual ao app. */
+export function MapAmbience({ scene }) {
+  const ref = useRef(null)
+  const kinds = ambienceKinds(scene)
+  const key = kinds.join('-')
+  useEffect(() => {
+    const c = ref.current
+    const g = c?.getContext?.('2d')
+    if (!g || typeof requestAnimationFrame !== 'function') return undefined
+    let id = 0
+    const list = key.split('-')
+    const frame = (now) => {
+      const dpr = window.devicePixelRatio || 1
+      const w = c.clientWidth
+      const h = c.clientHeight
+      if (c.width !== Math.round(w * dpr)) c.width = Math.round(w * dpr)
+      if (c.height !== Math.round(h * dpr)) c.height = Math.round(h * dpr)
+      g.setTransform(dpr, 0, 0, dpr, 0, 0)
+      g.clearRect(0, 0, w, h)
+      paintAmbience(g, list, (now / 24000) % 1, w, h)
+      id = requestAnimationFrame(frame)
+    }
+    id = requestAnimationFrame(frame)
+    return () => cancelAnimationFrame(id)
+  }, [key])
+  if (!kinds.length) return null
+  return <canvas ref={ref} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" data-testid="map-ambience" data-kinds={key} />
+}
+
+/** A passagem de um andar para o outro: uma faixa escura atravessa a tela. Igual ao app (FloorWipe). */
+export const FloorWipe = () => <div aria-hidden="true" className="floor-wipe pointer-events-none absolute inset-0 z-40" data-testid="floor-wipe" />

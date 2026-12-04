@@ -9,7 +9,7 @@ import { Children, cloneElement, Fragment, useCallback, useEffect, useLayoutEffe
 import PokeIcon from './PokeIcon'
 import PcPanel from './PcPanel'
 import Sprite, { standOf, useAnimated } from './Sprite'
-import { BattleBackground, battleScale, battleScene, farPerson, foeBottom, nearPerson, PlatformBase } from './BattleScene'
+import { BattleBackground, battleScale, battleScene, farPerson, FloorWipe, foeBottom, MapAmbience, nearPerson, PlatformBase } from './BattleScene'
 import BwBag from './BwBag'
 import BwParty from './BwParty'
 import { SUMMARY_STATS } from './BwSummary'
@@ -2025,11 +2025,15 @@ function useWidth() {
 }
 
 /** O campo da batalha (o mesmo cenário dela, no mesmo tamanho: 4:3, como no Black & White), no lugar em que você está. */
-function Field({ biome = 'grass', fieldRef, children, testid }) {
+function Field({ biome = 'grass', fieldRef, children, testid, wipe = null }) {
+  // O cenário vivo (nuvens, folhas, ondas...) e a passagem de andar, só com as animações ligadas. Igual ao app (_field).
+  const anims = usePrefs((s) => s.battleAnims) !== false
   return (
     <div ref={fieldRef} className="absolute inset-0 overflow-clip" style={{ background: '#9fdcff' }} data-testid={testid} data-layout="bw">
       <BattleBackground scene={battleScene(biome)} layout="bw" bleed />
+      {anims && <MapAmbience scene={battleScene(biome)} />}
       {children}
+      {wipe != null && anims && <FloorWipe key={`wipe-${wipe}`} />}
     </div>
   )
 }
@@ -2095,8 +2099,25 @@ export function followerFit(height, stand) {
   return { k, scale: Math.min(want * k, room) / (0.95 * Math.max(h, 0.01)) }
 }
 
-function FieldMon({ mon, byId, back = false, follower = false, scene, followScale = null, emote = null, say = null, onPet = null }) {
+/** O seguidor dorme depois de tanto tempo parado (ms). Igual ao app (FollowerLife.sleepAfter). */
+export const FOLLOWER_SLEEP_MS = 25000
+/** Dorme depois de FOLLOWER_SLEEP_MS sem nada mudar em [poke] (tocar nele ou mudar de andar acorda). */
+function useAsleep(poke, on) {
+  const [asleep, setAsleep] = useState(false)
+  useEffect(() => {
+    setAsleep(false)
+    if (!on) return undefined
+    const id = setTimeout(() => setAsleep(true), FOLLOWER_SLEEP_MS)
+    return () => clearTimeout(id)
+  }, [poke, on])
+  return asleep
+}
+
+function FieldMon({ mon, byId, back = false, follower = false, scene, followScale = null, emote = null, say = null, onPet = null, life = null }) {
   const p = byId?.get(mon.id)
+  const anims = usePrefs((s) => s.battleAnims) !== false
+  const alive = life != null && anims
+  const asleep = useAsleep(life, alive)
   if (!p) return null
   const scale = follower && followScale != null ? followScale : battleScale(p.height)
   // follower: andando com você na cidade (de frente, do tamanho dele perto de você, sem base).
@@ -2104,12 +2125,14 @@ function FieldMon({ mon, byId, back = false, follower = false, scene, followScal
   return (
     <div className={place} style={back || follower ? undefined : { bottom: `${foeBottom(battleScene(scene)) * 100}%` }} data-testid={follower ? 'follower' : undefined}>
       {!follower && <PlatformBase scene={battleScene(scene)} side={back ? 'mine' : 'foe'} scale={scale} />}
-      <div className="aspect-square w-full" style={{ transform: `scale(${scale})`, transformOrigin: '50% 100%' }}>
+      {/* Com vida (o seu, no mapa): pula de vez em quando, olha para o lado (de frente) e dorme parado. Igual ao app. */}
+      <div className={`aspect-square w-full${alive ? (asleep ? ' follower-sleep' : follower ? ' follower-life follower-look' : ' follower-life') : ''}`} style={{ transform: `scale(${scale})`, transformOrigin: '50% 100%' }} data-asleep={alive ? String(asleep) : undefined}>
         {/* Andando com você (follower): o tamanho normal da figura, como fora da batalha (na batalha, a animação inteira
             cabe na caixa e quem é largo, como o Koraidon, encolhe). */}
         <Sprite key={`${p.id}-${mon.shiny}-${mon.variant ?? ''}`} path={(mon.shiny ? shinyPath(p.sprite) : p.sprite).replace(/\.png$/, mon.variant ? `-${mon.variant}.png` : '.png')} box={p.box} fill={0.95} align="bottom" back={back} battle={!follower} alt={p.name} />
       </div>
       {/* O Pokémon que segue você: tocando nele, ele reage (o balão e o grito), como em HeartGold/SoulSilver. */}
+      {alive && asleep && <span aria-hidden="true" className="follower-zzz pointer-events-none absolute right-[12%] z-20 text-xl" style={{ bottom: `calc(${scale * 80}% + 4px)` }} data-testid="follower-sleep">💤</span>}
       {onPet && <button type="button" className="absolute inset-0 z-10 cursor-pointer" onClick={onPet} aria-label={t('Ver como ele está')} data-testid="follower-pet" />}
       {emote && (
         <div key={say ?? 'emote'} style={{ bottom: `calc(${scale * 95}% + 4px)` }} className="mood-bubble pointer-events-none absolute left-1/2 z-20 flex w-max max-w-[84%] items-center gap-1 rounded-2xl border-2 border-slate-800 bg-white px-2 py-0.5 text-slate-900 shadow-lg" data-testid="follower-emote" data-no-translate>
@@ -2823,8 +2846,11 @@ function PathCard({ children, sub, onClick, disabled = false, testid, kind, hidd
   const tier = rarity ? RARITY_INFO[rarity] : null
   return (
     <button type="button" onClick={onClick} disabled={disabled} data-testid={testid} data-rarity={rarity ?? undefined}
-      className="path-card flex min-w-0 max-w-[24%] flex-1 cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden rounded-xl border-4 border-white/90 p-1.5 text-center text-white shadow-[0_6px_0_rgba(0,0,0,0.35)] disabled:cursor-default disabled:opacity-50"
-      style={{ animationDelay: `${i * 90}ms`, background: hidden ? `repeating-linear-gradient(45deg, ${c1} 0 10px, ${c2} 10px 20px)` : `linear-gradient(160deg, ${c1}, ${c2})`, ...(tier ? { borderColor: tier.color, boxShadow: `0 6px 0 rgba(0,0,0,0.35), 0 0 ${tier.glow}px ${tier.color}` } : {}) }}>
+      className={`path-card relative flex min-w-0${hidden ? ' card-wobble' : ''} max-w-[24%] flex-1 cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden rounded-xl border-4 border-white/90 p-1.5 text-center text-white shadow-[0_6px_0_rgba(0,0,0,0.35)] disabled:cursor-default disabled:opacity-50`}
+      style={{ animationDelay: hidden ? `${i * 90}ms, ${600 + i * 400}ms` : `${i * 90}ms`, background: hidden ? `repeating-linear-gradient(45deg, ${c1} 0 10px, ${c2} 10px 20px)` : `linear-gradient(160deg, ${c1}, ${c2})`, ...(tier ? { borderColor: tier.color, boxShadow: `0 6px 0 rgba(0,0,0,0.35), 0 0 ${tier.glow}px ${tier.color}` } : {}) }}>
+      {/* As raras têm um brilho que passa por cima; a lendária, faíscas douradas. Igual ao app. */}
+      {tier && rarity !== 'common' && <span aria-hidden="true" className="card-sheen pointer-events-none absolute inset-0" style={{ animationDelay: `${i * 300}ms` }} data-testid="card-sheen" />}
+      {rarity === 'legendary' && [[18, 22], [78, 14], [70, 70], [22, 78]].map(([x, y], k) => <span key={k} aria-hidden="true" className="card-spark pointer-events-none absolute" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${k * 450}ms` }} data-testid="card-spark">✦</span>)}
       {tier && <span className="rounded px-1 text-[8px] font-black uppercase tracking-wide sm:text-[10px]" style={{ background: tier.color, color: '#0f172a' }}>{t(tier.label)}</span>}
       <span className="flex aspect-square w-[46%] shrink-0 items-center justify-center rounded-full border-2 border-white/80 bg-white/20 text-2xl drop-shadow sm:text-4xl">{hidden ? '❔' : kind === 'dungeon' ? '🕳️' : NODE_INFO[kind]?.icon ?? '❔'}</span>
       <span className={`line-clamp-3 font-black leading-tight drop-shadow ${hidden ? 'text-[10px] sm:text-xs' : 'text-xs sm:text-base'}`}>{children}</span>
@@ -4270,7 +4296,7 @@ export function FactoryScreen({ onBattle, onExit, busy = false }) {
     ]
     field = (
       // O líder espera no ginásio da cidade; a Elite dos Quatro e o Campeão, na Liga (nunca no meio da rota).
-      <Field biome={shownScene(run, meetScene)} fieldRef={fieldRef} testid="factory-map">
+      <Field biome={shownScene(run, meetScene)} fieldRef={fieldRef} testid="factory-map" wipe={run.floor}>
         {/* O nome do lugar e, logo abaixo, o HUD (hora, clima, efeito, estação, lendário que foge, plano vilão). */}
         <div className="absolute left-3 right-14 top-2 z-10 flex flex-col items-start gap-1">
           <div className="rounded-lg bg-white/85 px-2 py-0.5 text-xs font-black text-slate-900 sm:text-sm">
@@ -4284,8 +4310,8 @@ export function FactoryScreen({ onBattle, onExit, busy = false }) {
         {coach && (meeting || rival) && <FarStand scene={meetScene}><TrainerSprite trainer={coach} height={farPerson(width)} /></FarStand>}
         {town && me && <div className="absolute bottom-[23%] left-[2%] flex"><TrainerSprite trainer={me} height={nearPerson(width) * FOLLOW_PERSON * follow.k} /></div>}
         {/* Quem vai na frente acompanha você na cidade (como o Pokémon que segue o treinador). */}
-        {town && lead && <FieldMon mon={lead} byId={byId} follower scene={run.scene} followScale={follow.scale} {...petProps} />}
-        {!town && lead && <FieldMon mon={lead} byId={byId} back scene={meetScene} {...petProps} />}
+        {town && lead && <FieldMon mon={lead} byId={byId} follower scene={run.scene} followScale={follow.scale} life={`${pet}-${run.floor}`} {...petProps} />}
+        {!town && lead && <FieldMon mon={lead} byId={byId} back scene={meetScene} life={`${pet}-${run.floor}`} {...petProps} />}
       </Field>
     )
     // As cenas da história: ao chegar na cidade e antes da luta do chefe (o que ele diz naquele momento da trama).

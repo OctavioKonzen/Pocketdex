@@ -993,3 +993,25 @@ h1, h2, .font-display {
 .ground-glow { background: radial-gradient(ellipse at center, rgb(255 255 255 / 0.9), rgb(255 243 176 / 0.5) 40%, transparent 70%); animation: ground-glow 750ms ease-out forwards; }
 @keyframes ground-glow { from { transform: scale(0.3); opacity: 1; } to { transform: scale(1.2); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .hp-hit, .ground-glow { animation: none; } .ground-glow { opacity: 0; } }
+/* A passagem de um andar para o outro (Pokélike): uma faixa escura atravessa a tela. Igual ao app (FloorWipe). */
+.floor-wipe { background: linear-gradient(90deg, transparent, rgb(11 16 32 / 0.9) 30%, rgb(11 16 32 / 0.9) 70%, transparent); animation: floor-wipe 480ms ease-in-out forwards; }
+@keyframes floor-wipe { from { translate: -120% 0; } to { translate: 120% 0; } }
+@media (prefers-reduced-motion: reduce) { .floor-wipe { display: none; } }
+/* Cartas do Pokélike com vida: o brilho nas raras, faíscas na lendária e a virada (❔) balançando. Igual ao app. */
+.card-sheen { background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.45) 50%, transparent 65%); background-size: 250% 100%; animation: card-sheen 3.2s ease-in-out infinite; }
+@keyframes card-sheen { 0% { background-position: 130% 0; } 45%, 100% { background-position: -130% 0; } }
+.card-spark { color: #fde68a; font-size: 12px; line-height: 1; text-shadow: 0 0 6px #fbbf24; animation: card-spark 1.6s ease-in-out infinite; }
+@keyframes card-spark { 0%, 100% { opacity: 0; transform: scale(0.4); } 50% { opacity: 1; transform: scale(1); } }
+.path-card.card-wobble { animation: path-card-in 420ms cubic-bezier(.2,.9,.3,1.25) both, card-wobble 2.6s ease-in-out infinite; }
+@keyframes card-wobble { 0%, 80%, 100% { rotate: 0deg; } 84% { rotate: -3deg; } 88% { rotate: 3deg; } 92% { rotate: -2deg; } 96% { rotate: 1deg; } }
+@media (prefers-reduced-motion: reduce) { .card-sheen, .card-spark { display: none; } .path-card.card-wobble { animation: path-card-in 420ms both; } }
+/* O Pokémon que segue você (Pokélike): pulinho a cada volta, olha para o lado e, parado, dorme respirando. Igual ao app (FollowerLife). */
+.follower-life { animation: follower-hop 9s linear infinite; }
+.follower-life.follower-look { animation: follower-hop 9s linear infinite, follower-look 9s step-end infinite; }
+@keyframes follower-hop { 0%, 6%, 50%, 56%, 100% { translate: 0 0; } 3%, 53% { translate: 0 -6%; } }
+@keyframes follower-look { 0%, 55% { scale: 1 1; } 40% { scale: -1 1; } }
+.follower-sleep { animation: follower-breathe 3s ease-in-out infinite; }
+@keyframes follower-breathe { 50% { scale: 1 1.025; } }
+.follower-zzz { animation: follower-zzz 3s ease-in-out infinite; }
+@keyframes follower-zzz { 0% { opacity: 0; translate: 0 6px; } 50% { opacity: 1; } 100% { opacity: 0; translate: 4px -10px; } }
+@media (prefers-reduced-motion: reduce) { .follower-life, .follower-sleep, .follower-zzz { animation: none; } }

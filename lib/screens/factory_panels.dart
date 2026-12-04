@@ -3284,7 +3284,7 @@ class _FactoryScreenState extends State<FactoryScreen> {
   String _scene = 'grass';
 
   /// O campo da batalha, no mesmo tamanho (4:3, como no Black & White) e com o mesmo cenário dela, no lugar em que você está.
-  Widget _field(String biome, List<Widget> Function(double w, double h) children, {Key? key}) => ClipRRect(
+  Widget _field(String biome, List<Widget> Function(double w, double h) children, {Key? key, Object? wipe}) => ClipRRect(
         key: key,
         borderRadius: BorderRadius.zero,
         child: SizedBox.expand(
@@ -3293,7 +3293,14 @@ class _FactoryScreenState extends State<FactoryScreen> {
             child: LayoutBuilder(builder: (context, box) {
               final w = box.maxWidth, h = box.maxHeight;
               _scene = battleScene(biome, 0);
-              return Stack(children: [Positioned.fill(child: SceneBleed(child: BattleBackdrop(scene: _scene))), ...children(w, h)]);
+              return Stack(children: [
+                Positioned.fill(child: SceneBleed(child: BattleBackdrop(scene: _scene))),
+                // O cenário vivo: nuvens, folhas, ondas, fumaça, neve e vagalumes (só o Pokélike). Igual ao site.
+                if (AppSettings.instance.battleAnims) Positioned.fill(child: MapAmbience(scene: _scene)),
+                ...children(w, h),
+                // A passagem de um andar para o outro (só no mapa).
+                if (wipe != null && AppSettings.instance.battleAnims) Positioned.fill(child: FloorWipe(key: ValueKey(('wipe', wipe)))),
+              ]);
             }),
           ),
         ),
@@ -3301,8 +3308,9 @@ class _FactoryScreenState extends State<FactoryScreen> {
 
   /// Um Pokémon no campo, no mesmo lugar da batalha: o seu de costas (grande, na frente à esquerda) ou de frente lá
   /// atrás à direita, do tamanho dele (pela altura) e em cima da base dele.
-  Widget _fieldMon(Map mon, double w, double h, {bool back = false}) {
-    final sprite = StageMon(id: (mon['id'] as num).toInt(), shiny: mon['shiny'] == true, variant: '${mon['variant'] ?? ''}', back: back, scene: _scene);
+  Widget _fieldMon(Map mon, double w, double h, {bool back = false, Object? life}) {
+    Widget sprite = StageMon(id: (mon['id'] as num).toInt(), shiny: mon['shiny'] == true, variant: '${mon['variant'] ?? ''}', back: back, scene: _scene);
+    if (life != null) sprite = FollowerLife(poke: life, look: false, child: sprite);
     return back
         ? Positioned(left: w * 0.04, bottom: h * 0.18, width: w * 0.36, height: w * 0.36, child: sprite)
         : Positioned(right: w * 0.14, bottom: h * foeBottom(_scene), width: w * 0.2, height: w * 0.2, child: sprite);
@@ -6971,7 +6979,7 @@ class _FactoryScreenState extends State<FactoryScreen> {
           ? _townMap(route, options, pos % FactoryRun.routeLength, cities.from, cities.to, '${boss['region']} · ${boss['game']}', me,
               widget.busy ? null : pick, (node) => (FactoryRun.isBattleNode(node) && down) || FactoryRun.nodeBlocked(run, node), placeName, hud)
           // O líder espera no ginásio da cidade; a Elite dos Quatro e o Campeão, na Liga (nunca no meio da rota).
-          : _field(FactoryRun.shownScene(run, scene, data), key: const ValueKey('factory-map'), (w, h) {
+          : _field(FactoryRun.shownScene(run, scene, data), key: const ValueKey('factory-map'), wipe: run['floor'], (w, h) {
               return [
                 // O nome do lugar e, logo abaixo, o HUD (hora, clima, efeito, estação, lendário que foge, plano vilão).
                 Positioned(
@@ -7008,8 +7016,8 @@ class _FactoryScreenState extends State<FactoryScreen> {
                       bottom: h * 0.2,
                       width: w * 0.36,
                       height: w * 0.36,
-                      child: StageMon(id: (lead['id'] as num).toInt(), shiny: lead['shiny'] == true, variant: '${lead['variant'] ?? ''}', base: false, scene: _scene, scale: follow?.scale)),
-                if (!town && lead != null) _fieldMon(lead, w, h, back: true),
+                      child: FollowerLife(poke: (_pet, run['floor']), child: StageMon(id: (lead['id'] as num).toInt(), shiny: lead['shiny'] == true, variant: '${lead['variant'] ?? ''}', base: false, scene: _scene, scale: follow?.scale))),
+                if (!town && lead != null) _fieldMon(lead, w, h, back: true, life: (_pet, run['floor'])),
                 // Tocando no Pokémon que segue você: o balão com o que ele sente (e o grito). Ao chegar numa rota, só o balão.
                 if (lead != null && petMood != null && !meeting)
                   Positioned(
@@ -9268,7 +9276,11 @@ class _PathCard extends StatelessWidget {
     final (c1, c2) = hidden ? (const Color(0xFF475569), const Color(0xFF1E293B)) : _cardColors[kind] ?? _cardColors[group] ?? (const Color(0xFF64748B), const Color(0xFF334155));
     final icon = hidden ? '❔' : kind == 'dungeon' ? '🕳️' : _nodeInfo[kind]?.$1 ?? '❔';
     final tier = rarity == null ? null : _rarityInfo[rarity];
-    return Opacity(
+    return _CardLife(
+      sheen: tier != null && rarity != 'common',
+      sparks: rarity == 'legendary',
+      wobble: hidden,
+      child: Opacity(
       opacity: onTap == null ? 0.5 : 1,
       child: Material(
         color: Colors.transparent,
@@ -9318,6 +9330,190 @@ class _PathCard extends StatelessWidget {
           ),
         ),
       ),
+      ),
+    );
+  }
+}
+
+/// O Pokémon que segue você com vida: dá um pulinho de vez em quando, olha para o outro lado e, parado por muito tempo,
+/// dorme (💤). Tocar nele ou mudar de andar ([poke] muda) acorda. Igual ao site (follower-life).
+class FollowerLife extends StatefulWidget {
+  const FollowerLife({super.key, required this.child, this.poke, this.look = true});
+  final Widget child;
+  final Object? poke;
+
+  /// Vira para olhar em volta (de costas, na rota, só pula).
+  final bool look;
+
+  static const sleepAfter = Duration(seconds: 25);
+
+  @override
+  State<FollowerLife> createState() => _FollowerLifeState();
+}
+
+class _FollowerLifeState extends State<FollowerLife> with SingleTickerProviderStateMixin {
+  // Uma volta de 9 s: pulinho no começo e na metade, olha para o lado entre 40% e 55%.
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 9));
+  Timer? _nap;
+  bool _asleep = false;
+
+  bool get _on => AppSettings.instance.battleAnims;
+
+  void _wake() {
+    _nap?.cancel();
+    if (_asleep) setState(() => _asleep = false);
+    if (!_on) return;
+    if (!_c.isAnimating) _c.repeat();
+    _nap = Timer(FollowerLife.sleepAfter, () {
+      if (mounted) setState(() => _asleep = true);
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _wake();
+  }
+
+  @override
+  void didUpdateWidget(covariant FollowerLife old) {
+    super.didUpdateWidget(old);
+    if (old.poke != widget.poke) _wake();
+  }
+
+  @override
+  void dispose() {
+    _nap?.cancel();
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_on) return widget.child;
+    return LayoutBuilder(builder: (context, box) {
+      final size = box.maxHeight.isFinite ? box.maxHeight : 100.0;
+      return AnimatedBuilder(
+        animation: _c,
+        child: widget.child,
+        builder: (context, child) {
+          final t = _c.value;
+          double hop = 0, flip = 1, breathe = 1;
+          if (_asleep) {
+            // Dormindo: respira devagar (sem pular nem virar).
+            breathe = 1 + 0.025 * sin(t * pi * 6);
+          } else {
+            for (final at in const [0.0, 0.5]) {
+              final k = (t - at) / 0.06;
+              if (k >= 0 && k < 1) hop = sin(k * pi) * size * 0.06;
+            }
+            if (widget.look && t > 0.4 && t < 0.55) flip = -1;
+          }
+          return Stack(clipBehavior: Clip.none, children: [
+            Positioned.fill(
+              child: Transform.translate(
+                offset: Offset(0, -hop),
+                child: Transform(alignment: Alignment.bottomCenter, transform: Matrix4.diagonal3Values(flip, breathe, 1), child: child),
+              ),
+            ),
+            if (_asleep)
+              Positioned(
+                key: const ValueKey('follower-sleep'),
+                right: size * 0.12,
+                top: size * (0.1 - 0.05 * ((t * 3) % 1)),
+                child: IgnorePointer(child: Opacity(opacity: 0.5 + 0.5 * sin(((t * 3) % 1) * pi), child: Text('💤', style: TextStyle(fontSize: max(14, size * 0.14))))),
+              ),
+          ]);
+        },
+      );
+    });
+  }
+}
+
+/// A carta com vida: o brilho que passa nas raras, faíscas douradas na lendária e a virada (❔) balançando. Igual ao
+/// site (card-sheen, card-spark, card-wobble).
+class _CardLife extends StatefulWidget {
+  const _CardLife({required this.child, this.sheen = false, this.sparks = false, this.wobble = false});
+  final Widget child;
+  final bool sheen, sparks, wobble;
+
+  @override
+  State<_CardLife> createState() => _CardLifeState();
+}
+
+class _CardLifeState extends State<_CardLife> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 3200));
+  bool get _on => (widget.sheen || widget.sparks || widget.wobble) && AppSettings.instance.battleAnims;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_on) _c.repeat();
+  }
+
+  @override
+  void didUpdateWidget(covariant _CardLife old) {
+    super.didUpdateWidget(old);
+    if (_on && !_c.isAnimating) _c.repeat();
+    if (!_on && _c.isAnimating) _c.stop();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_on) return widget.child;
+    return AnimatedBuilder(
+      animation: _c,
+      child: widget.child,
+      builder: (context, child) {
+        final t = _c.value;
+        // A virada dá uma tremidinha no fim de cada volta (como o site: parada a maior parte do tempo).
+        final w = widget.wobble && t > 0.8 ? sin((t - 0.8) / 0.2 * pi * 4) * (1 - (t - 0.8) / 0.2) * 0.05 : 0.0;
+        return Transform.rotate(
+          angle: w,
+          child: Stack(children: [
+            child!,
+            if (widget.sheen && t < 0.45)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: ClipRRect(
+                    key: const ValueKey('card-sheen'),
+                    borderRadius: BorderRadius.circular(12),
+                    child: FractionalTranslation(
+                      translation: Offset(-1.3 + 2.6 * Curves.easeInOut.transform(t / 0.45), 0),
+                      child: const DecoratedBox(
+                        decoration: BoxDecoration(gradient: LinearGradient(colors: [Color(0x00FFFFFF), Color(0x73FFFFFF), Color(0x00FFFFFF)], stops: [0.35, 0.5, 0.65], begin: Alignment(-1, -0.2), end: Alignment(1, 0.2))),
+                        child: SizedBox.expand(),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            if (widget.sparks)
+              for (final (k, (x, y)) in const [(0.18, 0.22), (0.78, 0.14), (0.70, 0.70), (0.22, 0.78)].indexed)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: Align(
+                      alignment: Alignment(x * 2 - 1, y * 2 - 1),
+                      child: Builder(builder: (context) {
+                        final a = sin(((t * 2 + k * 0.25) % 1) * pi);
+                        return Opacity(
+                          key: ValueKey('card-spark-$k'),
+                          opacity: a,
+                          child: Transform.scale(scale: 0.4 + 0.6 * a, child: const Text('✦', style: TextStyle(color: Color(0xFFFDE68A), fontSize: 12, height: 1, shadows: [Shadow(color: Color(0xFFFBBF24), blurRadius: 6)]))),
+                        );
+                      }),
+                    ),
+                  ),
+                ),
+          ]),
+        );
+      },
     );
   }
 }

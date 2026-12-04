@@ -501,3 +501,165 @@ class _StarsPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
+
+/// O cenário vivo do mapa (por cima do fundo, atrás de tudo): nuvens andando no céu de dia, folhas caindo na floresta e
+/// nas flores, o brilho das ondas no mar, fumaça nas cidades industriais e no vulcão, neve fininha na neve e vagalumes
+/// à noite no mato. Igual ao site (MapAmbience).
+class MapAmbience extends StatefulWidget {
+  const MapAmbience({super.key, required this.scene, this.hour});
+  final String scene;
+  final int? hour;
+
+  /// O que se mexe em cada cenário (sem nada nos lugares fechados).
+  static List<String> kindsOf(String scene, int hour) {
+    final night = hour >= 19 || hour < 6;
+    final open = BattleBackdrop._nightScenes.contains(scene);
+    return [
+      if (open && !night && !const ['underwater'].contains(scene)) 'clouds',
+      if (const ['forest', 'flowers', 'bamboo', 'town-forest', 'town-flower', 'park'].contains(scene)) 'leaves',
+      if (const ['water', 'beach', 'lake', 'lakeside', 'town-port', 'town-island', 'town-water'].contains(scene)) 'waves',
+      if (const ['town-industrial', 'volcano', 'town-volcano'].contains(scene)) 'smoke',
+      if (const ['snow', 'town-snow', 'acuity'].contains(scene)) 'snow',
+      if (night && const ['grass', 'forest', 'flowers', 'swamp', 'lakeside', 'town-village', 'town-forest', 'park'].contains(scene)) 'fireflies',
+    ];
+  }
+
+  @override
+  State<MapAmbience> createState() => _MapAmbienceState();
+}
+
+class _MapAmbienceState extends State<MapAmbience> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(seconds: 24))..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final kinds = MapAmbience.kindsOf(widget.scene, widget.hour ?? DateTime.now().hour);
+    if (kinds.isEmpty) return const SizedBox.shrink();
+    return IgnorePointer(
+      child: AnimatedBuilder(
+        animation: _c,
+        builder: (context, _) => CustomPaint(key: ValueKey('ambience-${kinds.join('-')}'), painter: _AmbiencePainter(kinds, _c.value), size: Size.infinite),
+      ),
+    );
+  }
+}
+
+class _AmbiencePainter extends CustomPainter {
+  _AmbiencePainter(this.kinds, this.t);
+  final List<String> kinds;
+  final double t;
+
+  // Um número de 0 a 1 que sempre dá o mesmo para i.
+  static double _r(int i) {
+    final x = sin(i * 127.1 + 311.7) * 43758.5453;
+    return x - x.floorToDouble();
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width, h = size.height;
+    for (final kind in kinds) {
+      switch (kind) {
+        case 'clouds':
+          final p = Paint()..color = const Color(0x40FFFFFF);
+          for (var i = 0; i < 3; i++) {
+            final x = ((t * (0.6 + i * 0.25) + _r(i)) % 1.3 - 0.15) * w;
+            final y = h * (0.05 + 0.08 * i);
+            canvas.drawOval(Rect.fromCenter(center: Offset(x, y), width: w * 0.22, height: h * 0.05), p);
+            canvas.drawOval(Rect.fromCenter(center: Offset(x + w * 0.05, y - h * 0.02), width: w * 0.12, height: h * 0.05), p);
+          }
+        case 'leaves':
+          for (var i = 0; i < 9; i++) {
+            final k = (t * 3 + _r(i)) % 1;
+            final x = (_r(i + 20) + k * 0.3 + sin((k + i) * 6) * 0.03) % 1 * w;
+            final y = k * h * 1.1 - h * 0.05;
+            final p = Paint()..color = (i.isEven ? const Color(0xCC7CB342) : const Color(0xCCE0A030));
+            canvas.save();
+            canvas.translate(x, y);
+            canvas.rotate(k * 12 + i);
+            canvas.drawOval(Rect.fromCenter(center: Offset.zero, width: w * 0.012, height: w * 0.006), p);
+            canvas.restore();
+          }
+        case 'waves':
+          for (var i = 0; i < 10; i++) {
+            final k = (t * 4 + _r(i)) % 1;
+            final a = sin(k * pi);
+            final p = Paint()
+              ..color = Color.fromRGBO(255, 255, 255, 0.55 * a)
+              ..strokeWidth = h * 0.004;
+            final x = _r(i + 40) * w, y = h * (0.42 + 0.25 * _r(i + 60));
+            canvas.drawLine(Offset(x, y), Offset(x + w * 0.04, y), p);
+          }
+        case 'smoke':
+          for (var i = 0; i < 6; i++) {
+            final k = (t * 2 + _r(i)) % 1;
+            final p = Paint()..color = Color.fromRGBO(120, 120, 130, 0.35 * (1 - k));
+            final x = (0.15 + 0.7 * _r(i + 80)) * w + sin(k * 4 + i) * w * 0.02;
+            final y = h * (0.45 - 0.4 * k);
+            canvas.drawCircle(Offset(x, y), w * (0.012 + 0.03 * k), p);
+          }
+        case 'snow':
+          final p = Paint()..color = const Color(0xCCFFFFFF);
+          for (var i = 0; i < 24; i++) {
+            final k = (t * 2 + _r(i)) % 1;
+            final x = (_r(i + 100) + sin(k * 6 + i) * 0.02) % 1 * w;
+            canvas.drawCircle(Offset(x, k * h), w * 0.0035, p);
+          }
+        case 'fireflies':
+          for (var i = 0; i < 10; i++) {
+            final a = 0.5 + 0.5 * sin(t * 40 + i * 2);
+            final x = (_r(i + 200) + sin(t * 6 + i) * 0.04) * w;
+            final y = h * (0.45 + 0.4 * _r(i + 220) + cos(t * 5 + i) * 0.03);
+            canvas.drawCircle(Offset(x, y), w * 0.008, Paint()..color = Color.fromRGBO(255, 240, 120, 0.25 * a));
+            canvas.drawCircle(Offset(x, y), w * 0.003, Paint()..color = Color.fromRGBO(255, 250, 180, 0.9 * a));
+          }
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _AmbiencePainter old) => old.t != t;
+}
+
+/// A passagem de um andar para o outro: uma faixa escura atravessa a tela (como a troca de tela dos jogos). Igual ao site.
+class FloorWipe extends StatefulWidget {
+  const FloorWipe({super.key});
+
+  @override
+  State<FloorWipe> createState() => _FloorWipeState();
+}
+
+class _FloorWipeState extends State<FloorWipe> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 480))..forward();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+        child: AnimatedBuilder(
+          animation: _c,
+          builder: (context, _) {
+            if (_c.isCompleted) return const SizedBox.shrink();
+            final k = Curves.easeInOut.transform(_c.value);
+            return FractionalTranslation(
+              translation: Offset(-1.2 + 2.4 * k, 0),
+              child: const DecoratedBox(
+                key: ValueKey('floor-wipe'),
+                decoration: BoxDecoration(gradient: LinearGradient(colors: [Color(0x000B1020), Color(0xE60B1020), Color(0xE60B1020), Color(0x000B1020)], stops: [0, 0.3, 0.7, 1])),
+                child: SizedBox.expand(),
+              ),
+            );
+          },
+        ),
+      );
+}
