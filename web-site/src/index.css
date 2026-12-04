@@ -600,15 +600,9 @@ img:is([src*='/animated/'], [src*='/pokemon/']:not([src*='official-artwork']), [
 .pika-loader-text::after { content: ''; display: inline-block; width: 1.2em; text-align: left; animation: pika-dots 1.2s steps(1) infinite; }
 @keyframes pika-dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
 @media (prefers-reduced-motion: reduce) { .pika-loader-runner { animation: none; left: 40%; } .pika-loader-dust, .pika-loader-track::after { animation: none; display: none; } }
-/* Os NPCs andando na cidade: atravessam a tela devagar dando passinhos (sobe e desce). Igual ao app (TownWalkers). */
-.town-walker { position: absolute; left: 0; height: 14%; aspect-ratio: 1; animation: town-walk linear infinite; }
-.town-walker-left { animation-name: town-walk-left; }
-.town-walker-left .town-walker-sprite { scale: -1 1; }
-.town-walker-sprite { position: absolute; inset: 0; background-size: auto 100%; background-position: 0 0; background-repeat: no-repeat; filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.25)); animation: town-step 0.42s steps(1) infinite; }
-@keyframes town-walk { from { left: -12%; } to { left: 104%; } }
-@keyframes town-walk-left { from { left: 104%; } to { left: -12%; } }
-@keyframes town-step { 50% { translate: 0 -3%; } }
-@media (prefers-reduced-motion: reduce) { .town-walker, .town-walker-sprite { animation: none; } .town-walker { display: none; } }
+/* Os NPCs parados na cidade, pequenos lá no fundo. Igual ao app (TownWalkers). */
+.town-walker { position: absolute; aspect-ratio: 1; }
+.town-walker-sprite { position: absolute; inset: 0; background-size: auto 100%; background-position: 0 0; background-repeat: no-repeat; filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.25)); }
 /* A passagem do mapa para a batalha: a Poké Ball cresce girando e abre ao meio. Igual ao app (_BallZoom). */
 .ball-zoom-in { width: 260vmax; height: 260vmax; margin: -130vmax 0 0 -130vmax; animation: ball-zoom-in 450ms cubic-bezier(0.5, 0, 0.9, 0.6) both; }
 @keyframes ball-zoom-in { from { transform: scale(0.02) rotate(-540deg); } to { transform: scale(1) rotate(0); } }

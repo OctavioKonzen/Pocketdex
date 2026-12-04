@@ -36,7 +36,7 @@ describe('cenário vivo do mapa (igual ao app)', () => {
     expect(ambienceKinds('grass', 22, 'winter')).toEqual(['winter', 'fireflies'])
     expect(ambienceKinds('grass', 12, 'summer')).toEqual(['clouds'])
     expect(ambienceKinds('cave', 12, 'winter')).toEqual([])
-    // Os NPCs andando: só nas cidades, quatro diferentes, nos dois sentidos (igual ao app).
+    // Os NPCs parados: só nas cidades, quatro diferentes, olhando para os dois lados (igual ao app).
     expect(townWalkers('grass')).toEqual([])
     const walk = townWalkers('town-village')
     expect(walk.map((w) => w.id)).toEqual(['lady', 'beauty', 'hiker', 'youngster'])

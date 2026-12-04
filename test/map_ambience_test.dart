@@ -23,7 +23,7 @@ void main() {
     expect(MapAmbience.kindsOf('snow', 12, 'winter'), isNot(contains('winter')));
   });
 
-  test('os NPCs andando: só nas cidades, quatro diferentes, nos dois sentidos (igual ao site)', () {
+  test('os NPCs parados: só nas cidades, quatro diferentes, olhando para os dois lados (igual ao site)', () {
     expect(TownWalkers.of('grass'), isEmpty);
     final walk = TownWalkers.of('town-village');
     expect(walk.map((w) => w.id).toList(), ['lady', 'beauty', 'hiker', 'youngster']);
