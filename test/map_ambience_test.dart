@@ -28,5 +28,9 @@ void main() {
     final walk = TownWalkers.of('town-village');
     expect(walk.map((w) => w.id).toList(), ['lady', 'beauty', 'hiker', 'youngster']);
     expect(walk.any((w) => w.left) && walk.any((w) => !w.left), isTrue);
+    // Ninguém na água nem na lagoa do vulcão.
+    expect(TownWalkers.of('town-water'), isEmpty);
+    expect(TownWalkers.of('town-volcano').map((w) => w.x).toList(), [0.18, 0.82]);
+    expect(TownWalkers.spotsOf.keys.toList(), ['town-village', 'town-port', 'town-metro', 'town-snow', 'town-mountain', 'town-island', 'town-old', 'town-forest', 'town-flower', 'town-desert', 'town-industrial', 'town-water', 'town-volcano', 'town-league']);
   });
 }

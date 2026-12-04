@@ -685,8 +685,25 @@ class TownWalkers extends StatelessWidget {
   /// Quem está pelas cidades (treinadores comuns).
   static const walkers = ['lass', 'gentleman', 'youngster', 'hiker', 'beauty', 'lady'];
 
-  /// Cada um: onde fica (x, de 0 a 1), o pé (fração da altura, lá no fundo) e se olha para o outro lado.
-  static const spots = [(0.24, 0.475, false), (0.4, 0.485, true), (0.6, 0.48, false), (0.77, 0.47, true)];
+  /// Onde cada um fica em cada cidade (x de 0 a 1 e o pé, fração da altura, lá no fundo): no chão firme,
+  /// fora da água, da lagoa, da rua e dos trilhos. Quem está à esquerda olha para o meio. Igual ao site (WALK_SPOTS_OF).
+  static const spotsOf = <String, List<(double, double)>>{
+    'town-village': [(0.18, 0.48), (0.44, 0.47), (0.62, 0.49), (0.86, 0.48)],
+    'town-port': [(0.28, 0.5), (0.52, 0.49), (0.74, 0.5)],
+    'town-metro': [(0.12, 0.47), (0.27, 0.46), (0.72, 0.46), (0.88, 0.47)],
+    'town-snow': [(0.2, 0.47), (0.44, 0.46), (0.58, 0.47), (0.79, 0.47)],
+    'town-mountain': [(0.14, 0.47), (0.36, 0.47), (0.62, 0.47), (0.86, 0.48)],
+    'town-island': [(0.2, 0.48), (0.4, 0.47), (0.6, 0.47), (0.82, 0.48)],
+    'town-old': [(0.3, 0.47), (0.44, 0.46), (0.7, 0.47)],
+    'town-forest': [(0.25, 0.48), (0.5, 0.46), (0.75, 0.48)],
+    'town-flower': [(0.2, 0.46), (0.42, 0.46), (0.58, 0.46), (0.8, 0.46)],
+    'town-desert': [(0.14, 0.47), (0.3, 0.48), (0.7, 0.48), (0.86, 0.47)],
+    'town-industrial': [(0.12, 0.47), (0.3, 0.46), (0.68, 0.46), (0.88, 0.47)],
+    'town-water': [],
+    'town-volcano': [(0.18, 0.48), (0.82, 0.48)],
+    'town-league': [(0.25, 0.5), (0.36, 0.47), (0.64, 0.47), (0.75, 0.5)],
+  };
+  static const spots = [(0.2, 0.47), (0.4, 0.47), (0.6, 0.47), (0.8, 0.47)];
 
   /// O tamanho de cada um (fração da altura): pequenos, longe.
   static const size = 0.09;
@@ -696,7 +713,7 @@ class TownWalkers extends StatelessWidget {
     if (!scene.startsWith('town-')) return const [];
     final seed = scene.codeUnits.fold<int>(0, (a, c) => a + c);
     return [
-      for (final (i, (x, foot, left)) in spots.indexed) (id: walkers[(seed + i * 5) % walkers.length], x: x, foot: foot, left: left),
+      for (final (i, (x, foot)) in (spotsOf[scene] ?? spots).indexed) (id: walkers[(seed + i * 5) % walkers.length], x: x, foot: foot, left: x < 0.5),
     ];
   }
 

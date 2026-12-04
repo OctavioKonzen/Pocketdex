@@ -42,6 +42,8 @@ describe('cenário vivo do mapa (igual ao app)', () => {
     expect(walk.map((w) => w.id)).toEqual(['lady', 'beauty', 'hiker', 'youngster'])
     expect(new Set(walk.map((w) => w.id)).size).toBe(4)
     expect(walk.some((w) => w.left) && walk.some((w) => !w.left)).toBe(true)
+    expect(townWalkers('town-water')).toEqual([])
+    expect(townWalkers('town-volcano').map((w) => w.x)).toEqual([0.18, 0.82])
     expect(ambienceKinds('cave', 12)).toEqual([])
     expect(ambienceKinds('gym', 22)).toEqual([])
   })
