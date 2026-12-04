@@ -1050,8 +1050,10 @@ const vsTime = (coach, fallback) => (coach?.frames > 1 ? coach.frames * 90 + 900
 const useMyName = () => useAuth((s) => s.user?.name) || t('Você')
 /**
  * A tela VS (como no Black & White 2): as faixas diagonais entram dos lados com as linhas de velocidade correndo, os
- * treinadores deslizam e param, e o VS pisca. A Elite dos Quatro tem o fundo piscando roxo; o Campeão, o brilho dourado
- * passando e as estrelinhas. Toque para pular. Igual ao app.
+ * treinadores deslizam e param, e o VS pisca. Cada tipo tem a sua: o Rival (azul contra o seu vermelho) com um raio entre
+ * as faixas e o VS tremendo; o Líder com listras diagonais e um anel girando atrás dele; a Elite dos Quatro com o fundo
+ * piscando roxo; o Campeão com o brilho dourado, as estrelinhas e o clarão; o Vilão com o fundo vermelho escuro, linhas
+ * de TV e as faixas e o VS falhando (glitch). Toque para pular. Igual ao app.
  */
 function VsSplash({ me, coach, vs, myName, foeMon = null, onSkip }) {
   const kind = VS_KIND[vs.kind] ? vs.kind : 'trainer'
@@ -1061,7 +1063,13 @@ function VsSplash({ me, coach, vs, myName, foeMon = null, onSkip }) {
       <div className="vs-band vs-band-foe absolute inset-x-0 top-[10%] h-[36%]" style={{ background: color }}>
         {kind === 'champion' && [[12, 30], [30, 70], [55, 20], [72, 62], [88, 35]].map(([x, y], k) => <span key={k} className="vs-star absolute" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${0.5 + k * 0.18}s` }}>✦</span>)}
       </div>
-      <div className="vs-band vs-band-me absolute inset-x-0 bottom-[10%] h-[36%]" style={{ background: '#1e293b' }} />
+      {kind === 'gym' && <span className="vs-ring absolute" aria-hidden="true" />}
+      <div className="vs-band vs-band-me absolute inset-x-0 bottom-[10%] h-[36%]" style={{ background: kind === 'rival' ? '#b91c1c' : '#1e293b' }} />
+      {kind === 'rival' && (
+        <svg className="vs-crack absolute inset-x-0 top-[46%] h-[8%] w-full" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+          <polyline points="0,5 12,2 22,8 34,3 46,7 54,2 66,8 78,3 88,7 100,4" fill="none" stroke="#fff" strokeWidth="4" vectorEffect="non-scaling-stroke" />
+        </svg>
+      )}
       <div className="vs-foe absolute right-[10%] top-[10%] flex h-[36%] items-center gap-3">
         <span className="text-right font-black leading-tight text-white drop-shadow">
           <span className="block text-sm uppercase sm:text-lg">{t(label)}</span>

@@ -6427,6 +6427,81 @@ const _vsKinds = <String, (String, Color)>{
 };
 
 /// A faixa da tela VS: um paralelogramo (a diagonal do Black & White 2). Igual ao site (clip-path).
+/// O VS de cada tipo: a cor e as sombras (igual ao index.css do site).
+Color _vsTextColor(String kind) => switch (kind) { 'champion' => const Color(0xFFFEF08A), 'villain' => const Color(0xFFFEE2E2), _ => Colors.white };
+List<Shadow> _vsShadows(String kind) => switch (kind) {
+      'rival' => const [Shadow(color: Color(0xFF2563EB), offset: Offset(-4, 0)), Shadow(color: Color(0xFFDC2626), offset: Offset(4, 0)), Shadow(color: Colors.white, blurRadius: 14)],
+      'gym' => const [Shadow(color: Color(0xFFF97316), blurRadius: 12), Shadow(color: Color(0xFF7C2D12), offset: Offset(0, 4))],
+      'elite' => const [Shadow(color: Color(0xFFA855F7), blurRadius: 14), Shadow(color: Color(0xFF3B0764), offset: Offset(0, 4))],
+      'champion' => const [Shadow(color: Color(0xFFFACC15), blurRadius: 16), Shadow(color: Color(0xFF713F12), offset: Offset(0, 4))],
+      'villain' => const [Shadow(color: Color(0xFF22D3EE), offset: Offset(-4, 0)), Shadow(color: Color(0xFFEF4444), offset: Offset(4, 0))],
+      _ => const [Shadow(color: Color(0xFFF59E0B), blurRadius: 12), Shadow(color: Color(0xFF7C2D12), offset: Offset(0, 4))],
+    };
+
+/// O pulo da falha (glitch) do Vilão no instante [ms] (igual ao @keyframes vs-glitch do site, em degraus).
+double _vsGlitch(int ms, int delay, int period, {bool reverse = false}) {
+  if (ms < delay) return 0;
+  var p = ((ms - delay) % period) / period;
+  if (reverse) p = 1 - p;
+  if (p >= 0.08 && p < 0.12) return -14;
+  if (p >= 0.12 && p < 0.16) return 9;
+  if (p >= 0.6 && p < 0.63) return 6;
+  return 0;
+}
+
+/// O raio do Rival entre as duas faixas (o mesmo zigue-zague do site).
+class _VsCrackPainter extends CustomPainter {
+  const _VsCrackPainter();
+  static const _pts = [(0, 5), (12, 2), (22, 8), (34, 3), (46, 7), (54, 2), (66, 8), (78, 3), (88, 7), (100, 4)];
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path();
+    for (final (i, (x, y)) in _pts.indexed) {
+      final o = Offset(size.width * x / 100, size.height * y / 10);
+      i == 0 ? path.moveTo(o.dx, o.dy) : path.lineTo(o.dx, o.dy);
+    }
+    canvas.drawPath(path, Paint()..color = const Color(0xFF93C5FD)..style = PaintingStyle.stroke..strokeWidth = 8..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
+    canvas.drawPath(path, Paint()..color = Colors.white..style = PaintingStyle.stroke..strokeWidth = 4);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter old) => false;
+}
+
+/// O anel tracejado atrás do Líder de ginásio.
+class _VsRingPainter extends CustomPainter {
+  const _VsRingPainter();
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = size.shortestSide / 2 - 3;
+    final c = size.center(Offset.zero);
+    final paint = Paint()..color = const Color(0x59FFFFFF)..style = PaintingStyle.stroke..strokeWidth = 6;
+    const n = 28;
+    for (var i = 0; i < n; i++) {
+      canvas.drawArc(Rect.fromCircle(center: c, radius: r), i * 2 * pi / n, pi / n, false, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter old) => false;
+}
+
+/// As linhas de TV do Vilão (descem devagar).
+class _VsScanPainter extends CustomPainter {
+  _VsScanPainter(this.t);
+  final double t;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()..color = const Color(0x1FFF0000);
+    for (var y = -5 + (t * 5) % 5; y < size.height; y += 5) {
+      canvas.drawRect(Rect.fromLTWH(0, y, size.width, 2), p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_VsScanPainter old) => old.t != t;
+}
+
 /// Quanto a tela VS fica: uma volta da animação do treinador (como no site); sem animação, [fallback] ms.
 int _vsTime(Trainer? coach, int fallback) => coach != null && coach.frames > 1 ? coach.frames * 90 + 900 : fallback;
 
@@ -6445,14 +6520,26 @@ class _VsBandClip extends CustomClipper<Path> {
 
 /// A cor da faixa com as linhas de velocidade correndo ([shift] de 0 a 1 por volta) e, no Campeão, o brilho passando.
 class _VsLinesPainter extends CustomPainter {
-  _VsLinesPainter(this.color, this.shift, {this.sweep});
+  _VsLinesPainter(this.color, this.shift, {this.sweep, this.diag = false});
   final Color color;
   final double shift;
   final double? sweep;
 
+  /// O Líder: listras diagonais em vez das linhas retas.
+  final bool diag;
+
   @override
   void paint(Canvas canvas, Size size) {
     canvas.drawRect(Offset.zero & size, Paint()..color = color);
+    if (diag) {
+      const step = 34.0;
+      final lean = size.height * 0.58;
+      final stripe = Paint()..color = const Color(0x33FFFFFF);
+      for (var x = shift * step * 2.3 - step - lean; x < size.width + step; x += step) {
+        canvas.drawPath(Path()..moveTo(x + lean, 0)..lineTo(x + lean + 10, 0)..lineTo(x + 10, size.height)..lineTo(x, size.height)..close(), stripe);
+      }
+      return;
+    }
     const period = 61.0;
     final strong = Paint()..color = const Color(0x38FFFFFF);
     final weak = Paint()..color = const Color(0x1AFFFFFF);
@@ -6477,7 +6564,7 @@ class _VsLinesPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_VsLinesPainter old) => old.shift != shift || old.sweep != sweep || old.color != color;
+  bool shouldRepaint(_VsLinesPainter old) => old.shift != shift || old.sweep != sweep || old.color != color || old.diag != diag;
 }
 
 /// O nome do jogador cadastrado (a conta), senão "Você".
@@ -6532,7 +6619,7 @@ class _VsSplashState extends State<_VsSplash> with TickerProviderStateMixin {
           child: AnimatedBuilder(
             animation: Listenable.merge([_lines, _clock]),
             builder: (context, _) => CustomPaint(
-              painter: _VsLinesPainter(c, top ? -_lines.value : _lines.value, sweep: top && kind == 'champion' ? _clock.value : null),
+              painter: _VsLinesPainter(c, top ? -_lines.value : _lines.value, sweep: top && kind == 'champion' ? _clock.value : null, diag: kind == 'gym'),
               child: const SizedBox.expand(),
             ),
           ),
@@ -6544,11 +6631,19 @@ class _VsSplashState extends State<_VsSplash> with TickerProviderStateMixin {
           builder: (context, v, child) => FractionalTranslation(translation: Offset((fromRight ? 1.1 : -1.1) * v, 0), child: child),
           child: child,
         );
+    // O Vilão: a faixa falha (pula para os lados de repente), igual ao vs-glitch do site.
+    Widget glitch(Widget child, int delay, int period, bool on, {bool reverse = false}) => !on
+        ? child
+        : AnimatedBuilder(
+            animation: _clock,
+            child: child,
+            builder: (context, child) => Transform.translate(offset: Offset(_vsGlitch(_clock.lastElapsedDuration?.inMilliseconds ?? 0, delay, period, reverse: reverse), 0), child: child),
+          );
     return GestureDetector(
       key: const ValueKey('vs-splash'),
       onTap: onSkip,
       child: ColoredBox(
-        color: const Color(0xFF020617),
+        color: kind == 'villain' ? const Color(0xFF1C0505) : const Color(0xFF020617),
         child: LayoutBuilder(builder: (context, box) {
           final band = box.maxHeight * 0.36;
           return Stack(children: [
@@ -6560,8 +6655,56 @@ class _VsSplashState extends State<_VsSplash> with TickerProviderStateMixin {
                   builder: (context, _) => ColoredBox(color: Color.lerp(const Color(0xFF020617), const Color(0xFF2E1065), 0.5 - 0.5 * cos(_clock.value * 2 * pi * 2.33))!),
                 ),
               ),
-            Positioned(left: 0, right: 0, top: box.maxHeight * 0.1, height: band, child: slide(bandOf(color, top: true), fromRight: true)),
-            Positioned(left: 0, right: 0, bottom: box.maxHeight * 0.1, height: band, child: slide(bandOf(const Color(0xFF1E293B), top: false), fromRight: false)),
+            // O Vilão: fundo vermelho escuro com linhas de TV.
+            if (kind == 'villain')
+              Positioned.fill(
+                child: AnimatedBuilder(animation: _lines, builder: (context, _) => CustomPaint(painter: _VsScanPainter(_lines.value))),
+              ),
+            Positioned(left: 0, right: 0, top: box.maxHeight * 0.1, height: band, child: slide(glitch(bandOf(color, top: true), 600, 1400, kind == 'villain'), fromRight: true)),
+            // O Líder: um anel tracejado girando atrás dele.
+            if (kind == 'gym')
+              Positioned(
+                right: box.maxWidth * 0.04,
+                top: box.maxHeight * 0.06,
+                width: box.maxHeight * 0.44,
+                height: box.maxHeight * 0.44,
+                child: slide(
+                    AnimatedBuilder(
+                      animation: _clock,
+                      builder: (context, _) => Transform.rotate(
+                        angle: (_clock.lastElapsedDuration?.inMilliseconds ?? 0) / 4000 * 2 * pi,
+                        child: const CustomPaint(key: ValueKey('vs-ring'), painter: _VsRingPainter()),
+                      ),
+                    ),
+                    fromRight: true,
+                    delay: 100),
+              ),
+            Positioned(
+                left: 0,
+                right: 0,
+                bottom: box.maxHeight * 0.1,
+                height: band,
+                child: slide(glitch(bandOf(kind == 'rival' ? const Color(0xFFB91C1C) : const Color(0xFF1E293B), top: false), 1100, 1400, kind == 'villain', reverse: true), fromRight: false)),
+            // O Rival: um raio branco entre a faixa dele e a sua.
+            if (kind == 'rival')
+              Positioned(
+                left: 0,
+                right: 0,
+                top: box.maxHeight * 0.46,
+                height: box.maxHeight * 0.08,
+                child: AnimatedBuilder(
+                  animation: _clock,
+                  builder: (context, _) {
+                    final ms = _clock.lastElapsedDuration?.inMilliseconds ?? 0;
+                    final grow = Curves.easeOut.transform(((ms - 400) / 350).clamp(0.0, 1.0));
+                    final f = ms < 900 ? 1.0 : (((ms - 900) % 600) / 600 < 0.2 || (((ms - 900) % 600) / 600 >= 0.4 && ((ms - 900) % 600) / 600 < 0.6) || ((ms - 900) % 600) / 600 >= 0.8 ? 0.15 : 1.0);
+                    return Opacity(
+                      opacity: grow <= 0 ? 0 : f,
+                      child: Transform(alignment: Alignment.center, transform: Matrix4.diagonal3Values(grow, 1, 1), child: const CustomPaint(key: ValueKey('vs-crack'), painter: _VsCrackPainter(), child: SizedBox.expand())),
+                    );
+                  },
+                ),
+              ),
             // O Campeão: estrelinhas na faixa de cima.
             if (kind == 'champion')
               for (final (k, (x, y)) in const [(0.12, 0.3), (0.3, 0.7), (0.55, 0.2), (0.72, 0.62), (0.88, 0.35)].indexed)
@@ -6629,13 +6772,23 @@ class _VsSplashState extends State<_VsSplash> with TickerProviderStateMixin {
                   final blink = t >= 1 && t < 1.5 && (((t - 1) / 0.1).floor().isEven) ? 0.15 : 1.0;
                   return Opacity(opacity: (v.clamp(0.0, 1.0) * blink).toDouble(), child: Transform.scale(scale: 3 - 2 * v, child: child));
                 },
-                child: Text('VS',
-                    style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w900,
-                        fontStyle: FontStyle.italic,
-                        fontSize: width * 0.16,
-                        shadows: const [Shadow(color: Color(0xFFF59E0B), blurRadius: 12), Shadow(color: Color(0xFF7C2D12), offset: Offset(0, 4))])),
+                // O Rival: o VS treme; o Vilão: falha. Igual ao site.
+                child: AnimatedBuilder(
+                  animation: _clock,
+                  builder: (context, child) {
+                    final ms = _clock.lastElapsedDuration?.inMilliseconds ?? 0;
+                    var dx = 0.0, dy = 0.0;
+                    if (kind == 'rival' && ms >= 1000 && ms < 1640) {
+                      final q = ((ms - 1000) % 80) / 80;
+                      final w = q < 0.25 ? q / 0.25 : q < 0.75 ? 1 - (q - 0.25) / 0.25 : -1 + (q - 0.75) / 0.25;
+                      dx = -5 * w;
+                      dy = 2 * w;
+                    }
+                    if (kind == 'villain') dx = _vsGlitch(ms, 1000, 900);
+                    return Transform.translate(offset: Offset(dx, dy), child: child);
+                  },
+                  child: Text('VS', style: TextStyle(color: _vsTextColor(kind), fontWeight: FontWeight.w900, fontStyle: FontStyle.italic, fontSize: width * 0.16, shadows: _vsShadows(kind))),
+                ),
               ),
             ),
             // O Campeão: um clarão branco quando o VS aparece.
