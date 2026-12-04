@@ -23,6 +23,7 @@ import '../services/account_sync.dart';
 import '../services/animated_sprites.dart';
 import '../services/battle_log.dart';
 import '../services/battle_sounds.dart';
+import '../services/ui_feedback.dart';
 import '../services/damage_calc.dart';
 import '../services/factory_daily.dart';
 import '../services/factory_widget.dart';
@@ -4173,7 +4174,12 @@ class _FactoryScreenState extends State<FactoryScreen> {
           clipBehavior: Clip.antiAlias,
           color: active ? const Color(0xEB42340A) : const Color(0xEB14161C),
           child: InkWell(
-            onTap: onTap,
+            onTap: onTap == null
+                ? null
+                : () {
+                    UiFeedback.click();
+                    onTap();
+                  },
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
               // Uma linha só (como os botões da batalha): o que não cabe encolhe.
@@ -4203,7 +4209,10 @@ class _FactoryScreenState extends State<FactoryScreen> {
         clipBehavior: Clip.antiAlias,
         color: active ? const Color(0xEB42340A) : const Color(0xEB14161C),
         child: InkWell(
-          onTap: onTap,
+          onTap: () {
+            UiFeedback.open();
+            onTap();
+          },
           child: Center(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -5382,6 +5391,7 @@ class _FactoryScreenState extends State<FactoryScreen> {
       if (!mounted || _evoList == null) return;
       setState(() => _evoPhase = 'done');
       BattleSounds.play('evolve', volume: 0.7);
+      UiFeedback.buzz('heavy');
     });
   }
 
@@ -7461,7 +7471,7 @@ class _BadgeShine extends StatelessWidget {
                   width: size,
                   height: size,
                   decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [BoxShadow(color: Colors.white.withValues(alpha: 0.6 * v.clamp(0, 1)), blurRadius: size * 0.35)]),
-                  child: Image.asset('assets/database/sprites/badges/$art.png', key: const ValueKey('badge-art'), fit: BoxFit.contain),
+                  child: Image.asset('assets/database/sprites/badges/$art.png', key: const ValueKey('badge-art'), fit: BoxFit.contain, filterQuality: FilterQuality.none),
                 ),
               )
             : Transform.scale(
@@ -7530,7 +7540,7 @@ class _BadgeCaseState extends State<_BadgeCase> with SingleTickerProviderStateMi
       final on = won(k);
       final shine = _shine[k] ?? 0;
       Widget img = art != null
-          ? Image.asset('assets/database/sprites/badges/$art.png', fit: BoxFit.contain, color: on ? null : const Color(0x59000000), colorBlendMode: on ? null : BlendMode.srcIn)
+          ? Image.asset('assets/database/sprites/badges/$art.png', fit: BoxFit.contain, color: on ? null : const Color(0x59000000), colorBlendMode: on ? null : BlendMode.srcIn, filterQuality: FilterQuality.none)
           : Transform.rotate(
               angle: pi / 4,
               child: FractionallySizedBox(
@@ -7679,7 +7689,11 @@ class _BadgeSceneState extends State<_BadgeScene> with TickerProviderStateMixin 
     super.initState();
     final instant = Platform.environment.containsKey('FLUTTER_TEST');
     _timer = Timer(Duration(milliseconds: instant ? 0 : _sceneMs), _close);
+    // A insígnia pousa: o celular vibra.
+    _buzz = Timer(const Duration(milliseconds: 1050), () => UiFeedback.buzz('medium'));
   }
+
+  Timer? _buzz;
 
   void _close() {
     if (_closed) return;
@@ -7690,6 +7704,7 @@ class _BadgeSceneState extends State<_BadgeScene> with TickerProviderStateMixin 
   @override
   void dispose() {
     _timer?.cancel();
+    _buzz?.cancel();
     _fly.dispose();
     _loop.dispose();
     super.dispose();
@@ -7742,7 +7757,7 @@ class _BadgeSceneState extends State<_BadgeScene> with TickerProviderStateMixin 
                     child: ShaderMask(
                       blendMode: BlendMode.srcATop,
                       shaderCallback: (r) => sweep > 0 && sweep < 1 ? sweepShader(r) : const LinearGradient(colors: [Color(0x00FFFFFF), Color(0x00FFFFFF)]).createShader(r),
-                      child: Image.asset('assets/database/sprites/badges/${widget.art}.png', key: const ValueKey('badge-art'), fit: BoxFit.contain),
+                      child: Image.asset('assets/database/sprites/badges/${widget.art}.png', key: const ValueKey('badge-art'), fit: BoxFit.contain, filterQuality: FilterQuality.none),
                     ),
                   );
             final gem = art ?? Transform.rotate(
@@ -7794,6 +7809,19 @@ class _BadgeSceneState extends State<_BadgeScene> with TickerProviderStateMixin 
                       );
                     }(),
                   ),
+              // Os raios de luz girando atrás da insígnia depois que ela pousa. Igual ao site (badge-rays).
+              if (ms > 1300)
+                Positioned(
+                  key: const ValueKey('badge-rays'),
+                  left: w * 0.1 - size * 0.6,
+                  top: h * 0.05 - size * 0.6,
+                  width: size * 2.2,
+                  height: size * 2.2,
+                  child: Opacity(
+                    opacity: ((ms - 1300) / 500).clamp(0.0, 1.0) * 0.8,
+                    child: Transform.rotate(angle: _loop.value * 2 * pi, child: CustomPaint(painter: _BadgeRaysPainter())),
+                  ),
+                ),
               // A insígnia grande à esquerda: entra girando como moeda, cinza, e ganha cor.
               Positioned(
                 left: w * 0.1,
@@ -7924,6 +7952,8 @@ class _EvolutionFxState extends State<_EvolutionFx> with SingleTickerProviderSta
                                 decoration: BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(colors: [Color(0xE6FFFFFF), Color(0x66FDE047), Colors.transparent]))),
                           ),
                         ),
+                        // As luzes vindo de fora para o Pokémon e, quando a forma nova aparece, o estouro de raios. Igual ao site.
+                        Positioned.fill(child: CustomPaint(key: const ValueKey('evo-sparks'), painter: _EvoSparksPainter(v))),
                         Transform(alignment: Alignment.center, transform: Matrix4.rotationY(spin), child: sprite),
                       ]),
                     ),
@@ -7934,6 +7964,66 @@ class _EvolutionFxState extends State<_EvolutionFx> with SingleTickerProviderSta
           },
         ),
       );
+}
+
+/// Os raios de luz atrás da insígnia: 12 fatias claras que somem nas pontas. Igual ao site (badge-rays).
+class _BadgeRaysPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.width / 2;
+    final paint = Paint()
+      ..shader = const RadialGradient(colors: [Color(0x00FFFFFF), Color(0x99FFF7D6), Color(0x00FFFFFF)], stops: [0.15, 0.3, 1]).createShader(Rect.fromCircle(center: c, radius: r));
+    for (var i = 0; i < 12; i++) {
+      final a = i * pi / 6;
+      final path = Path()
+        ..moveTo(c.dx, c.dy)
+        ..lineTo(c.dx + cos(a - 0.08) * r, c.dy + sin(a - 0.08) * r)
+        ..lineTo(c.dx + cos(a + 0.08) * r, c.dy + sin(a + 0.08) * r)
+        ..close();
+      canvas.drawPath(path, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_BadgeRaysPainter old) => false;
+}
+
+/// As luzes da evolução: 12 faíscas vêm de fora para o meio (três levas até 0,8) e, quando a forma nova aparece, um
+/// estouro de raios que cresce e some. [v]: o andamento da evolução (0 a 1). Igual ao site (evo-spark, evo-burst).
+class _EvoSparksPainter extends CustomPainter {
+  _EvoSparksPainter(this.v);
+  final double v;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.width * 0.9;
+    if (v < 0.8) {
+      for (var i = 0; i < 12; i++) {
+        final k = (v / 0.8 * 3 + i / 12) % 1;
+        final a = i * pi / 6 + v * 2;
+        final p = c + Offset(cos(a), sin(a)) * r * (1 - k);
+        final o = sin(k * pi);
+        canvas.drawCircle(p, size.width * 0.03, Paint()..color = Color.fromRGBO(253, 224, 71, 0.35 * o));
+        canvas.drawCircle(p, size.width * 0.012, Paint()..color = Color.fromRGBO(255, 255, 255, o));
+      }
+    } else {
+      final k = ((v - 0.8) / 0.2).clamp(0.0, 1.0);
+      final paint = Paint()
+        ..color = Color.fromRGBO(255, 250, 220, 0.8 * (1 - k))
+        ..strokeWidth = size.width * 0.025
+        ..strokeCap = StrokeCap.round;
+      for (var i = 0; i < 12; i++) {
+        final a = i * pi / 6;
+        final d = Offset(cos(a), sin(a));
+        canvas.drawLine(c + d * r * 0.3 * k, c + d * r * (0.3 + 0.9 * k), paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_EvoSparksPainter old) => old.v != v;
 }
 
 /// O nome de cada equipe vilã (nomes dos jogos). Igual ao site.
@@ -9285,7 +9375,12 @@ class _PathCard extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: onTap,
+          onTap: onTap == null
+              ? null
+              : () {
+                  UiFeedback.click();
+                  onTap!();
+                },
           borderRadius: BorderRadius.circular(12),
           child: Container(
             padding: const EdgeInsets.all(4),

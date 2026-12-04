@@ -16,6 +16,7 @@ import PokedexPage from './pages/PokedexPage'
 import { ErrorBoundary, lazyPage } from './lib/staleBuild'
 import { t } from './lib/i18n'
 import { CHAMPION_GOLD, championUnlocked, hudVars, lineColor, shinyUnlocked, themeArt, themeColor, themeIdOf, themeVars } from './lib/pokemonTheme'
+import { uiTab } from './lib/uiFeedback'
 
 const FavoritesPage = lazyPage(() => import('./pages/FavoritesPage'))
 const TeamsPage = lazyPage(() => import('./pages/TeamsPage'))
@@ -74,7 +75,7 @@ function SideLink({ section, onNavigate, compact, onTip }) {
   return (
     <NavLink
       to={section.path}
-      onClick={onNavigate}
+      onClick={(ev) => { uiTab(); onNavigate?.(ev) }}
       aria-label={compact ? section.label : undefined}
       {...(compact ? tipHandlers(onTip, section.label) : {})}
       className={`relative flex h-10 items-center gap-3 rounded-xl text-[15px] font-semibold transition ${compact ? 'justify-center px-0' : 'px-3'} ${active ? 'bg-card text-text' : 'text-muted hover:bg-card/60 hover:text-text'}`}

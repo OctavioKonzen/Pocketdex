@@ -84,6 +84,11 @@ body {
 .pixelated {
   image-rendering: pixelated;
 }
+/* A arte pixelada sempre nítida (sprites, itens, treinadores, insígnias, cenários), mesmo onde faltou a classe. As
+   artes oficiais e os mapas grandes, não. Igual ao app (FilterQuality.none). */
+img:is([src*='/animated/'], [src*='/pokemon/']:not([src*='official-artwork']), [src*='/items/'], [src*='/trainers/'], [src*='/badges/'], [src*='/battle/'], [src*='/battle-weather/']) {
+  image-rendering: pixelated;
+}
 
 @keyframes spin-slow {
   to {
@@ -1015,3 +1020,14 @@ h1, h2, .font-display {
 .follower-zzz { animation: follower-zzz 3s ease-in-out infinite; }
 @keyframes follower-zzz { 0% { opacity: 0; translate: 0 6px; } 50% { opacity: 1; } 100% { opacity: 0; translate: 4px -10px; } }
 @media (prefers-reduced-motion: reduce) { .follower-life, .follower-sleep, .follower-zzz { animation: none; } }
+/* As luzes da evolução: faíscas vindo de fora para o meio (três levas) e o estouro de raios no fim. Igual ao app. */
+.evo-spark { position: absolute; top: 50%; left: -40%; width: 6px; height: 6px; margin-top: -3px; border-radius: 9999px; background: #fff; box-shadow: 0 0 8px 3px rgb(253 224 71 / 0.6); opacity: 0; animation: evo-spark 0.69s ease-in 3; }
+@keyframes evo-spark { 0% { left: -40%; opacity: 0; } 40% { opacity: 1; } 100% { left: 50%; opacity: 0; } }
+.evo-burst { background: repeating-conic-gradient(rgb(255 250 220 / 0.85) 0deg 5deg, transparent 5deg 30deg); mask: radial-gradient(circle, transparent 18%, #000 22%, transparent 70%); opacity: 0; animation: evo-burst 0.6s ease-out 2.08s both; }
+@keyframes evo-burst { 0% { opacity: 1; transform: scale(0.3); } 100% { opacity: 0; transform: scale(1.3); } }
+@media (prefers-reduced-motion: reduce) { .evo-spark, .evo-burst { display: none; } }
+/* Os raios de luz atrás da insígnia (aparecem quando ela pousa e giram devagar). Igual ao app. */
+.badge-rays { background: repeating-conic-gradient(rgb(255 247 214 / 0.6) 0deg 9deg, transparent 9deg 30deg); mask: radial-gradient(circle, transparent 10%, #000 22%, transparent 70%); opacity: 0; animation: badge-rays-in 0.5s ease-out 1.3s forwards, badge-rays-spin 9s linear infinite; }
+@keyframes badge-rays-in { to { opacity: 0.8; } }
+@keyframes badge-rays-spin { to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .badge-rays { display: none; } }

@@ -31,6 +31,7 @@ import 'package:pocket_dex/i18n/text.dart';
 import 'package:pocket_dex/i18n/i18n.dart';
 import 'package:pocket_dex/widgets/type_chip.dart';
 import 'package:pocket_dex/widgets/daily_pokemon_card.dart';
+import '../services/ui_feedback.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -300,7 +301,10 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void _open(Widget screen) => Navigator.push(context, MaterialPageRoute(builder: (context) => screen));
+  void _open(Widget screen) {
+    UiFeedback.click();
+    Navigator.push(context, MaterialPageRoute(builder: (context) => screen));
+  }
 
   // As seções do app em cards escuros do novo visual (ícone na cor da seção).
   Widget _buildCategoryGrid() => ListenableBuilder(listenable: UserData.instance, builder: (context, _) => _categoryGrid());

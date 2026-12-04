@@ -23,6 +23,7 @@ import { Icon, IconButton, Loader, SpinningPokeball, TypeBadge } from './ui'
 import Sprite from './Sprite'
 import { GamesTab } from './WhereToFind'
 import { cryUrl } from '../lib/data'
+import { uiCry, uiTab } from '../lib/uiFeedback'
 
 export const TABS = ['About', 'Base Stats', 'Evolution', 'Moves', 'Jogos']
 
@@ -75,7 +76,15 @@ export default function DetailsPanel({
     }
   }, [speciesId, initialFormId])
 
+  // O grito do Pokémon ao abrir (e ao passar para outro), um instante depois de ele aparecer. Sai junto com os sons
+  // da interface (Configurações). Igual ao app.
+  useEffect(() => {
+    const id = setTimeout(() => uiCry(speciesId), 450)
+    return () => clearTimeout(id)
+  }, [speciesId])
+
   const changeTab = (index) => {
+    if (index !== tab) uiTab()
     setTab(index)
     onTabChange?.(index)
   }

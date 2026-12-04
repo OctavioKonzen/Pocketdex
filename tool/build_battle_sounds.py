@@ -202,6 +202,19 @@ def sfx_select():
     return pulse(freq(84), 0.05, 0.25) * env(int(RATE * 0.05), 0.001, 0.02) * 0.35
 
 
+# Sons da interface (tocar num botão, abrir um menu, trocar de aba): curtinhos, como os menus dos jogos de bolso.
+def ui_click():
+    return pulse(freq(91), 0.03, 0.25) * env(int(RATE * 0.03), 0.001, 0.015) * 0.22
+
+
+def ui_open():
+    return seq([pulse(freq(m), 0.035, 0.25) * env(int(RATE * 0.035), 0.001, 0.015) * 0.22 for m in (79, 86)])
+
+
+def ui_tab():
+    return triangle(freq(88), 0.04) * env(int(RATE * 0.04), 0.001, 0.02) * 0.3
+
+
 def sfx_victory():
     """Fanfarra curta (original): sobe em Dó maior e termina num acorde."""
     beat = 0.14
@@ -4008,6 +4021,9 @@ def main():
         'status_slp': sfx_status_slp,
         'status_frz': sfx_status_frz,
         'status_cnf': sfx_status_cnf,
+        'ui_click': ui_click,
+        'ui_open': ui_open,
+        'ui_tab': ui_tab,
     }
     # Só alguns: python3 tool/build_battle_sounds.py shiny | music | map_kalos | mega ...
     only = sys.argv[1:]

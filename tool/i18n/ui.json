@@ -17121,5 +17121,35 @@
   "fr": "☀️ Jour",
   "es": "☀️ Día",
   "pt": "☀️ Dia"
+ },
+ "Pokébola, sprites, sons e vibração": {
+  "en": "Poké Ball, sprites, sounds and vibration",
+  "fr": "Poké Ball, sprites, sons et vibration",
+  "es": "Poké Ball, sprites, sonidos y vibración",
+  "pt": "Pokébola, sprites, sons e vibração"
+ },
+ "Sons da interface": {
+  "en": "Interface sounds",
+  "fr": "Sons de l'interface",
+  "es": "Sonidos de la interfaz",
+  "pt": "Sons da interface"
+ },
+ "Um toque curtinho nos botões, ao abrir a Bolsa e ao trocar de aba, e o grito ao abrir um Pokémon.": {
+  "en": "A short blip on buttons, when opening the Bag and switching tabs, and the cry when opening a Pokémon.",
+  "fr": "Un petit bip sur les boutons, en ouvrant le Sac et en changeant d'onglet, et le cri en ouvrant un Pokémon.",
+  "es": "Un toque cortito en los botones, al abrir la Mochila y al cambiar de pestaña, y el grito al abrir un Pokémon.",
+  "pt": "Um toque curtinho nos botões, ao abrir a Bolsa e ao trocar de aba, e o grito ao abrir um Pokémon."
+ },
+ "Vibração": {
+  "en": "Vibration",
+  "fr": "Vibration",
+  "es": "Vibración",
+  "pt": "Vibração"
+ },
+ "O celular vibra no golpe crítico, no supereficaz, na captura, na insígnia e na evolução.": {
+  "en": "The phone vibrates on critical hits, super effective hits, captures, badges and evolutions.",
+  "fr": "Le téléphone vibre sur les coups critiques, les coups super efficaces, les captures, les badges et les évolutions.",
+  "es": "El móvil vibra con el golpe crítico, el supereficaz, la captura, la medalla y la evolución.",
+  "pt": "O celular vibra no golpe crítico, no supereficaz, na captura, na insígnia e na evolução."
  }
 }

@@ -50,6 +50,12 @@ export const usePrefs = create(
       battleStyle: 'shift',
       setBattleStyle: (battleStyle) => set({ battleStyle }),
       /** Pokémon-Amie (em teste): acariciar e dar Poké Puff ao Pokémon no Pokelike (TIME > OPÇÕES). Desligado de início. Igual ao app. */
+      /** Os sons da interface (botões, abrir a Bolsa, trocar de aba e o grito ao abrir um Pokémon). Igual ao app. */
+      uiSounds: true,
+      setUiSounds: (uiSounds) => set({ uiSounds }),
+      /** O celular vibra no crítico, no supereficaz, na captura e na evolução. Igual ao app. */
+      vibration: true,
+      setVibration: (vibration) => set({ vibration }),
       amieTest: false,
       setAmieTest: (amieTest) => set({ amieTest }),
     }),

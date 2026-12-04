@@ -40,6 +40,7 @@ import { usePokemonIndex } from '../lib/pokemonIndex'
 import { prettySlug } from '../lib/teamSets'
 import { useStore } from '../lib/store'
 import { usePrefs } from '../lib/prefs'
+import { buzz, uiClick, uiOpen } from '../lib/uiFeedback'
 import { saveWeekly, useAuth, watchRanking } from '../lib/auth'
 import { weekKey } from '../lib/league'
 import { dailyMissions, dailyOf, missionLabel, trackDaily } from '../lib/factoryDaily'
@@ -1963,7 +1964,12 @@ function BadgeScene({ badge, trainer = null, onDone }) {
   const [ref, width] = useWidth()
   useEffect(() => {
     const id = setTimeout(() => done.current(), INSTANT_TEXT ? 0 : BADGE_SCENE_MS)
-    return () => clearTimeout(id)
+    // A insígnia pousa: o celular vibra. Igual ao app.
+    const land = setTimeout(() => buzz('medium'), 1050)
+    return () => {
+      clearTimeout(id)
+      clearTimeout(land)
+    }
   }, [])
   const color = typeColor(badge.type)
   const art = badgeArt(badge.name)
@@ -1976,6 +1982,8 @@ function BadgeScene({ badge, trainer = null, onDone }) {
         <path d="M20 96 H62 M110 96 H152 L190 20 M152 96 L112 186" />
       </svg>
       {SPARKS.map(([x, y, d], k) => <span key={k} className="badge-spark absolute" style={{ left: `${x * 0.5 + 4}%`, top: `${y * 0.8}%`, animationDelay: `${1.5 + d}s` }}>✦</span>)}
+      {/* Os raios de luz girando atrás da insígnia depois que ela pousa. Igual ao app. */}
+      <div className="badge-rays absolute left-[-7%] top-[-24%] w-[64%]" style={{ aspectRatio: '1' }} data-testid="badge-rays" />
       {/* A insígnia grande à esquerda: entra girando como moeda, cinza, e ganha cor; o brilho passa por cima. */}
       <div className="badge-fly absolute left-[9%] top-[9%] w-[32%]" style={{ aspectRatio: '1' }}>
         {art ? (
@@ -2157,6 +2165,15 @@ function EvolutionFx({ from, to, byId }) {
   return (
     <div className="evo-stage pointer-events-none absolute inset-0 z-30 flex items-center justify-center" data-testid="evolution-fx">
       <div className="evo-glow absolute aspect-square w-[70%] rounded-full" />
+      {/* As luzes vindo de fora para o Pokémon e, quando a forma nova aparece, o estouro de raios. Igual ao app. */}
+      <div className="absolute aspect-square w-[55%]" data-testid="evo-sparks">
+        {Array.from({ length: 12 }, (_, i) => (
+          <div key={i} className="absolute inset-0" style={{ rotate: `${i * 30}deg` }}>
+            <span className="evo-spark" style={{ animationDelay: `${(i / 12) * 0.69}s` }} />
+          </div>
+        ))}
+        <div className="evo-burst absolute inset-[-40%] rounded-full" />
+      </div>
       <div className="evo-spin relative aspect-square w-[55%]">
         {sprite(from, 'evo-from')}
         {sprite(to, 'evo-to')}
@@ -2778,7 +2795,7 @@ function PagedText({ className, children, onDone = null, onSpeaker = null }) {
 /** Um botão da linha fixa de ferramentas (BOLSA, TIME, MAPA, AJUDA). Igual ao app. */
 function ToolButton({ icon, children, onClick, testid, active = false }) {
   return (
-    <button type="button" onClick={onClick} data-testid={testid} data-k={testid?.replace('factory-menu-', '')}
+    <button type="button" onClick={(ev) => { uiOpen(); onClick?.(ev) }} data-testid={testid} data-k={testid?.replace('factory-menu-', '')}
       title={typeof children === 'string' ? children : undefined}
       className={`dlg-btn tool-btn cursor-pointer truncate rounded-lg px-1 text-xs font-black ${active ? 'active' : ''}`}>
       {icon}<span className="tool-label"> {children}</span>
@@ -2806,7 +2823,7 @@ function menuCount(menu) {
 
 function MenuButton({ children, sub, onClick, disabled = false, testid, active = false }) {
   return (
-    <button type="button" onClick={onClick} disabled={disabled} data-testid={testid} title={typeof sub === 'string' ? sub : undefined}
+    <button type="button" onClick={(ev) => { uiClick(); onClick?.(ev) }} disabled={disabled} data-testid={testid} title={typeof sub === 'string' ? sub : undefined}
       className={`dlg-btn cursor-pointer rounded-lg px-2 py-2 text-left disabled:cursor-default disabled:opacity-40 ${active ? 'active' : ''}`}>
       <span className="block font-black">▸ {children}</span>
       {sub && <span className="dlg-sub block pl-3 text-[11px] font-semibold leading-tight">{sub}</span>}
@@ -2845,7 +2862,7 @@ function PathCard({ children, sub, onClick, disabled = false, testid, kind, hidd
   const [c1, c2] = hidden ? ['#475569', '#1e293b'] : CARD_COLORS[kind] ?? CARD_COLORS[String(kind).split('_')[0].replace(/^boss.*/, 'wildboss')] ?? ['#64748b', '#334155']
   const tier = rarity ? RARITY_INFO[rarity] : null
   return (
-    <button type="button" onClick={onClick} disabled={disabled} data-testid={testid} data-rarity={rarity ?? undefined}
+    <button type="button" onClick={(ev) => { uiClick(); onClick?.(ev) }} disabled={disabled} data-testid={testid} data-rarity={rarity ?? undefined}
       className={`path-card relative flex min-w-0${hidden ? ' card-wobble' : ''} max-w-[24%] flex-1 cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden rounded-xl border-4 border-white/90 p-1.5 text-center text-white shadow-[0_6px_0_rgba(0,0,0,0.35)] disabled:cursor-default disabled:opacity-50`}
       style={{ animationDelay: hidden ? `${i * 90}ms, ${600 + i * 400}ms` : `${i * 90}ms`, background: hidden ? `repeating-linear-gradient(45deg, ${c1} 0 10px, ${c2} 10px 20px)` : `linear-gradient(160deg, ${c1}, ${c2})`, ...(tier ? { borderColor: tier.color, boxShadow: `0 6px 0 rgba(0,0,0,0.35), 0 0 ${tier.glow}px ${tier.color}` } : {}) }}>
       {/* As raras têm um brilho que passa por cima; a lendária, faíscas douradas. Igual ao app. */}
@@ -3263,6 +3280,7 @@ export function FactoryScreen({ onBattle, onExit, busy = false }) {
     const timer = setTimeout(() => {
       setEvo((e) => (e && e.at === evo.at && e.phase === 'run' ? { ...e, phase: 'done' } : e))
       playSound('evolve', 0.7)
+      buzz('heavy')
     }, 2600)
     return () => clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps

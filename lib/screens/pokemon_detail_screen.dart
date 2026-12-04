@@ -1,5 +1,6 @@
 // lib/screens/pokemon_detail_screen.dart
 
+import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart' hide Text;
 import '../services/local_database.dart';
@@ -16,6 +17,7 @@ import 'package:pocket_dex/widgets/pikachu_loading_indicator.dart';
 import 'package:pocket_dex/widgets/pokemon_detail_panel.dart';
 import 'package:pocket_dex/widgets/pokemon_display.dart';
 import 'package:pocket_dex/i18n/text.dart';
+import '../services/ui_feedback.dart';
 
 enum _AnimationDirection { next, previous }
 
@@ -65,6 +67,7 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> with TickerPr
 
   @override
   void dispose() {
+    _cry?.cancel();
     _slideController.dispose();
     _pokeballAnimationController.dispose();
     _pageController.dispose();
@@ -81,6 +84,7 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> with TickerPr
       _currentPokemonId = row['species'] as int;
       _initialFormId = widget.initialPokemonId;
       _revealId = _currentPokemonId;
+      _cryLater(_currentPokemonId);
       await _loadPokemonFamily(_currentPokemonId);
     } catch (_) {
       if (mounted) setState(() {
@@ -155,7 +159,18 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> with TickerPr
       _selectedForm = _loadedDetails[_currentPokemonId]?.forms.first;
       _slideController.value = 0;
     });
+    _cryLater(_currentPokemonId);
     _loadPokemonFamily(_currentPokemonId);
+  }
+
+  /// O grito do Pokémon ao abrir (e ao passar para outro), um instante depois de ele aparecer. Sai junto com os sons
+  /// da interface (Configurações). Igual ao site.
+  Timer? _cry;
+  void _cryLater(int id) {
+    _cry?.cancel();
+    _cry = Timer(const Duration(milliseconds: 450), () {
+      if (mounted && _currentPokemonId == id) UiFeedback.cry(id);
+    });
   }
 
   Future<void> _turnTo(double target) async {
@@ -200,6 +215,7 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> with TickerPr
       _selectedForm = _loadedDetails[newId]?.forms.first;
       _slideController.value = 0;
     });
+    _cryLater(newId);
     _loadPokemonFamily(newId);
   }
 
@@ -384,7 +400,10 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> with TickerPr
                   typeRelations: buildTypeRelations(pokemon, _selectedForm!),
                   pageController: _pageController,
                   selectedTabIndex: _selectedTabIndex,
-                  onPageChanged: (index) => setState(() => _selectedTabIndex = index),
+                  onPageChanged: (index) {
+                    if (index != _selectedTabIndex) UiFeedback.tab();
+                    setState(() => _selectedTabIndex = index);
+                  },
                   onEvolutionSelected: _navigateToPokemonById,
                 )
               ],

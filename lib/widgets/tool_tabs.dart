@@ -8,6 +8,7 @@
 import 'package:flutter/material.dart' hide Text;
 import '../i18n/i18n.dart';
 import '../i18n/text.dart';
+import '../services/ui_feedback.dart';
 
 class ToolTabs extends StatelessWidget {
   const ToolTabs({super.key, required this.title, required this.tabs, this.initial = 0});
@@ -30,7 +31,7 @@ class ToolTabs extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           title: Text(title),
-          bottom: TabBar(tabs: [for (final (label, _) in tabs) Tab(key: ValueKey('tool-tab-$label'), text: tr(label))]),
+          bottom: TabBar(onTap: (_) => UiFeedback.tab(), tabs: [for (final (label, _) in tabs) Tab(key: ValueKey('tool-tab-$label'), text: tr(label))]),
         ),
         body: TabBarView(children: [for (final (_, screen) in tabs) _InTabs(child: screen)]),
       ),

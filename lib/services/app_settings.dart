@@ -29,6 +29,8 @@ class AppSettings extends ChangeNotifier {
   static const _musicVolumeKey = 'settings_music_volume';
   static const _battleStyleKey = 'settings_battle_style';
   static const _amieKey = 'settings_amie_test';
+  static const _uiSoundsKey = 'settings_ui_sounds';
+  static const _vibrationKey = 'settings_vibration';
 
   /// Os sprites se mexem ou ficam parados: (chave, nome).
   static const spriteMotions = [('on', 'Animados'), ('off', 'Parados')];
@@ -53,6 +55,12 @@ class AppSettings extends ChangeNotifier {
 
   /// As animações dos golpes e das cenas (câmera, efeitos); desligadas, a batalha anda mais rápido. Igual ao site.
   bool battleAnims = true;
+
+  /// Os sons da interface (tocar nos botões, abrir a Bolsa, trocar de aba e o grito ao abrir um Pokémon). Igual ao site.
+  bool uiSounds = true;
+
+  /// O celular vibra no crítico, no supereficaz, na captura e na evolução. Igual ao site.
+  bool vibration = true;
 
   /// Quanto o texto fica na tela (multiplica a espera de cada fala).
   double get textFactor => textSpeed == 'slow' ? 1.6 : textSpeed == 'fast' ? 0.55 : 1.0;
@@ -127,6 +135,8 @@ class AppSettings extends ChangeNotifier {
       musicVolume = (prefs.getDouble(_musicVolumeKey) ?? 0.5).clamp(0.0, 1.0);
       battleStyle = prefs.getString(_battleStyleKey) ?? 'shift';
       amieTest = prefs.getBool(_amieKey) ?? false;
+      uiSounds = prefs.getBool(_uiSoundsKey) ?? true;
+      vibration = prefs.getBool(_vibrationKey) ?? true;
     } catch (_) {}
   }
 
@@ -203,6 +213,22 @@ class AppSettings extends ChangeNotifier {
     notifyListeners();
     try {
       await (await SharedPreferences.getInstance()).setBool(_battleAnimsKey, value);
+    } catch (_) {}
+  }
+
+  Future<void> setUiSounds(bool value) async {
+    uiSounds = value;
+    notifyListeners();
+    try {
+      await (await SharedPreferences.getInstance()).setBool(_uiSoundsKey, value);
+    } catch (_) {}
+  }
+
+  Future<void> setVibration(bool value) async {
+    vibration = value;
+    notifyListeners();
+    try {
+      await (await SharedPreferences.getInstance()).setBool(_vibrationKey, value);
     } catch (_) {}
   }
 

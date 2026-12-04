@@ -44,6 +44,10 @@ export default function SettingsPage() {
   const setBattleMusic = usePrefs((s) => s.setBattleMusic)
   const musicVolume = usePrefs((s) => s.musicVolume ?? 0.5)
   const setMusicVolume = usePrefs((s) => s.setMusicVolume)
+  const uiSounds = usePrefs((s) => s.uiSounds !== false)
+  const setUiSounds = usePrefs((s) => s.setUiSounds)
+  const vibration = usePrefs((s) => s.vibration !== false)
+  const setVibration = usePrefs((s) => s.setVibration)
   const amieTest = usePrefs((s) => s.amieTest)
   const setAmieTest = usePrefs((s) => s.setAmieTest)
   const battleStyle = usePrefs((s) => s.battleStyle)
@@ -95,7 +99,7 @@ export default function SettingsPage() {
           </Row>
         </Section>
 
-        <Section title="Animações e sprites" icon="✨" summary="Pokébola e movimento dos sprites" color="#0EA5E9">
+        <Section title="Animações e sprites" icon="✨" summary="Pokébola, sprites, sons e vibração" color="#0EA5E9">
           <Row title="Animação da Pokébola" text="O Pokémon sai da Pokébola ao abrir os detalhes.">
             <Switch on={pokeballAnimation} onChange={setPokeballAnimation} label="Animação da Pokébola" />
           </Row>
@@ -108,6 +112,12 @@ export default function SettingsPage() {
           {/* Sprites (estilo Black & White): se eles se mexem. */}
           <Row title="Movimento dos sprites" text="Animados: os Pokémon se mexem. Parados: ficam no primeiro quadro, no estilo escolhido.">
             <Choice value={animatedSprites ? 'on' : 'off'} onChange={(v) => setAnimatedSprites(v === 'on')} options={SPRITE_MOTIONS} />
+          </Row>
+          <Row title="Sons da interface" text="Um toque curtinho nos botões, ao abrir a Bolsa e ao trocar de aba, e o grito ao abrir um Pokémon.">
+            <Switch on={uiSounds} onChange={setUiSounds} label="Sons da interface" />
+          </Row>
+          <Row title="Vibração" text="O celular vibra no golpe crítico, no supereficaz, na captura, na insígnia e na evolução.">
+            <Switch on={vibration} onChange={setVibration} label="Vibração" />
           </Row>
         </Section>
 

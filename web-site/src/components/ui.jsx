@@ -4,6 +4,7 @@ import { AnimatePresence, m } from 'framer-motion'
 import { useEffect } from 'react'
 import { imageUrl, loaderUrl } from '../lib/data'
 import { capitalize, typeColor } from '../lib/pokemon'
+import { uiTab } from '../lib/uiFeedback'
 
 /** Etiqueta de tipo colorida (Fire, Water...). */
 export function TypeBadge({ type, small = false, outlined = false }) {
@@ -118,7 +119,7 @@ export function ToolTabs({ tabs, value, onChange, color = '#2196f3' }) {
           role="tab"
           aria-selected={value === tab.key}
           data-testid={`tool-tab-${tab.key}`}
-          onClick={() => onChange(tab.key)}
+          onClick={() => { uiTab(); onChange(tab.key) }}
           className={`flex-1 cursor-pointer rounded-xl px-3 py-2 text-sm font-bold transition ${value === tab.key ? 'text-white shadow' : 'text-muted hover:text-text'}`}
           style={value === tab.key ? { background: color } : undefined}
         >

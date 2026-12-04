@@ -41,6 +41,7 @@ import { genericTrainer, isPairTrainer, pairTrainer, randomTrainer, trainerPerso
 import { battleRecord } from '../lib/battleLog'
 import { battleAnalysis } from '../lib/battleAnalysis'
 import { isPlaying, lowHpAlarm, playCry, playSound, soundOf, startMusic, stopMusic, syncedStart } from '../lib/battleSound'
+import { buzz } from '../lib/uiFeedback'
 import {simulatorRecommend, simulatorTargets, simulatorTurn} from '../lib/battleSimulator'
 import {newPartyBattle, playPartyTurn, describeEvents} from '../lib/partyBattle'
 import { FactoryHub, FactoryScreen, factoryDataNow, saveFactory } from '../components/FactoryPanels'
@@ -1430,7 +1431,7 @@ function SingleBattle({ battle, foeName, foeTrainer = null, hit, onExit, onAgain
       if (e.t === 'hp' && lastEffect === 'super' && canPlayFx()) {
         await new Promise((r) => setTimeout(r, 110))
         field.current?.animate?.([{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: 280, easing: 'ease-out' })
-        navigator.vibrate?.(40)
+        buzz()
       }
       if (e.t === 'hp') lastEffect = null
       if (e.t === 'attack') lastAttacker.current = { side: e.side, index: shownRef.current.active[e.side] }
@@ -1507,6 +1508,7 @@ function SingleBattle({ battle, foeName, foeTrainer = null, hit, onExit, onAgain
         if (e.key === 'crit') {
           setFlash((n) => n + 1)
           pulse(field.current, 'battle-shake', 650)
+          buzz()
         }
         // Item segurado em ação (Leftovers, Sitrus Berry, Focus Sash...): a mesma faixa das habilidades, com o texto junto.
         if (ITEM_KEYS.has(e.key) && (who === 0 || who === 1) && e.args[1]) {
@@ -1667,8 +1669,10 @@ function SingleBattle({ battle, foeName, foeTrainer = null, hit, onExit, onAgain
           setSide(setBall, 1, e.crit ? 'crit' : 'still')
         }
         await wait(300)
-        if (e.caught) setSide(setBall, 1, 'caught')
-        else await release(1)
+        if (e.caught) {
+          setSide(setBall, 1, 'caught')
+          buzz('medium')
+        } else await release(1)
       } else if (e.t === 'weather') {
         // O cenário muda com o clima (céu, chão, chuva caindo...).
         setShown((s) => ({ ...s, weather: e.weather }))

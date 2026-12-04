@@ -169,7 +169,7 @@ class SettingsScreen extends StatelessWidget {
                       ),
                     ),
                   ]),
-                  _Section('Animações e sprites', Icons.animation, 'Pokébola e movimento dos sprites', const Color(0xFF0EA5E9), [
+                  _Section('Animações e sprites', Icons.animation, 'Pokébola, sprites, sons e vibração', const Color(0xFF0EA5E9), [
                     row(
                       title: 'Animação da Pokébola',
                       subtitle: 'O Pokémon sai da Pokébola ao abrir os detalhes.',
@@ -197,6 +197,16 @@ class SettingsScreen extends StatelessWidget {
                         onChanged: (v) => settings.setAnimatedSprites(v == 'on'),
                         options: AppSettings.spriteMotions,
                       ),
+                    ),
+                    row(
+                      title: 'Sons da interface',
+                      subtitle: 'Um toque curtinho nos botões, ao abrir a Bolsa e ao trocar de aba, e o grito ao abrir um Pokémon.',
+                      trailing: Switch(value: settings.uiSounds, activeTrackColor: const Color(0xFF0EA5E9), onChanged: settings.setUiSounds),
+                    ),
+                    row(
+                      title: 'Vibração',
+                      subtitle: 'O celular vibra no golpe crítico, no supereficaz, na captura, na insígnia e na evolução.',
+                      trailing: Switch(value: settings.vibration, activeTrackColor: const Color(0xFF0EA5E9), onChanged: settings.setVibration),
                     ),
                   ]),
                   // Batalha: o estilo, os efeitos e a música (sintetizados, battle_sounds.dart).

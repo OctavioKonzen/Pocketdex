@@ -12,7 +12,6 @@ import 'dart:math';
 import 'dart:ui' show ImageFilter;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter/material.dart' hide Text;
 import '../utils/hud_colors.dart';
 import 'package:flutter/material.dart' as m show Text;
@@ -61,6 +60,7 @@ import '../widgets/port_party.dart';
 import '../widgets/bw_summary.dart';
 import '../widgets/ds_layout.dart';
 import '../services/battle_fx.dart';
+import '../services/ui_feedback.dart';
 import '../widgets/battle_fx_painter.dart';
 
 /// Um time para a batalha: nome e membros (id + set).
@@ -2091,7 +2091,7 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
         await Future.delayed(const Duration(milliseconds: 110));
         if (!mounted) return;
         _punch.forward(from: 0);
-        HapticFeedback.mediumImpact();
+        UiFeedback.buzz();
       }
       if (e.t == 'hp') lastEffect = null;
       switch (e.t) {
@@ -2157,6 +2157,7 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
           if (e.key == 'crit') {
             setState(() => _flash++);
             _shake.forward(from: 0);
+            UiFeedback.buzz();
           }
           // Item segurado em ação (Leftovers, Sitrus Berry, Focus Sash...): a mesma faixa das habilidades, com o texto junto.
           if (const {'ateItem', 'itemUsedUp', 'itemActive', 'healedBy', 'itemShow'}.contains(e.key) && e.args.length > 1 && e.args.first is (int, String)) {
@@ -2356,6 +2357,7 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
           if (!mounted) return;
           if (e.index & 1 != 0) {
             setState(() => _ball[1] = 'caught');
+            UiFeedback.buzz('medium');
           } else {
             await _release(1);
           }
