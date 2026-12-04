@@ -1695,7 +1695,7 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
   /// A abertura: os treinadores aparecem, lançam a Poké Ball e os Pokémon saem.
   Future<void> _runIntro() async {
     if (_vsOn) {
-      await Future.any([_wait(widget.vs?['name'] != null ? 2200 : 1600), _vsSkip.future]);
+      await Future.any([_wait(_vsTime(_coach, widget.vs?['name'] != null ? 2200 : 1600)), _vsSkip.future]);
       if (!mounted) return;
       setState(() => _vsOn = false);
     }
@@ -5340,7 +5340,7 @@ class _MultiBattleViewState extends State<_MultiBattleView> {
     super.initState();
     if (_vsOn) {
       late final Timer timer;
-      timer = Timer(const Duration(milliseconds: 1600), () {
+      timer = Timer(Duration(milliseconds: _vsTime(_pairCoach, 1600)), () {
         _timers.remove(timer);
         if (mounted) setState(() => _vsOn = false);
       });
@@ -6427,6 +6427,9 @@ const _vsKinds = <String, (String, Color)>{
 };
 
 /// A faixa da tela VS: um paralelogramo (a diagonal do Black & White 2). Igual ao site (clip-path).
+/// Quanto a tela VS fica: uma volta da animação do treinador (como no site); sem animação, [fallback] ms.
+int _vsTime(Trainer? coach, int fallback) => coach != null && coach.frames > 1 ? coach.frames * 90 + 900 : fallback;
+
 class _VsBandClip extends CustomClipper<Path> {
   const _VsBandClip();
   @override
@@ -6585,8 +6588,8 @@ class _VsSplashState extends State<_VsSplash> with TickerProviderStateMixin {
               child: slide(
                   Row(mainAxisSize: MainAxisSize.min, children: [
                     Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
-                      Text(tr(label).toUpperCase(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 11)),
-                      Text('${vs['name']}', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: width * 0.05)),
+                      Text(tr(label).toUpperCase(), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: width * 0.026)),
+                      ConstrainedBox(constraints: BoxConstraints(maxWidth: width * 0.55), child: FittedBox(fit: BoxFit.scaleDown, child: Text('${vs['name']}', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: width * 0.08)))),
                     ]),
                     const SizedBox(width: 8),
                     if (coach != null)
@@ -6608,8 +6611,8 @@ class _VsSplashState extends State<_VsSplash> with TickerProviderStateMixin {
                     if (me != null) TrainerSprite(me!, box: band * 0.9, flip: true),
                     const SizedBox(width: 8),
                     Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(tr('Treinador').toUpperCase(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 11)),
-                      Text(myName, key: const ValueKey('vs-my-name'), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: width * 0.05)),
+                      Text(tr('Treinador').toUpperCase(), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: width * 0.026)),
+                      ConstrainedBox(constraints: BoxConstraints(maxWidth: width * 0.55), child: FittedBox(fit: BoxFit.scaleDown, child: Text(myName, key: const ValueKey('vs-my-name'), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: width * 0.08)))),
                     ]),
                   ]),
                   fromRight: false,

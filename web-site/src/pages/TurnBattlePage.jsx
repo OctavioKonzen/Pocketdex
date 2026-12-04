@@ -1044,6 +1044,8 @@ const VS_KIND = {
   // Toda batalha tem a tela VS: treinador comum, Pokémon selvagem e online.
   trainer: ['Treinador', '#0d9488'], wild: ['Pokémon selvagem', '#16a34a'], online: ['Online', '#0284c7'],
 }
+/** Quanto a tela VS fica: uma volta da animação do treinador (como no app); sem animação, [fallback]. */
+const vsTime = (coach, fallback) => (coach?.frames > 1 ? coach.frames * 90 + 900 : fallback)
 /** O nome do jogador cadastrado (a conta), senão "Você". */
 const useMyName = () => useAuth((s) => s.user?.name) || t('Você')
 /**
@@ -1062,8 +1064,8 @@ function VsSplash({ me, coach, vs, myName, foeMon = null, onSkip }) {
       <div className="vs-band vs-band-me absolute inset-x-0 bottom-[10%] h-[36%]" style={{ background: '#1e293b' }} />
       <div className="vs-foe absolute right-[10%] top-[10%] flex h-[36%] items-center gap-3">
         <span className="text-right font-black leading-tight text-white drop-shadow">
-          <span className="block text-xs uppercase sm:text-sm">{t(label)}</span>
-          <span className="block text-xl sm:text-3xl" data-no-translate>{vs.name}</span>
+          <span className="block text-sm uppercase sm:text-lg">{t(label)}</span>
+          <span className="block text-3xl sm:text-5xl" data-no-translate>{vs.name}</span>
         </span>
         {coach ? <TrainerSprite trainer={coach} box={120} /> : Array.isArray(foeMon) ? (
           // A horda (tripla): os Pokémon dela, um do lado do outro.
@@ -1073,8 +1075,8 @@ function VsSplash({ me, coach, vs, myName, foeMon = null, onSkip }) {
       <div className="vs-me absolute bottom-[10%] left-[10%] flex h-[36%] items-center gap-3">
         {me && <TrainerSprite trainer={me} box={120} flip />}
         <span className="font-black leading-tight text-white drop-shadow">
-          <span className="block text-xs uppercase sm:text-sm">{t('Treinador')}</span>
-          <span className="block text-xl sm:text-3xl" data-no-translate data-testid="vs-my-name">{myName}</span>
+          <span className="block text-sm uppercase sm:text-lg">{t('Treinador')}</span>
+          <span className="block text-3xl sm:text-5xl" data-no-translate data-testid="vs-my-name">{myName}</span>
         </span>
       </div>
       <span className="vs-text absolute inset-0 grid place-items-center text-6xl font-black italic text-white sm:text-8xl">VS</span>
@@ -1349,7 +1351,7 @@ function SingleBattle({ battle, foeName, foeTrainer = null, hit, onExit, onAgain
   const runIntro = async () => {
     if (vsOn) {
       // Espera a tela VS (ou o toque para pular).
-      await Promise.race([wait(vs?.name ? 2200 : 1600), new Promise((resolve) => (vsDone.current = resolve))])
+      await Promise.race([wait(vsTime(coach, vs?.name ? 2200 : 1600)), new Promise((resolve) => (vsDone.current = resolve))])
       setVsOn(false)
     }
     await wait(700)
@@ -2500,7 +2502,7 @@ export function MultiBattle({battle, hit = null, onExit, onAgain, onFinish, onli
   const coach = online || count !== 2 ? null : trainers?.find((x) => x.id === foeTrainer && isPairTrainer(x)) ?? pairTrainer(trainers, pairSeed)
   const horde = !online && count === 3 ? state.sides[1 - side].slots.map((slot) => battle.sides[1 - side].team[slot.index]).filter(Boolean) : null
   const myName = useMyName()
-  useEffect(()=>{if(!vsOn)return;const id=setTimeout(()=>setVsOn(false),1600);return()=>clearTimeout(id)},[vsOn])
+  useEffect(()=>{if(!vsOn)return;const id=setTimeout(()=>setVsOn(false),vsTime(coach,1600));return()=>clearTimeout(id)},[vsOn, coach])
   const choicePhase = JSON.stringify([state.turn, online?.round, own.wait, owned.map(slot => [slot.slot, slot.index, slot.forceSwitch, slot.pass])])
   useEffect(()=>{setChoices({});setAim(null);setGimmickOn(false);setError('');setMenu(startMenu);setItem(null);setBagPick(null)},[choicePhase, startMenu])
   const forced = own.slots.some(slot=>slot.forceSwitch)
