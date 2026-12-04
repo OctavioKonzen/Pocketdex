@@ -171,6 +171,18 @@ const usable = (scene) => (SCENE_IMAGES.includes(scene) || SCENE_COLORS[scene] ?
 const NIGHT_SCENES = ['bridge', 'park', 'ship', 'grass', 'forest', 'water', 'beach', 'swamp', 'mountain', 'desert', 'volcano', 'snow', 'city', 'sky', 'ruins', 'flowers', 'bamboo', 'lake', 'lakeside', 'acuity', 'wildarea', 'skypillar', 'town-village', 'town-port', 'town-metro', 'town-snow', 'town-mountain', 'town-island', 'town-old', 'town-forest', 'town-flower', 'town-desert', 'town-industrial', 'town-water', 'town-volcano', 'town-league']
 /** Os lugares fechados com janela (ou teto aberto) para fora: lá dentro, a luz muda de leve com a hora. Igual ao app. */
 const WINDOW_SCENES = ['school', 'silph', 'lighthouse', 'library', 'burnedtower']
+/**
+ * A sombra do Pokémon na batalha (como no Black & White 2: o desenho dele, escuro e deitado no chão): quanto ela escurece
+ * pelo lugar, pelo clima e pela hora. Debaixo d'água, nenhuma; no sol forte, mais forte; à noite, mais fraca. Igual ao app.
+ */
+export function shadowAlpha(scene, weather = '', phase = dayPhase()) {
+  if (scene === 'underwater') return 0
+  if (weather === 'sun') return 0.5
+  const open = NIGHT_SCENES.includes(scene)
+  if (open && phase === 'night') return 0.18
+  if (open && (phase === 'dawn' || phase === 'dusk')) return 0.28
+  return 0.36
+}
 /** Noite pelo relógio de verdade: das 19h às 6h (igual a clockOf em lib/factoryRun.js). */
 export const isNight = (date = new Date()) => date.getHours() >= 19 || date.getHours() < 6
 /** A hora do dia no cenário (pelo relógio de quem joga): amanhecer (6h–8h), entardecer (17h–19h), noite ou dia. Igual ao app. */

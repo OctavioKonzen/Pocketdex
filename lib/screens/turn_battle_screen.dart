@@ -1950,6 +1950,46 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
     return _stageVal;
   }
 
+  /// A sombra do Pokémon (como no Black & White 2): o mesmo desenho animado, preto e deitado no chão logo abaixo dos pés.
+  /// Anda junto quando ele avança ou recua no golpe; quando ele salta, fica no chão; some no piscar branco e quando ele
+  /// desmaia. Quanto escurece: o lugar, o clima e a hora (shadowAlpha). Igual ao site.
+  Widget _portShadow(int side, double f, FxSpot spot, BattleMon mon, int id, String scene) {
+    final alpha = shadowAlpha(scene, _weather);
+    if (alpha <= 0) return const SizedBox.shrink();
+    final v = SpriteVariant.of(id, _spriteVariant(id, mon));
+    final back = side == 0;
+    final src = AnimatedSprites.instance.battleSource(id, shiny: mon.shiny, back: back, variant: v) ?? (back ? AnimatedSprites.instance.source(id, shiny: mon.shiny, variant: v) : null);
+    if (src == null) return const SizedBox.shrink();
+    final mirrored = back && AnimatedSprites.instance.battleSource(id, shiny: mon.shiny, back: true, variant: v) == null;
+    final feet = ((spot.ground - spot.top) / spot.boxH).clamp(0.0, 1.0);
+    Widget img = Image.network(src.url, fit: BoxFit.fill, filterQuality: FilterQuality.none, gaplessPlayback: true, errorBuilder: (_, __, ___) => const SizedBox.shrink());
+    if (mirrored) img = Transform.flip(flipX: true, child: img);
+    final shade = IgnorePointer(
+      child: Transform(
+        alignment: Alignment(0, feet * 2 - 1),
+        // Deitada no chão, logo abaixo dos pés (o desenho de ponta-cabeça e achatado).
+        transform: Matrix4.diagonal3Values(1, -0.22, 1),
+        child: ColorFiltered(colorFilter: ColorFilter.mode(Colors.black.withValues(alpha: alpha), BlendMode.srcIn), child: img),
+      ),
+    );
+    return AnimatedOpacity(
+      opacity: _fainted[side] ? 0 : 1,
+      duration: const Duration(milliseconds: 500),
+      child: AnimatedBuilder(
+        animation: _fxCtl,
+        child: shade,
+        builder: (context, child) {
+          final p = _fxPlan;
+          if (p == null) return child!;
+          final look = BattleFx.sprite(p, (side == p.from) ? 'A' : 'T', _fxMs);
+          if (look.hidden || look.white) return const SizedBox.shrink();
+          // Anda para os lados com ele (o avanço e o recuo do golpe), mas não sobe quando ele salta.
+          return Opacity(opacity: look.alpha.clamp(0.0, 1.0), child: Transform.translate(offset: Offset(look.dx * f, 0), child: child));
+        },
+      ),
+    );
+  }
+
   /// O sprite durante o golpe: anda, estica, fica da cor do golpe, pisca branco ou some (BattleFx.sprite).
   Widget _fxLook(int side, double f, Widget child) => AnimatedBuilder(
         animation: _fxCtl,
@@ -2906,19 +2946,14 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
                       ] else
                         for (final side in [1, 0]) ...[
                           Positioned(
-                            left: ((side == 1 ? st.far : st.near).x - (side == 1 ? st.far : st.near).w * 0.4) * f,
-                            top: ((side == 1 ? st.far : st.near).y - (side == 1 ? st.far : st.near).w * 0.08) * f,
-                            width: (side == 1 ? st.far : st.near).w * 0.8 * f,
-                            height: (side == 1 ? st.far : st.near).w * 0.16 * f,
-                            child: const IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(colors: [Color(0x73000000), Color(0x00000000)], stops: [0, 0.7])))),
-                          ),
-                          Positioned(
                             key: ValueKey('port-${side == 1 ? 'foe' : 'me'}'),
                             left: (side == 1 ? st.far : st.near).left * f,
                             top: (side == 1 ? st.far : st.near).top * f,
                             width: (side == 1 ? st.far : st.near).w * f,
                             height: (side == 1 ? st.far : st.near).boxH * f,
                             child: Stack(clipBehavior: Clip.none, fit: StackFit.expand, children: [
+                              // A sombra (como no Black & White 2): o próprio desenho, escuro e deitado no chão a partir dos pés.
+                              _PokeOut(state: _poke[side], child: _portShadow(side, f, side == 1 ? st.far : st.near, side == 1 ? foe : me, _form[side] ?? (side == 1 ? foe : me).id, scene)),
                               _PokeOut(
                                 state: _poke[side],
                                 child: _fxLook(

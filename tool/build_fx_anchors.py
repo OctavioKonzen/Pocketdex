@@ -4,7 +4,7 @@
 Os golpes saem do lugar certo: o Flamethrower da boca, o soco da frente do corpo, nunca das costas.
 Para cada sprite (front = o de frente, que olha para a esquerda/baixo, para você; back = o de costas, que olha
 para a direita/cima, para o outro), no primeiro quadro:
-  [largura, altura, x0, y0, x1, y1, boca_x, boca_y, frente_x, frente_y, meio_x, meio_y]  em pixels do sprite
+  [largura, altura, x0, y0, x1, y1, boca_x, boca_y, frente_x, frente_y, meio_x, meio_y, chão]  em pixels do sprite
 (x0..y1: o contorno do que aparece; os pés ficam em y1).
 
 A boca: na faixa da cabeça (o terço de cima do corpo), o ponto mais virado para quem está do outro lado, um pouco
@@ -15,7 +15,7 @@ Uso: python3 tool/build_fx_anchors.py
 import json
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageSequence
 
 ROOT = Path(__file__).resolve().parent.parent
 SPR = ROOT / 'assets' / 'database' / 'sprites' / 'animated'
@@ -122,7 +122,14 @@ def anchors(path, facing):
                 sy += y
                 n += 1
     mcx, mcy = (round(sx / n), round(sy / n)) if n else (round(cx), (y0 + y1) // 2)
-    return [w, h, x0, y0, x1, y1, mx, my, fx, fy, mcx, mcy]
+    # O chão (onde a sombra se apoia): o ponto mais baixo que ele alcança em algum quadro da animação. Quem flutua ou
+    # balança (Koffing, Haunter, Azelf) desce além dos pés do 1º quadro e cobriria a sombra.
+    ground = y1
+    for frame in ImageSequence.Iterator(Image.open(path)):
+        box = frame.convert('RGBA').getchannel('A').point(lambda p: 255 if p >= 128 else 0).getbbox()
+        if box:
+            ground = max(ground, box[3] - 1)
+    return [w, h, x0, y0, x1, y1, mx, my, fx, fy, mcx, mcy, ground]
 
 
 def main():

@@ -87,11 +87,11 @@ export const FX_SCALE = { far: 3, near: 5.4, farFeet: { x: 590, y: 335 }, nearFe
 
 export function fxStage(anchors, near, far) {
   // Sem a imagem de costas (os Gigantamax): a de frente espelhada, com a boca e a frente do outro lado.
-  const mirror = (v) => { const [w, h, x0, y0, x1, y1, mx, my, fx, fy, cx, cy] = v; return [w, h, w - x1, y0, w - x0, y1, w - mx, my, w - fx, fy, ...(cx != null ? [w - cx, cy] : [])] }
+  const mirror = (v) => { const [w, h, x0, y0, x1, y1, mx, my, fx, fy, cx, cy, ground] = v; return [w, h, w - x1, y0, w - x0, y1, w - mx, my, w - fx, fy, ...(cx != null ? [w - cx, cy, ground] : [])] }
   const place = (id, key, scale, feet, fallback) => {
     const v = anchors?.[id]?.[key] ?? (key === 'b' && anchors?.[id]?.f ? mirror(anchors[id].f) : null)
     if (!v) return fallback
-    const [w, h, x0, y0, x1, y1, mx, my, fx, fy, cx, cy] = v
+    const [w, h, x0, y0, x1, y1, mx, my, fx, fy, cx, cy, ground] = v
     const left = feet.x - ((x0 + x1) / 2) * scale
     // O de costas baixinho (Clodsire, Snorlax deitado) sobe até aparecer bem acima da caixa de texto.
     const lift = key === 'b' ? Math.max(0, feet.y - (y1 - y0) * scale - 250) : 0
@@ -105,6 +105,8 @@ export function fxStage(anchors, near, far) {
       front: { x: left + fx * scale, y: top + fy * scale },
       // O meio do corpo (o centro de massa do desenho): onde os golpes acertam.
       ...(cx != null ? { center: { x: left + cx * scale, y: top + cy * scale } } : {}),
+      // O chão (onde a sombra se apoia): o ponto mais baixo da animação.
+      ...(ground != null ? { ground: top + ground * scale } : {}),
     }
   }
   return {

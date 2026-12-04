@@ -197,6 +197,18 @@ class _StageMonState extends State<StageMon> {
 }
 
 /// O fundo da batalha no estilo Black & White: a imagem do lugar (se tiver) ou o desenho com as bases nos mesmos lugares.
+/// A sombra do Pokémon na batalha (como no Black & White 2: o desenho dele, escuro e deitado no chão): quanto ela escurece
+/// pelo lugar, pelo clima e pela hora. Debaixo d'água, nenhuma; no sol forte, mais forte; à noite, mais fraca. Igual ao site.
+double shadowAlpha(String scene, [String weather = '', int? hour]) {
+  if (scene == 'underwater') return 0;
+  if (weather == 'sun') return 0.5;
+  final now = hour ?? DateTime.now().hour;
+  final open = BattleBackdrop._nightScenes.contains(scene);
+  if (open && (now >= 19 || now < 6)) return 0.18;
+  if (open && (now < 8 || now >= 17)) return 0.28;
+  return 0.36;
+}
+
 class BattleBackdrop extends StatelessWidget {
   const BattleBackdrop({super.key, required this.scene, this.weather = '', this.hour});
   final String scene, weather;

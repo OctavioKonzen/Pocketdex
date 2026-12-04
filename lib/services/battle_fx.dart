@@ -53,8 +53,11 @@ class FxSpot {
         left = ((raw['box'] as Map)['left'] as num).toDouble(),
         top = ((raw['box'] as Map)['top'] as num).toDouble(),
         w = ((raw['box'] as Map)['w'] as num).toDouble(),
-        boxH = ((raw['box'] as Map)['h'] as num).toDouble();
-  final double x, y, h, left, top, w, boxH;
+        boxH = ((raw['box'] as Map)['h'] as num).toDouble(),
+        ground = ((raw['ground'] ?? raw['y']) as num).toDouble();
+
+  /// O chão (onde a sombra se apoia): o ponto mais baixo da animação.
+  final double x, y, h, left, top, w, boxH, ground;
 }
 
 /// O que acontece com um sprite num instante: deslocamento, escala, cor por cima, silhueta branca e se aparece.

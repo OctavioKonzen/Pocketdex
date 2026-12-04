@@ -36,7 +36,7 @@ export function measureStage(field, spriteEls, ids, anchors) {
   const H = field.clientHeight || 720
   const k = 960 / W
   const side = (i) => {
-    const img = spriteEls[i]?.querySelector('img, canvas')
+    const img = spriteEls[i]?.querySelector('img:not([data-fx-shadow]), canvas')
     if (!img) return null
     const d = drawnRect(img, field)
     if (!d.w) return null
@@ -91,7 +91,9 @@ export function runFx({ field, world, canvas, spriteEls, plan, rate = 1, live = 
     const huds = [...field.querySelectorAll('[data-fx-hud]')]
     // Quem ataca é A e o alvo é T: o seu (0) ou o outro (1), pelo lado de quem usou o golpe.
     const who = plan.from === 0 ? ['A', 'T'] : ['T', 'A']
-    const imgs = spriteEls.map((el) => el?.querySelector('img, canvas'))
+    const imgs = spriteEls.map((el) => el?.querySelector('img:not([data-fx-shadow]), canvas'))
+    // A sombra de cada um (anda com ele, mas fica no chão quando ele salta).
+    const shades = spriteEls.map((el) => el?.querySelector('[data-fx-shadow]'))
     const boxes = imgs.map((img) => (img ? drawnRect(img, field) : null))
     // A cor do golpe fica numa camada DENTRO de cada sprite, em cima da imagem: anda, recua e amassa junto com ele
     // (antes era uma cópia desenhada à parte, que não acompanhava e parecia um segundo Pokémon).
@@ -123,6 +125,10 @@ export function runFx({ field, world, canvas, spriteEls, plan, rate = 1, live = 
         el.style.translate = ''
         el.style.scale = ''
         el.style.filter = ''
+        if (shades[i]) {
+          shades[i].style.translate = ''
+          shades[i].style.visibility = ''
+        }
         // Voltou para a Poké Ball ou desmaiou: continua fora até a próxima cena dele.
         el.style.opacity = i === endHidden ? '0' : ''
       })
@@ -148,6 +154,11 @@ export function runFx({ field, world, canvas, spriteEls, plan, rate = 1, live = 
         el.style.translate = `${s.dx * f}px ${s.dy * f}px`
         el.style.scale = `${s.sx} ${s.sy}`
         el.style.filter = s.white ? 'brightness(0) invert(1)' : ''
+        // A sombra fica no chão (desfaz só a subida) e some no piscar branco (senão ela também ficaria branca).
+        if (shades[i]) {
+          shades[i].style.translate = `0 ${(-s.dy * f) / (s.sy || 1)}px`
+          shades[i].style.visibility = s.white ? 'hidden' : ''
+        }
         el.style.opacity = s.hidden ? '0' : s.alpha < 1 ? String(s.alpha) : ''
       })
       g.setTransform(dpr, 0, 0, dpr, 0, 0)
