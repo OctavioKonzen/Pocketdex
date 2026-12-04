@@ -17085,5 +17085,41 @@
   "fr": "Tuteur",
   "es": "Tutor",
   "pt": "Tutor"
+ },
+ "Amanhecer": {
+  "en": "Dawn",
+  "fr": "Aube",
+  "es": "Amanecer",
+  "pt": "Amanhecer"
+ },
+ "Entardecer": {
+  "en": "Dusk",
+  "fr": "Crépuscule",
+  "es": "Atardecer",
+  "pt": "Entardecer"
+ },
+ "🌙 Noite": {
+  "en": "🌙 Night",
+  "fr": "🌙 Nuit",
+  "es": "🌙 Noche",
+  "pt": "🌙 Noite"
+ },
+ "🌅 Amanhecer": {
+  "en": "🌅 Dawn",
+  "fr": "🌅 Aube",
+  "es": "🌅 Amanecer",
+  "pt": "🌅 Amanhecer"
+ },
+ "🌇 Entardecer": {
+  "en": "🌇 Dusk",
+  "fr": "🌇 Crépuscule",
+  "es": "🌇 Atardecer",
+  "pt": "🌇 Entardecer"
+ },
+ "☀️ Dia": {
+  "en": "☀️ Day",
+  "fr": "☀️ Jour",
+  "es": "☀️ Día",
+  "pt": "☀️ Dia"
  }
 }

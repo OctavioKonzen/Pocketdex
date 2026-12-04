@@ -972,3 +972,8 @@ h1, h2, .font-display {
 /* O status na dupla/tripla: o símbolo sobe e some. Igual ao app. */
 .status-rise { animation: status-rise 1s ease-out both; }
 @keyframes status-rise { from { transform: translateY(0); opacity: 1; } 70% { opacity: 1; } to { transform: translateY(-160%); opacity: 0; } }
+
+/* O Pokémon do dia respira (sobe e desce devagar), de pé no cenário. Igual ao app. */
+.daily-bob { animation: daily-bob 2.4s ease-in-out infinite alternate; }
+@keyframes daily-bob { to { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .daily-bob { animation: none; } }

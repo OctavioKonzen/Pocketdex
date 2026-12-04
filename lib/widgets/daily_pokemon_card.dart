@@ -16,9 +16,16 @@ import '../services/user_data.dart';
 import '../services/cry_player.dart';
 import '../services/daily_pokemon.dart';
 import '../services/local_database.dart';
-import '../utils/pokemon_colors.dart';
 import '../utils/string_extensions.dart';
+import 'battle_scene.dart';
 import 'pokemon_sprite.dart';
+
+/// O cenário do card pelo tipo do Pokémon do dia (um lugar aberto: muda com a hora). Igual ao site.
+const dailyScenes = {
+  'water': 'beach', 'fire': 'volcano', 'grass': 'forest', 'bug': 'forest', 'ice': 'snow', 'ground': 'desert', 'rock': 'mountain',
+  'electric': 'city', 'psychic': 'ruins', 'dragon': 'mountain', 'fairy': 'flowers', 'flying': 'sky', 'poison': 'swamp', 'steel': 'city',
+  'fighting': 'mountain', 'dark': 'city', 'ghost': 'ruins', 'normal': 'grass',
+};
 
 class DailyPokemonCard extends StatefulWidget {
   const DailyPokemonCard({super.key});
@@ -27,8 +34,16 @@ class DailyPokemonCard extends StatefulWidget {
   State<DailyPokemonCard> createState() => _DailyPokemonCardState();
 }
 
-class _DailyPokemonCardState extends State<DailyPokemonCard> {
+class _DailyPokemonCardState extends State<DailyPokemonCard> with SingleTickerProviderStateMixin {
   final int _id = DailyPokemon.today;
+  // Ele respira (sobe e desce devagar), de pé no cenário.
+  late final AnimationController _bob = AnimationController(vsync: this, duration: const Duration(milliseconds: 2400))..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _bob.dispose();
+    super.dispose();
+  }
 
   /// O seu primeiro time (ou três ao acaso) contra o trio do Pokémon do dia. Igual ao site.
   void _challenge(BuildContext context, String name) {
@@ -74,18 +89,53 @@ class _DailyPokemonCardState extends State<DailyPokemonCard> {
     if (row == null) return const SizedBox(height: 104);
     final types = (row['types'] as List).cast<String>();
     final name = I18n.pokemonName((row['name'] as String).split('-').first.capitalise());
-    return Material(
+    final hour = DateTime.now().hour;
+    final phase = hour >= 19 || hour < 6 ? '🌙 ${tr('Noite')}' : hour < 8 ? '🌅 ${tr('Amanhecer')}' : hour >= 17 ? '🌇 ${tr('Entardecer')}' : '☀️ ${tr('Dia')}';
+    // O card vivo: o cenário do tipo dele (que muda com a hora) e ele animado, de pé no chão com a sombra. Igual ao site.
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: Stack(children: [
+        Positioned.fill(child: BattleBackdrop(scene: dailyScenes[types.first] ?? 'grass')),
+        // Mais escuro do lado do texto (para ler em cima do cenário).
+        const Positioned.fill(
+            child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: [Color(0x00000000), Color(0x8C000000)], stops: [0.25, 0.6])))),
+        Positioned(
+          left: 8,
+          bottom: 6,
+          child: Container(
+            key: const ValueKey('daily-phase'),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            decoration: BoxDecoration(color: Colors.black.withAlpha(120), borderRadius: BorderRadius.circular(8)),
+            child: Text(phase, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+          ),
+        ),
+        Material(
       color: Colors.transparent,
-      child: Ink(
-        decoration: typeBackground(types, borderRadius: BorderRadius.circular(20)),
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
           onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => PokemonDetailScreen(initialPokemonId: _id))),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+            padding: const EdgeInsets.fromLTRB(12, 10, 4, 26),
             child: Row(
               children: [
-                SizedBox.square(dimension: 80, child: PokemonSprite(_id, fill: 0.95)),
+                SizedBox.square(
+                  dimension: 96,
+                  child: Stack(clipBehavior: Clip.none, children: [
+                    // A sombra: o mesmo desenho, preto e deitado no chão logo abaixo dos pés.
+                    Positioned.fill(
+                      child: Transform(
+                        alignment: const Alignment(0, 0.95),
+                        transform: Matrix4.diagonal3Values(1, -0.22, 1),
+                        child: ColorFiltered(colorFilter: const ColorFilter.mode(Color(0x4D000000), BlendMode.srcIn), child: PokemonSprite(_id, fill: 0.95)),
+                      ),
+                    ),
+                    AnimatedBuilder(
+                      animation: _bob,
+                      builder: (context, child) => Transform.translate(offset: Offset(0, -3 * Curves.easeInOut.transform(_bob.value)), child: child),
+                      child: PokemonSprite(_id, fill: 0.95),
+                    ),
+                  ]),
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -142,6 +192,7 @@ class _DailyPokemonCardState extends State<DailyPokemonCard> {
           ),
         ),
       ),
+      ]),
     );
   }
 }

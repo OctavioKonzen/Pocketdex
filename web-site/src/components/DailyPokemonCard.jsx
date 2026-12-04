@@ -13,8 +13,29 @@ import { pick } from '../lib/i18n'
 import { usePokemonIndex } from '../lib/pokemonIndex'
 import { prettyName, typeBackground } from '../lib/pokemon'
 import PokeIcon from './PokeIcon'
+import { BattleBackground, dayPhase } from './BattleScene'
+import { spriteUrl } from '../lib/data'
 import PokemonModal from './PokemonModal'
 import { Icon } from './ui'
+
+/** O cenário do card pelo tipo do Pokémon do dia (um lugar aberto: muda com a hora). Igual ao app. */
+export const DAILY_SCENES = {
+  water: 'beach', fire: 'volcano', grass: 'forest', bug: 'forest', ice: 'snow', ground: 'desert', rock: 'mountain',
+  electric: 'city', psychic: 'ruins', dragon: 'mountain', fairy: 'flowers', flying: 'sky', poison: 'swamp', steel: 'city',
+  fighting: 'mountain', dark: 'city', ghost: 'ruins', normal: 'grass',
+}
+const PHASE_LABEL = { night: '🌙 Noite', dawn: '🌅 Amanhecer', dusk: '🌇 Entardecer', day: '☀️ Dia' }
+
+/** O Pokémon animado (o GIF; sem ele, o desenho parado). */
+function DailySprite({ id, shadow = false }) {
+  const [failed, setFailed] = useState(false)
+  if (failed) return <PokeIcon id={id} className="h-full w-full" fill={0.95} />
+  return (
+    <img src={spriteUrl(`animated/front/${id}.gif`)} alt="" onError={() => setFailed(true)} draggable={false}
+      className="pixelated pointer-events-none h-full w-full object-contain object-bottom"
+      style={shadow ? { filter: 'brightness(0)', opacity: 0.3, transform: 'scaleY(-0.22)', transformOrigin: '50% 100%' } : undefined} />
+  )
+}
 
 export default function DailyPokemonCard() {
   const id = dailyPokemonId()
@@ -52,11 +73,19 @@ export default function DailyPokemonCard() {
         tabIndex={0}
         onClick={() => setOpen(true)}
         onKeyDown={(e) => e.key === 'Enter' && setOpen(true)}
-        className="mb-5 flex cursor-pointer items-center gap-3 rounded-2xl p-3 text-white shadow transition hover:scale-[1.005]"
+        className="relative mb-5 flex cursor-pointer items-center gap-3 overflow-hidden rounded-2xl p-3 pb-7 text-white shadow transition hover:scale-[1.005]"
         style={{ background: typeBackground(p.types) }}
+        data-testid="daily-card"
       >
-        <PokeIcon id={id} className="h-20 w-20" fill={0.95} />
-        <div className="min-w-0 flex-1">
+        {/* O card vivo: o cenário do tipo dele (que muda com a hora) e ele animado, de pé no chão com a sombra. Igual ao app. */}
+        <BattleBackground scene={DAILY_SCENES[p.types[0]] ?? 'grass'} layout="bw" />
+        <div className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(90deg, transparent 25%, rgb(0 0 0 / 0.55) 60%)' }} />
+        <span className="absolute bottom-1.5 left-2 rounded-lg bg-black/45 px-2 py-0.5 text-[11px] font-bold" data-testid="daily-phase">{t(PHASE_LABEL[dayPhase()])}</span>
+        <div className="relative h-24 w-24 shrink-0">
+          <div className="absolute inset-0"><DailySprite id={id} shadow /></div>
+          <div className="daily-bob absolute inset-0"><DailySprite id={id} /></div>
+        </div>
+        <div className="relative min-w-0 flex-1">
           <div className="text-xs font-bold opacity-90">⭐ Pokémon do dia</div>
           <div className="text-xl font-black drop-shadow">{`${prettyName(p.name.split('-')[0])} #${String(id).padStart(3, '0')}`}</div>
           {species && (
@@ -69,7 +98,7 @@ export default function DailyPokemonCard() {
             {done ? `✅ ${t('Desafio de hoje vencido')}` : `⚔️ ${t('Desafiar o trio do dia (+{0} moedas)').replace('{0}', DAILY_BATTLE_COINS)}`}
           </button>
         </div>
-        <button type="button" onClick={play} aria-label="Ouvir o grito" title="Ouvir o grito" className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full bg-white/20 hover:bg-white/30">
+        <button type="button" onClick={play} aria-label="Ouvir o grito" title="Ouvir o grito" className="relative grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full bg-white/20 hover:bg-white/30">
           <Icon name="volume" />
         </button>
       </div>
