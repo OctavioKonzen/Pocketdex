@@ -677,6 +677,85 @@ class _AmbiencePainter extends CustomPainter {
   bool shouldRepaint(covariant _AmbiencePainter old) => old.t != t;
 }
 
+/// Os NPCs andando de um lado para o outro na cidade, como nos jogos (só nas cidades). Igual ao site (TownWalkers).
+class TownWalkers extends StatefulWidget {
+  const TownWalkers({super.key, required this.scene});
+  final String scene;
+
+  /// Quem anda pelas cidades (treinadores comuns).
+  static const walkers = ['lass', 'gentleman', 'youngster', 'hiker', 'beauty', 'lady'];
+
+  /// Cada faixa: o pé (fração da altura), quanto leva para atravessar (s), onde começa (0 a 1) e se vai para a esquerda.
+  static const lanes = [(0.505, 22, 0.1, false), (0.515, 30, 0.55, true), (0.53, 17, 0.8, false), (0.5, 26, 0.3, true)];
+
+  /// Quem anda em cada faixa nesta cidade (nada fora das cidades). Igual ao site (townWalkers).
+  static List<({String id, double foot, int secs, double start, bool left})> of(String scene) {
+    if (!scene.startsWith('town-')) return const [];
+    final seed = scene.codeUnits.fold<int>(0, (a, c) => a + c);
+    return [
+      for (final (i, (foot, secs, start, left)) in lanes.indexed) (id: walkers[(seed + i * 5) % walkers.length], foot: foot, secs: secs, start: start, left: left),
+    ];
+  }
+
+  @override
+  State<TownWalkers> createState() => _TownWalkersState();
+}
+
+class _TownWalkersState extends State<TownWalkers> with SingleTickerProviderStateMixin {
+  // Um relógio longo (o de cada um é o resto da divisão pelo tempo dele).
+  late final _c = AnimationController(vsync: this, duration: const Duration(seconds: 3 * 22 * 30 * 17 * 26 ~/ 1000))..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final list = TownWalkers.of(widget.scene);
+    if (list.isEmpty) return const SizedBox.shrink();
+    return IgnorePointer(
+      child: LayoutBuilder(builder: (context, box) {
+        final h = box.maxHeight * 0.14;
+        return ClipRect(
+          child: AnimatedBuilder(
+            animation: _c,
+            builder: (context, _) {
+              final ms = (_c.lastElapsedDuration?.inMilliseconds ?? 0).toDouble();
+              return Stack(key: const ValueKey('town-walkers'), children: [
+                for (final (i, w) in list.indexed)
+                  () {
+                    // Igual ao @keyframes town-walk do site: de -12% a 104% da largura; o passinho a cada 0,21 s.
+                    final k = ((ms / 1000 / w.secs + w.start) % 1);
+                    final x = w.left ? 1.04 - 1.16 * k : -0.12 + 1.16 * k;
+                    final step = ((ms + i * 100) / 210).floor().isOdd ? -h * 0.03 : 0.0;
+                    return Positioned(
+                      left: box.maxWidth * x,
+                      top: box.maxHeight * (w.foot - 0.14) + step,
+                      width: h,
+                      height: h,
+                      child: Transform.flip(
+                        flipX: w.left,
+                        child: ClipRect(
+                          child: OverflowBox(
+                            alignment: Alignment.topLeft,
+                            maxWidth: double.infinity,
+                            child: Image.asset('assets/database/sprites/trainers/${w.id}.png', height: h, fit: BoxFit.fitHeight, filterQuality: FilterQuality.none),
+                          ),
+                        ),
+                      ),
+                    );
+                  }(),
+              ]);
+            },
+          ),
+        );
+      }),
+    );
+  }
+}
+
 /// A passagem de um andar para o outro: uma faixa escura atravessa a tela (como a troca de tela dos jogos). Igual ao site.
 class FloorWipe extends StatefulWidget {
   const FloorWipe({super.key});

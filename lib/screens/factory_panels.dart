@@ -3298,6 +3298,7 @@ class _FactoryScreenState extends State<FactoryScreen> {
                 Positioned.fill(child: SceneBleed(child: BattleBackdrop(scene: _scene))),
                 // O cenário vivo: nuvens, folhas, ondas, fumaça, neve e vagalumes (só o Pokélike). Igual ao site.
                 if (AppSettings.instance.battleAnims) Positioned.fill(child: MapAmbience(scene: _scene, season: FactoryRun.clockOf().season)),
+                if (AppSettings.instance.battleAnims) Positioned.fill(child: TownWalkers(scene: _scene)),
                 ...children(w, h),
                 // A passagem de um andar para o outro (só no mapa).
                 if (wipe != null && AppSettings.instance.battleAnims) Positioned.fill(child: FloorWipe(key: ValueKey(('wipe', wipe)))),

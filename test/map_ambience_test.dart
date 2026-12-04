@@ -22,4 +22,11 @@ void main() {
     expect(MapAmbience.kindsOf('cave', 12, 'winter'), isEmpty);
     expect(MapAmbience.kindsOf('snow', 12, 'winter'), isNot(contains('winter')));
   });
+
+  test('os NPCs andando: só nas cidades, quatro diferentes, nos dois sentidos (igual ao site)', () {
+    expect(TownWalkers.of('grass'), isEmpty);
+    final walk = TownWalkers.of('town-village');
+    expect(walk.map((w) => w.id).toList(), ['lady', 'beauty', 'hiker', 'youngster']);
+    expect(walk.any((w) => w.left) && walk.any((w) => !w.left), isTrue);
+  });
 }
