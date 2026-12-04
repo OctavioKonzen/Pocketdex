@@ -8628,14 +8628,18 @@ class _PagedText extends StatefulWidget {
   State<_PagedText> createState() => _PagedTextState();
 }
 
+/// Nos testes, a caixa de fala mostra tudo de uma vez; o teste dela desliga isso para ver a escrita de verdade.
+@visibleForTesting
+bool factoryInstantText = Platform.environment.containsKey('FLUTTER_TEST');
+
 /// A caixa de fala como nos jogos: o tamanho não muda e mostra as linhas que cabem (2) por vez; o texto aparece letra por
 /// letra (na velocidade das Opções). Tocar enquanto escreve mostra tudo; com tudo escrito, tocar passa (▼) e, sem tocar,
 /// passa sozinho depois de _autoMs. Igual ao site.
 class _PagedTextState extends State<_PagedText> with SingleTickerProviderStateMixin {
   static const _charMs = 28, _autoMs = 2400;
 
-  /// Nos testes, o texto aparece inteiro de uma vez (e as escolhas logo).
-  static final bool _instant = Platform.environment.containsKey('FLUTTER_TEST');
+  /// Nos testes, o texto aparece inteiro de uma vez (e as escolhas logo); o teste da caixa de fala liga a escrita.
+  static bool get _instant => factoryInstantText;
   bool? _lastDone;
   final _scroll = ScrollController();
   late final AnimationController _type = AnimationController(vsync: this, upperBound: 2)..addStatusListener(_typed);
@@ -8731,7 +8735,8 @@ class _PagedTextState extends State<_PagedText> with SingleTickerProviderStateMi
     final line = MediaQuery.textScalerOf(context).scale(widget.style.fontSize ?? 14) * (widget.style.height ?? 1.25);
     final view = _scroll.position.viewportDimension;
     final lines = max(1, (view / line).floor());
-    final pages = max(1, ((_scroll.position.maxScrollExtent + view - 1) / (line * lines)).ceil());
+    // Uma página a cada [lines] linhas até a última mostrar o fim (sem uma página a mais repetindo a última).
+    final pages = 1 + max(0, ((_scroll.position.maxScrollExtent - 0.5) / (line * lines)).ceil()).toInt();
     if (pages != _pages || lines != _lines || line != _line || restart) {
       setState(() {
         _pages = pages;
@@ -8740,8 +8745,14 @@ class _PagedTextState extends State<_PagedText> with SingleTickerProviderStateMi
         _page = min(_page, pages - 1);
       });
     }
-    if (restart) _go(_page);
+    if (restart) {
+      _shownOnce = false;
+      _go(_page);
+    }
   }
+
+  /// A primeira página já foi escrita: as escolhas aparecem (o resto da fala continua passando, sem prender).
+  bool _shownOnce = false;
 
   /// Vai para a página [page] e escreve ela letra por letra.
   void _go(int page) {
@@ -8760,6 +8771,7 @@ class _PagedTextState extends State<_PagedText> with SingleTickerProviderStateMi
   }
 
   void _typed(AnimationStatus status) {
+    if (status == AnimationStatus.completed && !_shownOnce) setState(() => _shownOnce = true);
     // Com tudo escrito, passa sozinho.
     if (status != AnimationStatus.completed || _page >= _pages - 1) return;
     _auto?.cancel();
@@ -8772,8 +8784,9 @@ class _PagedTextState extends State<_PagedText> with SingleTickerProviderStateMi
   Widget build(BuildContext context) {
     final more = _page < _pages - 1;
     return AnimatedBuilder(animation: _type, builder: (context, _) {
-      // Toda a fala já apareceu: as escolhas aparecem.
-      final done = _instant || (!_type.isAnimating && !more);
+      // A primeira página já apareceu (ou a fala inteira): as escolhas aparecem. Antes era só no fim de todas as
+      // páginas, e uma fala comprida prendia a tela por meio minuto. Igual ao site.
+      final done = _instant || _shownOnce || (!_type.isAnimating && !more);
       if (done != _lastDone) {
         _lastDone = done;
         WidgetsBinding.instance.addPostFrameCallback((_) => widget.onDone?.call(done));

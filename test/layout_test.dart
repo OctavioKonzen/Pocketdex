@@ -1042,6 +1042,43 @@ void main() {
     }
   });
 
+  // A fala comprida (muitas páginas) não prende a tela: as escolhas aparecem quando a primeira página termina e o
+  // resto continua passando; a última página não se repete.
+  testWidgets('Caixa de fala comprida libera as escolhas depois da primeira página', (tester) async {
+    factoryInstantText = false;
+    addTearDown(() => factoryInstantText = true);
+    tester.view.physicalSize = const Size(360 * 3, 640 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: AuthService.instance),
+        ChangeNotifierProvider.value(value: AppSettings.instance),
+        ChangeNotifierProvider(create: (_) => FavoritesProvider()),
+        ChangeNotifierProvider(create: (_) => ThemeProvider()),
+      ],
+      child: MaterialApp(theme: _theme(), home: screens['Battle Factory (mapa)']!()),
+    ));
+    for (var i = 0; i < 6; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    bool choicesFree() => tester.widgetList<IgnorePointer>(find.byWidgetPredicate((w) => w is IgnorePointer && w.child is AnimatedOpacity)).every((w) => !w.ignoring);
+    final scroll = find.descendant(of: find.byKey(const ValueKey('factory-text')), matching: find.byType(SingleChildScrollView));
+    double offset() => tester.widget<SingleChildScrollView>(scroll).controller!.offset;
+    var freeWithMore = false;
+    final offsets = <double>[];
+    for (var i = 0; i < 120; i++) {
+      await tester.pump(const Duration(milliseconds: 250));
+      final more = find.byKey(const ValueKey('factory-text-more')).evaluate().isNotEmpty;
+      if (more && choicesFree()) freeWithMore = true;
+      if (offsets.isEmpty || offsets.last != offset()) offsets.add(offset());
+    }
+    expect(freeWithMore, isTrue, reason: 'as escolhas esperaram a fala inteira');
+    expect(choicesFree(), isTrue);
+    expect(offsets.toSet().length, offsets.length, reason: 'uma página repetida: $offsets');
+  });
+
   final problems = <String>[];
   tearDownAll(() {
     if (problems.isNotEmpty) fail('Telas cortadas no celular:\n${problems.join('\n')}');

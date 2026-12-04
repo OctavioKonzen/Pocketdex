@@ -2747,7 +2747,10 @@ function PagedText({ className, children, onDone = null, onSpeaker = null }) {
     const pages = line ? Math.max(1, Math.ceil((b.scrollHeight - 1) / (line * PAGE_LINES))) : 1
     if (sig !== view.sig || line !== view.line || pages !== view.pages) {
       setView((v) => ({ page: sig !== v.sig ? 0 : Math.min(v.page, pages - 1), pages, line, sig, chars: sig.length }))
-      if (sig !== view.sig) setShown(INSTANT_TEXT ? PAGE_LINES : 0)
+      if (sig !== view.sig) {
+        setShown(INSTANT_TEXT ? PAGE_LINES : 0)
+        setShownOnce(INSTANT_TEXT)
+      }
     }
   })
   // Letra por letra: as 2 linhas da página vão aparecendo da esquerda para a direita, uma depois da outra.
@@ -2777,8 +2780,11 @@ function PagedText({ className, children, onDone = null, onSpeaker = null }) {
     return () => clearTimeout(id)
   }, [shown, more, view.page, factor]) // eslint-disable-line react-hooks/exhaustive-deps
   const typing = shown < PAGE_LINES
-  // Toda a fala já apareceu: as escolhas (os botões e as cartas) aparecem.
-  const done = INSTANT_TEXT || !view.line || (!typing && !more)
+  // A primeira página já foi escrita: as escolhas (os botões e as cartas) aparecem e o resto da fala continua passando.
+  // Antes era só no fim de todas as páginas, e uma fala comprida prendia a tela por meio minuto. Igual ao app.
+  const [shownOnce, setShownOnce] = useState(INSTANT_TEXT)
+  if (!typing && !shownOnce && view.line) setShownOnce(true)
+  const done = INSTANT_TEXT || !view.line || shownOnce || (!typing && !more)
   useEffect(() => { onDone?.(done) }, [done, onDone])
   const a = Math.min(1, shown) * 100, c = Math.max(0, shown - 1) * 100
   return (
