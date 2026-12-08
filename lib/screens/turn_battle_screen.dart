@@ -1498,6 +1498,7 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
   /// O corte do golpe crítico e os números de dano (onde o último golpe acertou). Igual ao site.
   final List<(Point<double>, int, int)> _pops = [];
   Point<double>? _lastAt;
+  (Point<double>, int)? _critStamp;
   Color? _lastHit;
 
   /// O brilho de quem é shiny ao entrar (lado, contador).
@@ -2195,7 +2196,13 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
         case 'text':
           // Golpe crítico: o clarão e a tela tremendo.
           if (e.key == 'crit') {
-            setState(() => _flash++);
+            setState(() {
+              _flash++;
+              // O carimbo "CRÍTICO!" estoura em cima de quem levou o golpe (o HP vem antes do texto) e some subindo. Igual ao site.
+              if (AppSettings.instance.battleAnims) _critStamp = (_lastAt ?? const Point(76.0, 44.0), ++_impactKey);
+            });
+            final stamp = _critStamp;
+            if (stamp != null) _wait(950).then((_) => mounted && _critStamp == stamp ? setState(() => _critStamp = null) : null);
             _shake.forward(from: 0);
             UiFeedback.buzz();
           }
@@ -3183,6 +3190,13 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
                           child: _Impact(color: _impact!.$2),
                         ),
                       if (_flash > 0) _Flash(key: ValueKey(('flash', _flash))),
+                      if (_critStamp != null)
+                        Positioned(
+                          key: ValueKey(('crit-stamp', _critStamp!.$2)),
+                          left: _critStamp!.$1.x.clamp(18.0, 82.0) / 100 * w,
+                          top: max(12.0, _critStamp!.$1.y - 20) / 100 * h,
+                          child: IgnorePointer(child: _CritStamp(w: w)),
+                        ),
                       for (final p in _pops)
                         Positioned(
                           key: ValueKey(('dmg-pop', p.$3)),
@@ -4295,6 +4309,47 @@ class _OnRiseState extends State<_OnRise> with SingleTickerProviderStateMixin {
 }
 
 /// O número do dano subindo do Pokémon (em verde quando cura). Igual ao site (.dmg-pop).
+/// Golpe crítico: o carimbo "CRÍTICO!" em pixel (amarelo com contorno vermelho) estoura grande, assenta, fica um pouco
+/// e some subindo. Igual ao site (.crit-stamp).
+class _CritStamp extends StatelessWidget {
+  const _CritStamp({required this.w});
+  final double w;
+
+  @override
+  Widget build(BuildContext context) {
+    const out = 3.0;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 900),
+      builder: (context, t, _) {
+        // Igual ao @keyframes crit-stamp: 0% grande e apagado, 15% menor, 25% um pouco maior, 32–80% parado, depois sobe e some.
+        final scale = t < 0.15 ? 2.4 - (t / 0.15) * 1.5 : t < 0.25 ? 0.9 + (t - 0.15) / 0.1 * 0.15 : t < 0.32 ? 1.05 - (t - 0.25) / 0.07 * 0.05 : 1.0;
+        final opacity = t < 0.15 ? t / 0.15 : t > 0.8 ? 1 - (t - 0.8) / 0.2 : 1.0;
+        final rise = t > 0.8 ? (t - 0.8) / 0.2 * 0.4 : 0.0;
+        final angle = (t < 0.15 ? -8 + (t / 0.15) * 2 : -6) * pi / 180;
+        return FractionalTranslation(
+          translation: Offset(-0.5, -0.5 - rise),
+          child: Opacity(
+            opacity: opacity.clamp(0.0, 1.0),
+            child: Transform.rotate(
+              angle: angle,
+              child: Transform.scale(
+                scale: scale,
+                child: m.Text(tr('CRÍTICO!'),
+                    key: const ValueKey('crit-stamp'),
+                    style: TextStyle(fontFamily: 'PixelifySans', fontSize: (w * 0.054).clamp(18.0, 44.0), fontWeight: FontWeight.w900, letterSpacing: 1.5, color: const Color(0xFFFDE047), shadows: [
+                      for (final o in const [Offset(out, 0), Offset(-out, 0), Offset(0, out), Offset(0, -out), Offset(out, out)]) Shadow(color: const Color(0xFFB91C1C), offset: o),
+                      const Shadow(color: Color(0x73000000), offset: Offset(5, 5)),
+                    ])),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
 class _DmgPop extends StatelessWidget {
   const _DmgPop({required this.value, required this.w});
   final int value;

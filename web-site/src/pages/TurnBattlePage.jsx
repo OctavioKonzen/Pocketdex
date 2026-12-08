@@ -1313,6 +1313,7 @@ function SingleBattle({ battle, foeName, foeTrainer = null, hit, onExit, onAgain
   const [impact, setImpact] = useState(null)
   // O corte do golpe crítico e os números de dano (onde o último golpe acertou). Igual ao app.
   const [pops, setPops] = useState([])
+  const [critStamp, setCritStamp] = useState(null)
   const lastAt = useRef(null)
   const lastHit = useRef(null)
   // O chefe já falou ao mandar o último Pokémon (só uma vez).
@@ -1592,6 +1593,12 @@ function SingleBattle({ battle, foeName, foeTrainer = null, hit, onExit, onAgain
         // Golpe crítico: o clarão e a tela tremendo (igual ao app).
         if (e.key === 'crit') {
           setFlash((n) => n + 1)
+          // O carimbo "CRÍTICO!" estoura em cima de quem levou o golpe (o HP vem antes do texto) e some subindo. Igual ao app.
+          if (canPlayFx()) {
+            const stamp = { ...(lastAt.current ?? { x: 76, y: 44 }), n: Date.now() }
+            setCritStamp(stamp)
+            setTimeout(() => live.current && setCritStamp((c) => (c?.n === stamp.n ? null : c)), 950)
+          }
           pulse(field.current, 'battle-shake', 650)
           buzz()
         }
@@ -2161,6 +2168,7 @@ waiting && !locked && (menu === 'fight' || menu === 'rotate') ? <MenuButton onCl
         {effect && <MoveFx key={effect.key} plan={effect.plan} color={effect.color} />}
         {impact && <span key={impact.n} className="move-impact pointer-events-none absolute z-20" style={{ left: `${impact.x}%`, top: `${impact.y}%`, '--c': impact.color }} data-testid="move-impact" />}
         {flash > 0 && <div key={`flash-${flash}`} className="battle-flash pointer-events-none absolute inset-0 bg-white" />}
+        {critStamp && <span key={critStamp.n} className="crit-stamp pointer-events-none absolute z-30" style={{ left: `${Math.min(82, Math.max(18, critStamp.x))}%`, top: `${Math.max(12, critStamp.y - 20)}%` }} data-testid="crit-stamp">{t('CRÍTICO!')}</span>}
         {pops.map((p) => <span key={p.n} className={`dmg-pop pointer-events-none absolute z-20 ${p.v > 0 ? 'dmg-pop-heal' : ''}`} style={{ left: `${p.x}%`, top: `${p.y}%` }} data-testid="dmg-pop" data-no-translate>{p.v > 0 ? `+${p.v}` : p.v}</span>)}
         <div className={`absolute z-20 right-[1.25%] bottom-[24%] w-[31.5%] transition-[opacity,translate] duration-300 ${intro && poke[0] === 'hidden' ? 'opacity-0' : ''} ${shown.fainted[0] ? 'translate-x-[110%] opacity-0' : ''}`} data-fx-hud>
           <button type="button" className="block w-full cursor-pointer text-left" onClick={() => setInspect(0)} aria-label={t('Ver detalhes do seu Pokémon')} data-testid="inspect-me">
