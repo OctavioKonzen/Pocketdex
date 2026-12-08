@@ -1112,7 +1112,7 @@ function VsSplash({ me, coach, vs, myName, foeMon = null, onSkip }) {
   )
 }
 
-function SingleBattle({ battle, foeName, foeTrainer = null, hit, onExit, onAgain, onRematch = null, onFinish, online = null, music = null, endNote = '', next = null, wild = false, vs = null, keepMine = false, taunt = [] }) {
+function SingleBattle({ battle, foeName, foeTrainer = null, hit, onExit, onAgain, onRematch = null, onFinish, online = null, music = null, endNote = '', next = null, wild = false, vs = null, keepMine = false, taunt = [], fromBall = false }) {
   const byId = usePokemonIndex()
   // Os treinadores: o seu (de costas, lançando a Poké Ball) e o do adversário.
   const myTrainer = useMyTrainer()
@@ -1997,7 +1997,8 @@ waiting && !locked && (menu === 'fight' || menu === 'rotate') ? <MenuButton onCl
   return (
     <BattleWithLog log={log} summary={!busy && battle.winner != null ? <BattleSummary battle={battle} stats={stats.current} turns={turnNo.current - 1} kos={kos.current} /> : null}>
     <MoveInfo info={moveInfo} onClose={() => setMoveInfo(null)} />
-    <div className="screen-fade max-w-3xl select-none max-lg:mx-auto">
+    {/* Vindo da Poké Ball, ela já revela a batalha: sem outro efeito por cima. */}
+    <div className={`${fromBall ? '' : 'screen-fade '}max-w-3xl select-none max-lg:mx-auto`}>
       {/* Campo */}
       <div
         ref={field}
@@ -3150,7 +3151,7 @@ export default function TurnBattlePage() {
         if (!f.run || f.run.floor !== run.floor) return
         saveFactory({ ...f, run: { ...f.run, battle: { floor: f.run.floor, actions: [...battle.actions] } } })
       }
-      setGame((g) => ({ battle, ...factoryFoe(run), key: (g?.key ?? 0) + 1 }))
+      setGame((g) => ({ battle, ...factoryFoe(run), key: (g?.key ?? 0) + 1, fromBall: zoom }))
       if (zoom) {
         setBall('open')
         setTimeout(() => setBall(null), BALL_ZOOM_MS)
@@ -3313,6 +3314,7 @@ export default function TurnBattlePage() {
           foeName={game.foeName}
           foeTrainer={game.foeTrainer}
           hit={hit}
+          fromBall={Boolean(game.fromBall)}
           onExit={() => setGame(null)}
           onAgain={['league', 'tower', 'factory', 'weekly'].includes(challenge?.kind) ? null : () => again()}
           onRematch={['league', 'tower', 'factory'].includes(challenge?.kind) || game.battle.seed == null ? null : () => again(true)}

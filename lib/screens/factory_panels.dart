@@ -40,6 +40,7 @@ import '../services/user_data.dart';
 import '../utils/pokemon_colors.dart';
 import '../utils/site_ui.dart';
 import '../widgets/battle_scene.dart';
+import '../widgets/fade_through.dart';
 import '../widgets/bw_bag.dart';
 import '../widgets/bw_party.dart';
 import '../widgets/port_party.dart';
@@ -4393,12 +4394,11 @@ class _FactoryScreenState extends State<FactoryScreen> {
                 // Os tamanhos vêm da largura (a altura de 16:9), com um mínimo para dar para ler num celular.
                 final m = _portMetrics(w, h);
                 return Stack(children: [
-                  // Sem corte seco: a tela do lugar troca com um fade (mapa, loja, resultado...).
+                  // Sem corte seco: a tela do lugar troca (mapa, loja, resultado...) com a de antes saindo antes da nova entrar.
                   Positioned.fill(
                     child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 350),
-                      switchInCurve: Curves.easeOut,
-                      switchOutCurve: Curves.easeIn,
+                      duration: fadeThroughDuration,
+                      transitionBuilder: fadeThrough,
                       layoutBuilder: (current, previous) => Stack(fit: StackFit.expand, children: [...previous, ?current]),
                       child: field,
                     ),

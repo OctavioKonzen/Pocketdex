@@ -141,10 +141,15 @@ class _PokeballBackgroundState extends State<PokeballBackground> with SingleTick
   }
 }
 
-/// Transição de tela que já traz o fundo: cada tela tem o próprio fundo (as
-/// telas ficam transparentes) e a animação de troca continua a do Android.
+/// Transição de tela que já traz o fundo: cada tela tem o próprio fundo (as telas ficam transparentes).
+/// Abrindo uma tela, o fundo fica parado (é o mesmo, no mesmo relógio) e só o conteúdo aparece num fade
+/// curto, sem zoom (antes o fundo crescia junto e a Pokébola pulava). Voltando, a tela de cima some por
+/// cima da de baixo. Igual ao site (.page-in).
 class PokeballPageTransitions extends PageTransitionsBuilder {
   const PokeballPageTransitions();
+
+  @override
+  Duration get transitionDuration => const Duration(milliseconds: 260);
 
   @override
   Widget buildTransitions<T>(
@@ -154,5 +159,22 @@ class PokeballPageTransitions extends PageTransitionsBuilder {
     Animation<double> secondaryAnimation,
     Widget child,
   ) =>
-      const ZoomPageTransitionsBuilder().buildTransitions(route, context, animation, secondaryAnimation, PokeballBackground(child: child));
+      _PageFade(animation: animation, child: child);
+}
+
+class _PageFade extends StatelessWidget {
+  final Animation<double> animation;
+  final Widget child;
+  const _PageFade({required this.animation, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final content = FadeTransition(opacity: CurvedAnimation(parent: animation, curve: const Interval(0.25, 1, curve: Curves.easeOut)), child: child);
+    return AnimatedBuilder(
+      animation: animation,
+      child: PokeballBackground(child: content),
+      // Abrindo (e parada): o fundo inteiro na hora. Voltando: a tela toda some junto.
+      builder: (context, page) => Opacity(opacity: animation.status == AnimationStatus.reverse ? animation.value : 1, child: page),
+    );
+  }
 }

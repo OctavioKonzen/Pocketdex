@@ -28,6 +28,7 @@ import '../services/league.dart';
 import '../services/team_battle.dart';
 import '../models/move.dart';
 import '../services/local_database.dart';
+import '../widgets/fade_through.dart';
 import '../widgets/type_chip.dart';
 import '../services/move_anim.dart';
 import '../services/turn_battle.dart';
@@ -647,16 +648,12 @@ class _TurnBattleScreenState extends State<TurnBattleScreen> {
         bottom: false,
         child: ReadableWidth(
         maxWidth: lying ? double.infinity : 760,
-        // A troca entre a tela da corrida e a batalha: um fade curto (sem pulo seco).
+        // A troca entre a tela da corrida e a batalha: a de antes some e a nova aparece (fadeThrough).
+        // Vindo da Poké Ball, a troca é na hora (a bola já cobre a tela e revela a batalha).
         child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 450),
-          switchInCurve: Curves.easeOutCubic,
-          switchOutCurve: Curves.easeInCubic,
-          // Sem corte seco: a tela que sai some e a que entra aparece crescendo de leve.
-          transitionBuilder: (child, animation) => FadeTransition(
-            opacity: animation,
-            child: ScaleTransition(scale: Tween(begin: 0.96, end: 1.0).animate(animation), child: child),
-          ),
+          duration: _ball != null ? Duration.zero : fadeThroughDuration,
+          transitionBuilder: fadeThrough,
+          layoutBuilder: fadeThroughLayout,
           child: KeyedSubtree(
             key: ValueKey(_factoryScreen ? 'factory-$_key' : battle != null && _hit != null ? 'battle-$_key' : 'setup'),
             child: _factoryScreen
