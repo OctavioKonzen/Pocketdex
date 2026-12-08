@@ -86,6 +86,10 @@ class BattleTeam {
 String battleMonName(Map<String, dynamic> row) => I18n.pokemonName((row['name'] as String).split('-').first.capitalise());
 
 class TurnBattleScreen extends StatefulWidget {
+  /// Nos testes a passagem Poké Ball fica desligada; este liga para conferir que a batalha não é remontada.
+  @visibleForTesting
+  static bool ballZoomInTests = false;
+
   /// Vindo do Draft: começa direto com esses times.
   final List<Member>? mine, theirs;
   final String foeName;
@@ -386,12 +390,17 @@ class _TurnBattleScreenState extends State<TurnBattleScreen> {
   Timer? _ballEnd;
 
   /// A Poké Ball por cima da tela toda durante a passagem. Igual ao site (BallZoom).
-  Widget _withBall(Widget child) => _ball == null ? child : Stack(children: [child, Positioned.fill(child: IgnorePointer(child: _BallZoom(key: ValueKey('ball-$_ball'), phase: _ball!)))]);
+  /// A tela fica sempre no mesmo lugar da árvore (com ou sem a bola): se ela fosse remontada, a batalha
+  /// começaria de novo por baixo (start() duas vezes) e quebraria no meio da luta.
+  Widget _withBall(Widget child) => Stack(children: [
+        child,
+        if (_ball != null) Positioned.fill(child: IgnorePointer(child: _BallZoom(key: ValueKey('ball-$_ball'), phase: _ball!))),
+      ]);
 
   /// Battle Factory: a batalha do andar atual da corrida.
   Future<void> _factoryFloor(Json run) async {
     // A Poké Ball fecha a tela enquanto a batalha é montada (nos testes, sem ela).
-    final zoom = AppSettings.instance.battleAnims && !Platform.environment.containsKey('FLUTTER_TEST');
+    final zoom = AppSettings.instance.battleAnims && (TurnBattleScreen.ballZoomInTests || !Platform.environment.containsKey('FLUTTER_TEST'));
     _ballEnd?.cancel();
     setState(() {
       _busy = true;
@@ -2031,11 +2040,14 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
             out = ColorFiltered(colorFilter: ColorFilter.mode(_fxColor(look.tint!).withValues(alpha: look.tintA.clamp(0.0, 1.0)), BlendMode.srcATop), child: out);
           }
           if (look.white) out = ColorFiltered(colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn), child: out);
-          // Desmaio: afunda no chão, cortado na linha dos pés.
-          if (look.sink > 0) {
-            final sink = look.sink;
-            out = ClipRect(child: LayoutBuilder(builder: (context, c) => Transform.translate(offset: Offset(0, sink * (c.maxHeight.isFinite ? c.maxHeight : 96)), child: out)));
-          }
+          // Desmaio: afunda no chão, cortado na linha dos pés. Sempre na mesma árvore (só corta quando afunda),
+          // para o sprite não ser remontado no meio do golpe.
+          final sink = look.sink;
+          final sunk = out;
+          out = ClipRect(
+            clipBehavior: sink > 0 ? Clip.hardEdge : Clip.none,
+            child: LayoutBuilder(builder: (context, c) => Transform.translate(offset: Offset(0, sink * (c.maxHeight.isFinite ? c.maxHeight : 96)), child: sunk)),
+          );
           return Opacity(
             opacity: look.hidden ? 0 : look.alpha.clamp(0.0, 1.0),
             child: Transform.translate(
