@@ -529,7 +529,18 @@ class MapAmbience extends StatefulWidget {
       if (const ['town-industrial', 'volcano', 'town-volcano'].contains(scene)) 'smoke',
       if (const ['snow', 'town-snow', 'acuity'].contains(scene)) 'snow',
       if (night && const ['grass', 'forest', 'flowers', 'swamp', 'lakeside', 'town-village', 'town-forest', 'park'].contains(scene)) 'fireflies',
+      // O ginásio (e a sala da Elite) do tipo: brasas no de fogo, faíscas no elétrico, bolhas no de água... Igual ao site.
+      if (gymKind(scene) case final k?) k,
     ];
+  }
+
+  /// O que se mexe no ginásio de cada tipo. Igual ao site (GYM_AMBIENCE).
+  static const gymKinds = {'fire': 'embers', 'electric': 'sparks', 'water': 'bubbles', 'ice': 'snow', 'grass': 'leaves', 'ghost': 'wisps'};
+
+  /// O efeito do ginásio (ou da sala da Elite) desse cenário, se tiver.
+  static String? gymKind(String scene) {
+    final m = RegExp(r'^(gym|elite)-(\w+)$').firstMatch(scene);
+    return m == null ? null : gymKinds[m.group(2)];
   }
 
   @override
@@ -660,6 +671,61 @@ class _AmbiencePainter extends CustomPainter {
           for (var i = 0; i < 30; i++) {
             final k = (t * 1.6 + _r(i + 500)) % 1;
             canvas.drawCircle(Offset((_r(i + 520) + sin(k * 6 + i) * 0.02 + 1) % 1 * w, k * h), w * (0.0025 + 0.002 * _r(i + 540)), flake);
+          }
+        case 'embers':
+          // Brasas subindo do chão, cada vez mais vermelhas e apagando.
+          for (var i = 0; i < 14; i++) {
+            final k = (t * 3 + _r(i + 600)) % 1;
+            final o = Offset((_r(i + 620) + sin(k * 5 + i) * 0.02) * w, h * (0.95 - 0.8 * k));
+            canvas.drawCircle(o, w * 0.01 * (1 - k * 0.5), Paint()..color = Color.fromRGBO(255, 120, 40, 0.22 * (1 - k)));
+            canvas.drawCircle(o, w * 0.004 * (1 - k * 0.5), Paint()..color = Color.fromRGBO(255, (200 - 140 * k).round(), 60, 0.9 * (1 - k)));
+          }
+        case 'sparks':
+          // Faíscas piscando e, de vez em quando, um raio com o clarão.
+          for (var i = 0; i < 8; i++) {
+            final a = sin(t * 90 + i * 1.7);
+            if (a < 0.6) continue;
+            final x = _r(i + 700) * w, y = h * (0.3 + 0.5 * _r(i + 720)), d = w * 0.012;
+            canvas.drawPath(
+                Path()
+                  ..moveTo(x - d, y - d)
+                  ..lineTo(x, y - d * 0.2)
+                  ..lineTo(x - d * 0.3, y + d * 0.2)
+                  ..lineTo(x + d, y + d),
+                Paint()
+                  ..style = PaintingStyle.stroke
+                  ..strokeWidth = max(1.0, w * 0.003)
+                  ..color = Color.fromRGBO(253, 224, 71, (a - 0.6) / 0.4));
+          }
+          if ((t * 6) % 1 < 0.04) {
+            canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0x24FFFFD2));
+            final bx = _r((t * 6).floor() + 740) * w;
+            final bolt = Path()..moveTo(bx, 0);
+            for (var s = 1; s <= 5; s++) {
+              bolt.lineTo(bx + (s.isOdd ? 1 : -1) * w * 0.025, h * 0.12 * s);
+            }
+            canvas.drawPath(bolt, Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = max(2.0, w * 0.005)
+              ..color = const Color(0xE6FFFFDC));
+          }
+        case 'bubbles':
+          // Bolhas subindo e balançando.
+          for (var i = 0; i < 14; i++) {
+            final k = (t * 2.5 + _r(i + 800)) % 1;
+            canvas.drawCircle(Offset((_r(i + 820) + sin(k * 8 + i) * 0.015) * w, h * (1 - k)), w * (0.004 + 0.004 * _r(i + 840)), Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = max(1.0, w * 0.0015)
+              ..color = Color.fromRGBO(255, 255, 255, 0.6 * (1 - k * 0.5)));
+          }
+        case 'wisps':
+          // Chamas-fantasma roxas flutuando e sumindo.
+          for (var i = 0; i < 6; i++) {
+            final k = (t * 1.5 + _r(i + 900)) % 1;
+            final a = sin(k * pi);
+            final o = Offset((_r(i + 920) + sin(k * 3 + i) * 0.05) * w, h * (0.8 - 0.5 * k));
+            canvas.drawCircle(o, w * 0.012, Paint()..color = Color.fromRGBO(167, 139, 250, 0.35 * a));
+            canvas.drawCircle(o, w * 0.005, Paint()..color = Color.fromRGBO(237, 233, 254, 0.8 * a));
           }
         case 'fireflies':
           for (var i = 0; i < 10; i++) {

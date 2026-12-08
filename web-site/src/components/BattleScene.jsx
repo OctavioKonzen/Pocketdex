@@ -320,8 +320,12 @@ export function ambienceKinds(scene, hour = new Date().getHours(), season = null
     ...(has(['town-industrial', 'volcano', 'town-volcano']) ? ['smoke'] : []),
     ...(has(['snow', 'town-snow', 'acuity']) ? ['snow'] : []),
     ...(night && has(['grass', 'forest', 'flowers', 'swamp', 'lakeside', 'town-village', 'town-forest', 'park']) ? ['fireflies'] : []),
+    // O ginásio (e a sala da Elite) do tipo: brasas no de fogo, faíscas no elétrico, bolhas no de água... Igual ao app.
+    ...(GYM_AMBIENCE[String(scene ?? '').replace(/^(gym|elite)-/, '')] && /^(gym|elite)-/.test(scene ?? '') ? [GYM_AMBIENCE[String(scene).replace(/^(gym|elite)-/, '')]] : []),
   ]
 }
+/** O que se mexe no ginásio de cada tipo. Igual ao app (MapAmbience.gymKinds). */
+export const GYM_AMBIENCE = { fire: 'embers', electric: 'sparks', water: 'bubbles', ice: 'snow', grass: 'leaves', ghost: 'wisps' }
 
 // Um número de 0 a 1 que sempre dá o mesmo para i. Igual ao app.
 const rnd = (i) => {
@@ -426,6 +430,60 @@ export function paintAmbience(g, kinds, t, w, h) {
       for (let i = 0; i < 30; i++) {
         const k = (t * 1.6 + rnd(i + 500)) % 1
         circle(((rnd(i + 520) + Math.sin(k * 6 + i) * 0.02 + 1) % 1) * w, k * h, w * (0.0025 + 0.002 * rnd(i + 540)), 'rgba(255,255,255,0.85)')
+      }
+    } else if (kind === 'embers') {
+      // Brasas subindo do chão, cada vez mais vermelhas e apagando.
+      for (let i = 0; i < 14; i++) {
+        const k = (t * 3 + rnd(i + 600)) % 1
+        const x = (rnd(i + 620) + Math.sin(k * 5 + i) * 0.02) * w
+        const y = h * (0.95 - 0.8 * k)
+        circle(x, y, w * 0.01 * (1 - k * 0.5), `rgba(255,120,40,${(0.22 * (1 - k)).toFixed(3)})`)
+        circle(x, y, w * 0.004 * (1 - k * 0.5), `rgba(255,${Math.round(200 - 140 * k)},60,${(0.9 * (1 - k)).toFixed(3)})`)
+      }
+    } else if (kind === 'sparks') {
+      // Faíscas piscando e, de vez em quando, um raio com o clarão.
+      g.lineWidth = Math.max(1, w * 0.003)
+      for (let i = 0; i < 8; i++) {
+        const a = Math.sin(t * 90 + i * 1.7)
+        if (a < 0.6) continue
+        const x = rnd(i + 700) * w, y = h * (0.3 + 0.5 * rnd(i + 720)), d = w * 0.012
+        g.strokeStyle = `rgba(253,224,71,${((a - 0.6) / 0.4).toFixed(3)})`
+        g.beginPath()
+        g.moveTo(x - d, y - d)
+        g.lineTo(x, y - d * 0.2)
+        g.lineTo(x - d * 0.3, y + d * 0.2)
+        g.lineTo(x + d, y + d)
+        g.stroke()
+      }
+      if ((t * 6) % 1 < 0.04) {
+        g.fillStyle = 'rgba(255,255,210,0.14)'
+        g.fillRect(0, 0, w, h)
+        const bx = rnd(Math.floor(t * 6) + 740) * w
+        g.strokeStyle = 'rgba(255,255,220,0.9)'
+        g.lineWidth = Math.max(2, w * 0.005)
+        g.beginPath()
+        g.moveTo(bx, 0)
+        for (let s = 1; s <= 5; s++) g.lineTo(bx + (s % 2 ? 1 : -1) * w * 0.025, h * 0.12 * s)
+        g.stroke()
+      }
+    } else if (kind === 'bubbles') {
+      // Bolhas subindo e balançando.
+      g.lineWidth = Math.max(1, w * 0.0015)
+      for (let i = 0; i < 14; i++) {
+        const k = (t * 2.5 + rnd(i + 800)) % 1
+        g.strokeStyle = `rgba(255,255,255,${(0.6 * (1 - k * 0.5)).toFixed(3)})`
+        g.beginPath()
+        g.arc((rnd(i + 820) + Math.sin(k * 8 + i) * 0.015) * w, h * (1 - k), w * (0.004 + 0.004 * rnd(i + 840)), 0, Math.PI * 2)
+        g.stroke()
+      }
+    } else if (kind === 'wisps') {
+      // Chamas-fantasma roxas flutuando e sumindo.
+      for (let i = 0; i < 6; i++) {
+        const k = (t * 1.5 + rnd(i + 900)) % 1
+        const a = Math.sin(k * Math.PI)
+        const x = (rnd(i + 920) + Math.sin(k * 3 + i) * 0.05) * w, y = h * (0.8 - 0.5 * k)
+        circle(x, y, w * 0.012, `rgba(167,139,250,${(0.35 * a).toFixed(3)})`)
+        circle(x, y, w * 0.005, `rgba(237,233,254,${(0.8 * a).toFixed(3)})`)
       }
     } else if (kind === 'fireflies') {
       for (let i = 0; i < 10; i++) {

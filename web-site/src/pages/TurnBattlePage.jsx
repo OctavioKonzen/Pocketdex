@@ -36,7 +36,7 @@ import Sprite, { pixelRatio } from '../components/Sprite'
 import BwBag from '../components/BwBag'
 import BwParty from '../components/BwParty'
 import BwSummary, { summaryOf } from '../components/BwSummary'
-import { BattleBackground, battleScale, battleScene, farPerson, foeBottom, nearPerson, PlatformBase, sceneOfBoss, shadowAlpha } from '../components/BattleScene'
+import { BattleBackground, battleScale, battleScene, farPerson, foeBottom, GYM_AMBIENCE, MapAmbience, nearPerson, PlatformBase, sceneOfBoss, shadowAlpha } from '../components/BattleScene'
 import { TrainerBack, TrainerSprite } from '../components/Trainer'
 import { genericTrainer, isPairTrainer, pairTrainer, randomTrainer, trainerPersona, useMyTrainer, useTrainers } from '../lib/trainers'
 import { battleRecord } from '../lib/battleLog'
@@ -2074,6 +2074,8 @@ waiting && !locked && (menu === 'fight' || menu === 'rotate') ? <MenuButton onCl
         <div ref={idleCam} className="absolute inset-0" style={{ transformOrigin: '50% 60%' }} data-testid="idle-cam">
         <div ref={world} className="absolute inset-0 origin-top-left" data-testid="battle-world">
         <BattleBackground weather={shown.weather} scene={scene} layout="bw" bleed />
+        {/* No ginásio (e na sala da Elite) do tipo: brasas, faíscas, bolhas... Igual ao app. */}
+        {/^(gym|elite)-/.test(scene ?? '') && GYM_AMBIENCE[scene.replace(/^(gym|elite)-/, '')] && canPlayFx() && <MapAmbience scene={scene} />}
         {/* Clima, terreno e efeito do lugar fazem parte do cenário: atrás dos Pokémon e das caixas. */}
         <WeatherFx weather={shown.weather} terrain={shown.terrain} place={shown.place} />
         {/* Como no port de Black & White: o adversário no meio-direita, no tamanho do sprite dele; o seu de costas à esquerda,

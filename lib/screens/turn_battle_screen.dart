@@ -2973,6 +2973,8 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
                           child: SceneBleed(key: ValueKey(_weather), child: BattleBackdrop(scene: scene, weather: _weather)),
                         ),
                       ),
+                      // No ginásio (e na sala da Elite) do tipo: brasas, faíscas, bolhas... Igual ao site.
+                      if (MapAmbience.gymKind(scene) != null && AppSettings.instance.battleAnims) Positioned.fill(child: IgnorePointer(child: MapAmbience(scene: scene))),
                       // Clima, terreno e efeito do lugar fazem parte do cenário: atrás dos Pokémon e das caixas.
                       Positioned.fill(child: _WeatherFx(_weather, terrain: _terrain, place: _place)),
                       // O clima e o terreno com os turnos que faltam (como no registro), no alto do campo. Igual ao site.
