@@ -1493,6 +1493,11 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
   /// O impacto do golpe (onde, a cor do tipo, contador) e a cor do último golpe que acertou.
   (Point<double>, Color, int)? _impact;
   int _impactKey = 0;
+
+  /// O corte do golpe crítico e os números de dano (onde o último golpe acertou). Igual ao site.
+  (Point<double>, int)? _critCut;
+  final List<(Point<double>, int, int)> _pops = [];
+  Point<double>? _lastAt;
   Color? _lastHit;
 
   /// O brilho de quem é shiny ao entrar (lado, contador).
@@ -2190,7 +2195,10 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
         case 'text':
           // Golpe crítico: o clarão e a tela tremendo.
           if (e.key == 'crit') {
-            setState(() => _flash++);
+            setState(() {
+              _flash++;
+              if (AppSettings.instance.battleAnims) _critCut = (_lastAt ?? const Point(70.0, 38.0), ++_impactKey);
+            });
             _shake.forward(from: 0);
             UiFeedback.buzz();
           }
@@ -2251,6 +2259,17 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
             _skip = null;
           }
         case 'hp':
+          // O número do dano (ou da cura, em verde) subindo do Pokémon.
+          final was = _hp[e.side][_active[e.side]];
+          _lastAt = _centerOf(e.side);
+          if (was != e.value && AppSettings.instance.battleAnims) {
+            final pop = (_lastAt!, e.value - was, ++_impactKey);
+            setState(() {
+              if (_pops.length > 3) _pops.removeAt(0);
+              _pops.add(pop);
+            });
+            _wait(1000).then((_) => mounted ? setState(() => _pops.remove(pop)) : null);
+          }
           _noteHp(e.side, _active[e.side], e.value);
           _sprites[e.side].currentState?.hurt();
           // O impacto do golpe na cor do tipo, bem onde ele acerta (só quando perde HP depois de um ataque). Igual ao site.
@@ -2383,8 +2402,10 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
           for (var k = 0; k < e.value; k++) {
             await _wait(250);
             if (!mounted) return;
-            setState(() => _ball[1] = crit ? 'critshake' : 'shake');
-            await _wait(520);
+            // O 3º balanço é o mais tenso: mais forte e mais lento (como nos jogos). Igual ao site.
+            final tense = !crit && k == 2;
+            setState(() => _ball[1] = crit ? 'critshake' : tense ? 'shake3' : 'shake');
+            await _wait(tense ? 680 : 520);
             if (!mounted) return;
             setState(() => _ball[1] = crit ? 'crit' : 'still');
           }
@@ -3163,6 +3184,22 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
                           child: _Impact(color: _impact!.$2),
                         ),
                       if (_flash > 0) _Flash(key: ValueKey(('flash', _flash))),
+                      if (_critCut != null)
+                        Positioned(
+                          key: ValueKey(('crit-cut', _critCut!.$2)),
+                          left: _critCut!.$1.x / 100 * w - w * 0.17,
+                          top: _critCut!.$1.y / 100 * h - w * 0.17,
+                          width: w * 0.34,
+                          height: w * 0.34,
+                          child: const IgnorePointer(child: _CritCut()),
+                        ),
+                      for (final p in _pops)
+                        Positioned(
+                          key: ValueKey(('dmg-pop', p.$3)),
+                          left: p.$1.x / 100 * w,
+                          top: p.$1.y / 100 * h,
+                          child: IgnorePointer(child: _DmgPop(value: p.$2, w: w)),
+                        ),
                       // A mensagem dentro da tela, embaixo, como nos jogos (tocar passa o texto).
                       Positioned(
                         left: w * 0.0125,
@@ -4024,6 +4061,7 @@ class _WeatherPainter extends CustomPainter {
     final w = size.width, h = size.height;
     _terrain(canvas, size);
     _place(canvas, size);
+    paintWeatherGround(canvas, weather, t, w, h);
     if (weather == 'wind') {
       // Ventos fortes (Delta Stream): riscos brancos passando de lado.
       final paint = Paint()
@@ -4187,6 +4225,173 @@ class _GroundGlowState extends State<_GroundGlow> with SingleTickerProviderState
       );
 }
 
+/// Um número de 0 a 1 que parece sorteado, sempre o mesmo para (i, n). Igual ao site (groundHash).
+double groundHash(num i, num n) {
+  final v = sin(i * 12.9898 + n * 78.233) * 43758.5453;
+  return v - v.floorToDouble();
+}
+
+/// O clima no chão da batalha: os respingos da chuva nas poças, a poeira baixa da areia e o granizo
+/// quicando, no tempo [t] (segundos). A mesma conta do site (paintWeatherGround em lib/weatherGround.js).
+void paintWeatherGround(Canvas canvas, String weather, double t, double w, double h) {
+  final s = w / 480;
+  if (weather == 'rain') {
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = max(1.0, 1.5 * s);
+    for (var i = 0; i < 12; i++) {
+      final cycle = 1.1 + (i % 3) * 0.2;
+      final k = t / cycle + i * 0.37;
+      final n = k.floor();
+      final p = k - n;
+      final x = groundHash(i, n) * w;
+      final y = (0.6 + 0.36 * groundHash(i + 50, n)) * h;
+      final rx = (4 + p * 18) * s;
+      paint.color = Colors.white.withValues(alpha: (1 - p) * 0.55);
+      canvas.drawOval(Rect.fromCenter(center: Offset(x, y), width: rx * 2, height: rx * 0.6), paint);
+    }
+  } else if (weather == 'sand') {
+    for (var i = 0; i < 7; i++) {
+      final x = (((i * 0.31 - t * 0.22) % 1) + 1) % 1 * w * 1.4 - w * 0.2;
+      final y = (0.66 + (i % 3) * 0.1) * h;
+      canvas.drawOval(Rect.fromCenter(center: Offset(x, y), width: 140 * s, height: 18 * s), Paint()..color = const Color(0xFFD6B478).withValues(alpha: 0.16 + (i % 2) * 0.06));
+    }
+  } else if (weather == 'hail') {
+    final size = max(3.0, 4.5 * s);
+    for (var i = 0; i < 9; i++) {
+      final k = t / 0.9 + i * 0.29;
+      final n = k.floor();
+      final p = k - n;
+      final x0 = groundHash(i + 7, n) * w;
+      final gy = (0.6 + 0.35 * groundHash(i + 90, n)) * h;
+      final bounce = p < 0.5 ? sin(p / 0.5 * pi) * 14 * s : sin((p - 0.5) / 0.5 * pi) * 6 * s;
+      final x = x0 + p * 10 * s;
+      canvas.drawRect(Rect.fromLTWH(x.roundToDouble(), (gy - bounce - size).roundToDouble(), size, size), Paint()..color = const Color(0xFFF0F9FF).withValues(alpha: 1 - p * 0.8));
+      if (p < 0.15) {
+        canvas.drawRect(Rect.fromLTWH((x0 - 3 * s).roundToDouble(), gy.roundToDouble(), (6 * s + size).roundToDouble(), max(1.0, s.roundToDouble())), Paint()..color = Colors.white.withValues(alpha: 0.6 * (1 - p / 0.15)));
+      }
+    }
+  }
+}
+
+/// Toca [builder] (t de 0 a 1) quando [value] sobe; parado, t = 1. A barra de EXP brilhando e o nível pulando.
+class _OnRise extends StatefulWidget {
+  const _OnRise({required this.value, required this.ms, required this.builder});
+  final double value;
+  final int ms;
+  final Widget Function(double t) builder;
+
+  @override
+  State<_OnRise> createState() => _OnRiseState();
+}
+
+class _OnRiseState extends State<_OnRise> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: Duration(milliseconds: widget.ms), value: 1);
+
+  @override
+  void didUpdateWidget(_OnRise old) {
+    super.didUpdateWidget(old);
+    if (widget.value > old.value && AppSettings.instance.battleAnims) _c.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(animation: _c, builder: (context, _) => widget.builder(_c.value));
+}
+
+/// Golpe crítico: o corte branco em diagonal onde o golpe acertou. Igual ao site (.crit-cut).
+class _CritCut extends StatelessWidget {
+  const _CritCut();
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: 1),
+        duration: const Duration(milliseconds: 380),
+        builder: (context, t, _) => CustomPaint(painter: _CritCutPainter(t), size: Size.infinite),
+      );
+}
+
+class _CritCutPainter extends CustomPainter {
+  const _CritCutPainter(this.t);
+  final double t;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final len = size.width;
+    final grow = (t / 0.4).clamp(0.0, 1.0);
+    final fade = t < 0.4 ? 1.0 : 1 - (t - 0.4) / 0.6;
+    final thick = size.width * 0.12 * (t < 0.4 ? 1 : 0.1 + 0.9 * fade);
+    canvas.save();
+    canvas.translate(size.width / 2, size.height / 2);
+    canvas.rotate(-28 * pi / 180);
+    final rect = Rect.fromLTWH(-len / 2, -thick / 2, len * grow, thick);
+    canvas.drawRect(rect.inflate(thick * 0.4), Paint()..color = const Color(0xFFFDE68A).withValues(alpha: 0.5 * fade)..maskFilter = MaskFilter.blur(BlurStyle.normal, thick * 0.6));
+    canvas.drawRect(rect, Paint()..color = Colors.white.withValues(alpha: fade.clamp(0.0, 1.0)));
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_CritCutPainter old) => old.t != t;
+}
+
+/// O número do dano subindo do Pokémon (em verde quando cura). Igual ao site (.dmg-pop).
+class _DmgPop extends StatelessWidget {
+  const _DmgPop({required this.value, required this.w});
+  final int value;
+  final double w;
+
+  @override
+  Widget build(BuildContext context) {
+    final out = w * 0.003;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 1000),
+      builder: (context, t, _) {
+        final rise = t < 0.15 ? t / 0.15 * 0.4 : 0.4 + (t - 0.15) / 0.85 * 1.1;
+        final opacity = t < 0.15 ? t / 0.15 : t > 0.7 ? (1 - (t - 0.7) / 0.3) : 1.0;
+        final scale = t < 0.15 ? 0.6 + t / 0.15 * 0.6 : 1.2 - (t - 0.15).clamp(0.0, 0.2);
+        return FractionalTranslation(
+          translation: Offset(-0.5, -0.5 - rise),
+          child: Opacity(
+            opacity: opacity.clamp(0.0, 1.0),
+            child: Transform.scale(
+              scale: scale,
+              child: m.Text(value > 0 ? '+$value' : '$value',
+                  style: TextStyle(fontFamily: 'PixelifySans', fontSize: (w * 0.034).clamp(12.0, 22.0), fontWeight: FontWeight.w900, color: value > 0 ? const Color(0xFF4ADE80) : Colors.white, shadows: [
+                    for (final o in [Offset(out, 0), Offset(-out, 0), Offset(0, out), Offset(0, -out)]) Shadow(color: const Color(0xFF111111), offset: o),
+                  ])),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Uma estrelinha amarela (a captura).
+class _StarPainter extends CustomPainter {
+  const _StarPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const pts = [(0.5, 0.0), (0.61, 0.38), (1.0, 0.38), (0.69, 0.6), (0.8, 1.0), (0.5, 0.76), (0.2, 1.0), (0.31, 0.6), (0.0, 0.38), (0.39, 0.38)];
+    final path = Path()..moveTo(pts[0].$1 * size.width, pts[0].$2 * size.height);
+    for (final (x, y) in pts.skip(1)) {
+      path.lineTo(x * size.width, y * size.height);
+    }
+    path.close();
+    canvas.drawPath(path, Paint()..color = const Color(0xFFFDE047));
+  }
+
+  @override
+  bool shouldRepaint(_StarPainter old) => false;
+}
+
 class _PortHp extends StatelessWidget {
   const _PortHp({required this.mon, required this.hp, required this.w, this.status, this.dmax = false, this.mine = false, this.exp});
   final BattleMon mon;
@@ -4265,10 +4470,24 @@ class _PortHp extends StatelessWidget {
               if (dmax) tag('DMAX', const Color(0xFFE11D48)),
               if (status != null && status!.isNotEmpty) tag(status!.toUpperCase(), const Color(0xFF6B7280)),
               const Spacer(),
-              m.Text.rich(TextSpan(children: [
-                TextSpan(text: 'Lv', style: label.copyWith(color: const Color(0xFFFCD34D))),
-                TextSpan(text: '${mon.level}', style: font.copyWith(fontSize: w * 0.021, fontWeight: FontWeight.w700)),
-              ])),
+              // O nível pisca amarelo e pula quando sobe (como no Black & White). Igual ao site (.lv-up).
+              _OnRise(
+                value: mon.level.toDouble(),
+                ms: 900,
+                builder: (t) {
+                  final lv = m.Text.rich(TextSpan(children: [
+                    TextSpan(text: 'Lv', style: label.copyWith(color: const Color(0xFFFCD34D))),
+                    TextSpan(text: '${mon.level}', style: font.copyWith(fontSize: w * 0.021, fontWeight: FontWeight.w700)),
+                  ]));
+                  if (t >= 1) return lv;
+                  final k = sin(t * pi * 2).abs();
+                  return Transform.scale(
+                    key: const ValueKey('lv-up'),
+                    scale: 1 + 0.3 * k,
+                    child: ColorFiltered(colorFilter: ColorFilter.mode(const Color(0xFFFDE047).withValues(alpha: 0.85 * k), BlendMode.srcATop), child: lv),
+                  );
+                },
+              ),
             ]),
             SizedBox(height: w * 0.0035),
             Row(children: [
@@ -4288,7 +4507,31 @@ class _PortHp extends StatelessWidget {
               Row(children: [
                 m.Text('EXP', style: label.copyWith(color: const Color(0xFF38BDF8))),
                 SizedBox(width: w * 0.005),
-                Expanded(child: bar((exp ?? 0).clamp(0.0, 1.0), const [Color(0xFF7DD3FC), Color(0xFF0EA5E9)], const Color(0xFFE5E7EB), w * 0.006)),
+                Expanded(
+                  child: Stack(children: [
+                    bar((exp ?? 0).clamp(0.0, 1.0), const [Color(0xFF7DD3FC), Color(0xFF0EA5E9)], const Color(0xFFE5E7EB), w * 0.006),
+                    // O brilho correndo na barra quando ela enche. Igual ao site (.exp-shine).
+                    Positioned.fill(
+                      child: ClipRect(
+                        child: _OnRise(
+                          value: exp ?? 0,
+                          ms: 900,
+                          builder: (t) => t >= 1
+                              ? const SizedBox.shrink()
+                              : FractionallySizedBox(
+                                  key: const ValueKey('exp-shine'),
+                                  alignment: Alignment.centerLeft,
+                                  widthFactor: 0.35,
+                                  child: FractionalTranslation(
+                                    translation: Offset(-1 + 3.9 * Curves.easeOut.transform(t), 0),
+                                    child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: [const Color(0x00FFFFFF), Colors.white.withValues(alpha: 0.95 * (1 - 0.8 * t)), const Color(0x00FFFFFF)]))),
+                                  ),
+                                ),
+                        ),
+                      ),
+                    ),
+                  ]),
+                ),
               ]),
             ],
           ]),
@@ -4733,8 +4976,8 @@ class _Ball extends StatelessWidget {
       return TweenAnimationBuilder<double>(
         key: ValueKey(phase),
         tween: Tween(begin: 0, end: 1),
-        duration: Duration(milliseconds: phase == 'throw' || phase == 'catch' || phase == 'shake' || phase == 'critshake' ? 520 : phase == 'open' ? 260 : phase == 'crit' ? 700 : 1),
-        curve: phase == 'throw' || phase == 'catch' ? const Cubic(.3, .7, .5, 1) : phase == 'shake' || phase == 'critshake' ? Curves.easeInOut : Curves.easeOut,
+        duration: Duration(milliseconds: phase == 'throw' || phase == 'catch' || phase == 'shake' || phase == 'critshake' ? 520 : phase == 'shake3' ? 680 : phase == 'open' ? 260 : phase == 'crit' || phase == 'caught' ? 700 : 1),
+        curve: phase == 'throw' || phase == 'catch' ? const Cubic(.3, .7, .5, 1) : phase == 'shake' || phase == 'critshake' || phase == 'shake3' ? Curves.easeInOut : Curves.easeOut,
         builder: (context, t, _) {
           // Captura crítica: a bola com brilho dourado (parada ou balançando).
           if (phase == 'crit' || phase == 'critshake') {
@@ -4760,8 +5003,8 @@ class _Ball extends StatelessWidget {
             ]);
           }
           // Battle Factory: a bola parada no chão, balançando ou fechada (capturou).
-          if (phase == 'still' || phase == 'shake' || phase == 'caught') {
-            return Stack(children: [
+          if (phase == 'still' || phase == 'shake' || phase == 'shake3' || phase == 'caught') {
+            return Stack(clipBehavior: Clip.none, children: [
               Positioned(
                 left: ground.dx,
                 top: ground.dy,
@@ -4771,11 +5014,26 @@ class _Ball extends StatelessWidget {
                   opacity: phase == 'caught' ? 0.8 : 1,
                   child: Transform.rotate(
                     alignment: Alignment.bottomCenter,
-                    angle: phase == 'shake' ? sin(t * 2 * pi) * 0.38 : 0,
+                    angle: phase == 'shake'
+                        ? sin(t * 2 * pi) * 0.38
+                        : phase == 'shake3'
+                            ? sin(t * 2.5 * pi) * 0.52 * (1 - t * 0.6)
+                            : 0,
                     child: _sprite(),
                   ),
                 ),
               ),
+              // Capturou: três estrelinhas saem da bola quando ela trava (como nos jogos). Igual ao site.
+              if (phase == 'caught' && t < 1)
+                for (final d in const [-1, 0, 1])
+                  Positioned(
+                    key: ValueKey(('catch-star', d)),
+                    left: ground.dx + size * 0.35 + d * size * 1.4 * t,
+                    top: ground.dy + size * 0.2 - size * 1.6 * t,
+                    width: size * 0.3,
+                    height: size * 0.3,
+                    child: Opacity(opacity: (1 - t).clamp(0.0, 1.0), child: Transform.rotate(angle: d * t * pi / 2, child: const CustomPaint(painter: _StarPainter()))),
+                  ),
             ]);
           }
           if (phase == 'open') {

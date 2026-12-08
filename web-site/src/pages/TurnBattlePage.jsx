@@ -30,6 +30,7 @@ import { useStore } from '../lib/store'
 import { usePrefs } from '../lib/prefs'
 import { teamMembers } from '../lib/teamBattle'
 import { fxPlan, moveAnim, SELF_KINDS } from '../lib/moveAnim'
+import { GROUND_WEATHER, paintWeatherGround } from '../lib/weatherGround'
 import { active, critChance, damageRange, fieldConditions, monDetails, lockedMove, canGimmick, canUseItem, effectLabel, forfeit, HEAL_SHARE, ITEMS, lineOf, MAX_MOVES, maxPower, moveEffect, newBattle, playTurn, replace, replayActions, shiftSwitch, fieldLines, startBattle, STAT_NAMES, switchMatchup, usableMoves, weaknesses, Z_MOVES, zPower } from '../lib/turnBattle'
 import Sprite, { pixelRatio } from '../components/Sprite'
 import BwBag from '../components/BwBag'
@@ -678,6 +679,19 @@ function PortHp({ mon, hp, mine, status, dmax, hpTestId, exp = null }) {
     prev.current = hp
   }, [hp])
   const low = hp > 0 && pct <= 20
+  // A barra de EXP brilha quando enche e o nível pisca quando sobe (como no Black & White). Igual ao app.
+  const prevExp = useRef(exp)
+  const prevLv = useRef(mon.level)
+  const [gain, setGain] = useState(0)
+  const [lvUp, setLvUp] = useState(0)
+  useEffect(() => {
+    if (exp != null && prevExp.current != null && exp > prevExp.current && canPlayFx()) setGain((n) => n + 1)
+    prevExp.current = exp
+  }, [exp])
+  useEffect(() => {
+    if (mon.level > prevLv.current && canPlayFx()) setLvUp((n) => n + 1)
+    prevLv.current = mon.level
+  }, [mon.level])
   // Como no Black & White: o ♂/♀ do lado do nome, "Lv" pequeno, o HP numa plaquinha; na sua, os números e o EXP.
   const gender = mon.gender === 'M' ? ['♂', 'port-male'] : mon.gender === 'F' ? ['♀', 'port-female'] : null
   return (
@@ -689,14 +703,14 @@ function PortHp({ mon, hp, mine, status, dmax, hpTestId, exp = null }) {
         {mon.terastal && <span className="port-tag" style={{ background: typeColor(mon.teraType) }} data-testid="tera-badge">{`TERA ${mon.teraType}`.toUpperCase()}</span>}
         {dmax && <span className="port-tag bg-rose-600">DMAX</span>}
         {status && <span className="port-tag" style={{ background: STATUS_BADGE[status] }} data-testid="status-badge">{status.toUpperCase()}</span>}
-        <span className="port-lv"><small>Lv</small>{mon.level}</span>
+        <span key={`lv-${lvUp}`} className={`port-lv${lvUp ? ' lv-up' : ''}`} data-testid={lvUp ? 'lv-up' : undefined}><small>Lv</small>{mon.level}</span>
       </div>
       <div className="port-hp-bar" data-testid="hp-bar">
         <b>HP</b>
         <i><u className={color} style={{ width: `${pct}%` }} /></i>
       </div>
       {(mine || hpTestId) && <div className="port-hp-num" data-testid={hpTestId}>{`${hp}/ ${mon.maxHp}`}</div>}
-      {mine && <div className="port-exp"><b>EXP</b><i><u style={{ width: `${Math.round((exp ?? 0) * 100)}%` }} /></i></div>}
+      {mine && <div className="port-exp"><b>EXP</b><i><u style={{ width: `${Math.round((exp ?? 0) * 100)}%` }} />{gain > 0 && <em key={gain} className="exp-shine" data-testid="exp-shine" />}</i></div>}
     </div>
   )
 }
@@ -878,9 +892,38 @@ function FieldChip({ weather, terrain, weatherTurns, terrainTurns }) {
   )
 }
 
+/** O clima no chão: respingos na chuva, poeira baixa na areia, granizo quicando (lib/weatherGround.js). Igual ao app. */
+function WeatherGround({ weather }) {
+  const ref = useRef(null)
+  const on = GROUND_WEATHER.includes(weather) && canPlayFx()
+  useEffect(() => {
+    const canvas = ref.current
+    if (!on || !canvas) return undefined
+    const g = canvas.getContext('2d')
+    if (!g) return undefined
+    let id = 0
+    const t0 = performance.now()
+    const frame = (now) => {
+      const w = canvas.clientWidth, h = canvas.clientHeight
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w
+        canvas.height = h
+      }
+      g.clearRect(0, 0, w, h)
+      paintWeatherGround(g, weather, (now - t0) / 1000, w, h)
+      id = requestAnimationFrame(frame)
+    }
+    id = requestAnimationFrame(frame)
+    return () => cancelAnimationFrame(id)
+  }, [on, weather])
+  if (!on) return null
+  return <canvas ref={ref} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" data-testid="weather-ground" data-weather={weather} />
+}
+
 function WeatherFx({ weather, terrain = '', place = '' }) {
   return (
     <>
+    <WeatherGround weather={weather} />
     {/* Terreno: o chão muda de cor e brilha. Efeito do lugar: diamantes, pedras e cinzas caindo, névoa, frio, aura, correnteza. */}
     {terrain && <div className={`terrain-layer terrain-${terrain}`} aria-hidden="true" data-testid="terrain-fx" />}
     {/* No cenário: no chão (névoa, correnteza, areia), no céu (aurora, tempestade) ou caindo por trás dos Pokémon. */}
@@ -1030,6 +1073,8 @@ function PokeBall({ side, phase, kind = 'poke-ball' }) {
   return (
     <div className={`pokeball-${phase}-${side} pointer-events-none absolute bottom-[8%] left-1/2 w-[18%]`} data-testid={`pokeball-${side}`} aria-hidden="true">
       <img src={spriteUrl(`items/${kind}.png`)} alt="" className="pixelated block w-full" draggable={false} />
+      {/* Capturou: as estrelinhas saem da bola quando ela trava (como nos jogos). Igual ao app. */}
+      {phase === 'caught' && [-1, 0, 1].map((d) => <span key={d} className="catch-star" style={{ '--dx': d }} data-testid="catch-star" />)}
     </div>
   )
 }
@@ -1266,6 +1311,10 @@ function SingleBattle({ battle, foeName, foeTrainer = null, hit, onExit, onAgain
   const [glow, setGlow] = useState(null)
   // O impacto do golpe (na cor do tipo) e a cor do último golpe que acertou.
   const [impact, setImpact] = useState(null)
+  // O corte do golpe crítico e os números de dano (onde o último golpe acertou). Igual ao app.
+  const [critCut, setCritCut] = useState(null)
+  const [pops, setPops] = useState([])
+  const lastAt = useRef(null)
   const lastHit = useRef(null)
   // O chefe já falou ao mandar o último Pokémon (só uma vez).
   const lastWords = useRef(false)
@@ -1544,6 +1593,7 @@ function SingleBattle({ battle, foeName, foeTrainer = null, hit, onExit, onAgain
         // Golpe crítico: o clarão e a tela tremendo (igual ao app).
         if (e.key === 'crit') {
           setFlash((n) => n + 1)
+          if (canPlayFx()) setCritCut({ ...(lastAt.current ?? { x: 70, y: 38 }), n: Date.now() })
           pulse(field.current, 'battle-shake', 650)
           buzz()
         }
@@ -1587,6 +1637,14 @@ function SingleBattle({ battle, foeName, foeTrainer = null, hit, onExit, onAgain
         }
       } else if (e.t === 'hp') {
         logHp(e.side, shownRef.current.active[e.side], e.hp)
+        // O número do dano (ou da cura, em verde) subindo do Pokémon.
+        const was = shownRef.current.hp[e.side][shownRef.current.active[e.side]]
+        lastAt.current = centerOf(e.side)
+        if (was !== e.hp && canPlayFx()) {
+          const pop = { ...lastAt.current, v: e.hp - was, n: Date.now() + Math.random() }
+          setPops((list) => [...list.slice(-3), pop])
+          setTimeout(() => live.current && setPops((list) => list.filter((x) => x.n !== pop.n)), 1000)
+        }
         pulse(sprites[e.side].current, 'battle-hurt', 520)
         // O impacto do golpe na cor do tipo, bem onde ele acerta (só quando perde HP depois de um ataque).
         if (lastHit.current && e.hp < shownRef.current.hp[e.side][shownRef.current.active[e.side]]) {
@@ -1701,8 +1759,10 @@ function SingleBattle({ battle, foeName, foeTrainer = null, hit, onExit, onAgain
         }
         for (let k = 0; k < e.shakes; k++) {
           await wait(250)
-          setSide(setBall, 1, e.crit ? 'critshake' : 'shake')
-          await wait(520)
+          // O 3º balanço é o mais tenso: mais forte e mais lento (como nos jogos). Igual ao app.
+          const tense = !e.crit && k === 2
+          setSide(setBall, 1, e.crit ? 'critshake' : tense ? 'shake3' : 'shake')
+          await wait(tense ? 680 : 520)
           setSide(setBall, 1, e.crit ? 'crit' : 'still')
         }
         await wait(300)
@@ -2101,6 +2161,8 @@ waiting && !locked && (menu === 'fight' || menu === 'rotate') ? <MenuButton onCl
         {effect && <MoveFx key={effect.key} plan={effect.plan} color={effect.color} />}
         {impact && <span key={impact.n} className="move-impact pointer-events-none absolute z-20" style={{ left: `${impact.x}%`, top: `${impact.y}%`, '--c': impact.color }} data-testid="move-impact" />}
         {flash > 0 && <div key={`flash-${flash}`} className="battle-flash pointer-events-none absolute inset-0 bg-white" />}
+        {critCut && <span key={critCut.n} className="crit-cut pointer-events-none absolute z-20" style={{ left: `${critCut.x}%`, top: `${critCut.y}%` }} data-testid="crit-cut" />}
+        {pops.map((p) => <span key={p.n} className={`dmg-pop pointer-events-none absolute z-20 ${p.v > 0 ? 'dmg-pop-heal' : ''}`} style={{ left: `${p.x}%`, top: `${p.y}%` }} data-testid="dmg-pop" data-no-translate>{p.v > 0 ? `+${p.v}` : p.v}</span>)}
         <div className={`absolute z-20 right-[1.25%] bottom-[24%] w-[31.5%] transition-[opacity,translate] duration-300 ${intro && poke[0] === 'hidden' ? 'opacity-0' : ''} ${shown.fainted[0] ? 'translate-x-[110%] opacity-0' : ''}`} data-fx-hud>
           <button type="button" className="block w-full cursor-pointer text-left" onClick={() => setInspect(0)} aria-label={t('Ver detalhes do seu Pokémon')} data-testid="inspect-me">
             <PortHp mon={me} hp={shown.hp[0][shown.active[0]]} status={shown.status[0][shown.active[0]]} dmax={shown.dmax[0]} mine hpTestId={online ? "online-hp-" + online.side : undefined}
