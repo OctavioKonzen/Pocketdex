@@ -28,6 +28,7 @@ import '../services/league.dart';
 import '../services/team_battle.dart';
 import '../models/move.dart';
 import '../services/local_database.dart';
+import '../widgets/map_fx.dart' show MoreArrow;
 import '../widgets/fade_through.dart';
 import '../widgets/type_chip.dart';
 import '../services/move_anim.dart';
@@ -3687,7 +3688,7 @@ class _DialogBoxState extends State<_DialogBox> {
               ),
             ),
             // Tem mais: a setinha piscando no canto, como nos jogos.
-            if (more) Positioned(right: 0, bottom: 0, child: m.Text('▼', key: const ValueKey('battle-text-more'), style: TextStyle(fontSize: 12, color: dark ? Colors.white : const Color(0xFF0F172A)))),
+            if (more) Positioned(right: 0, bottom: 0, child: MoreArrow(key: const ValueKey('battle-text-more'), color: dark ? Colors.white : const Color(0xFF0F172A))),
           ]),
         );
       }),

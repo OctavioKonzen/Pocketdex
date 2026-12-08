@@ -46,6 +46,9 @@ import { weekKey } from '../lib/league'
 import { dailyMissions, dailyOf, missionLabel, trackDaily } from '../lib/factoryDaily'
 import { useMyTrainer, useTrainers } from '../lib/trainers'
 import { FIREWORKS_MS, paintFireworks } from '../lib/fireworks'
+import { footSteps, placeSign } from '../lib/mapFx'
+import { CONFETTI_MS, paintConfetti } from '../lib/confetti'
+import { canPlayFx } from '../lib/fxRun'
 
 /** Os créditos começam a subir quando os fogos de artifício estão acabando (ms). Igual ao app. */
 const CREDITS_DELAY = 3000
@@ -2037,15 +2040,18 @@ function useWidth() {
 }
 
 /** O campo da batalha (o mesmo cenário dela, no mesmo tamanho: 4:3, como no Black & White), no lugar em que você está. */
-function Field({ biome = 'grass', fieldRef, children, testid, wipe = null }) {
+function Field({ biome = 'grass', fieldRef, children, testid, wipe = null, zoom = false }) {
   // O cenário vivo (nuvens, folhas, ondas...) e a passagem de andar, só com as animações ligadas. Igual ao app (_field).
   const anims = usePrefs((s) => s.battleAnims) !== false
   return (
     <div ref={fieldRef} className="absolute inset-0 overflow-clip" style={{ background: '#9fdcff' }} data-testid={testid} data-layout="bw">
-      <BattleBackground scene={battleScene(biome)} layout="bw" bleed />
-      {anims && <MapAmbience scene={battleScene(biome)} season={clockOf().season} />}
-      {anims && <TownWalkers scene={battleScene(biome)} />}
-      {children}
+      {/* zoom: o chefe apareceu (o campo chega um pouco mais perto e volta). */}
+      <div className={`absolute inset-0${zoom && anims ? ' field-zoom' : ''}`}>
+        <BattleBackground scene={battleScene(biome)} layout="bw" bleed />
+        {anims && <MapAmbience scene={battleScene(biome)} season={clockOf().season} />}
+        {anims && <TownWalkers scene={battleScene(biome)} />}
+        {children}
+      </div>
       {wipe != null && anims && <FloorWipe key={`wipe-${wipe}`} />}
     </div>
   )
@@ -2431,6 +2437,34 @@ function Fireworks() {
   return on ? <canvas ref={ref} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" data-testid="credits-fireworks" /> : null
 }
 
+/** O confete em pixel caindo no fim da corrida (uma vez, uns 4 segundos). Igual ao app (_Confetti). */
+function Confetti() {
+  const ref = useRef(null)
+  const anims = usePrefs((s) => s.battleAnims) !== false
+  const [on, setOn] = useState(true)
+  useEffect(() => {
+    const c = ref.current
+    const g = c?.getContext?.('2d')
+    if (!g || typeof requestAnimationFrame !== 'function') return undefined
+    const start = performance.now()
+    let id = 0
+    const frame = (now) => {
+      const ms = now - start
+      const w = c.clientWidth
+      const h = c.clientHeight
+      if (c.width !== w) c.width = w
+      if (c.height !== h) c.height = h
+      g.clearRect(0, 0, w, h)
+      if (ms > CONFETTI_MS) return setOn(false)
+      paintConfetti(g, ms, w, h)
+      id = requestAnimationFrame(frame)
+    }
+    id = requestAnimationFrame(frame)
+    return () => cancelAnimationFrame(id)
+  }, [anims])
+  return on && anims && canPlayFx() ? <canvas ref={ref} aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 h-full w-full" data-testid="over-confetti" /> : null
+}
+
 /** Os créditos depois do Campeão (como nos jogos): primeiro os fogos de artifício, depois o time campeão passando, o
  * treinador, a região, os números da corrida, "Obrigado por jogar!" e FIM, subindo devagar; no fim (ou PULAR) segue para
  * o resultado. Igual ao app. */
@@ -2577,7 +2611,8 @@ function DexPanel({ factory, data, run, name, onClose }) {
         <div className="flex w-[28%] flex-col items-center rounded-[0.8cqw] border-2 border-[#8b93a1] bg-[#14161c] p-[1cqw]" data-testid="dex-detail">
           <p className="text-[1.6cqw] text-slate-300">Nº {String(pick).padStart(3, '0')}</p>
           <div className="my-[0.8cqw] flex min-h-0 w-full flex-1 items-center justify-center rounded-[0.8cqw]" style={{ background: 'radial-gradient(#9fd8c8, #3f7f74)' }}>
-            <div className="h-full w-full" style={caught ? undefined : black}><PokeIcon key={pick} id={pick} fill={0.85} className="h-full w-full" /></div>
+            {/* Os capturados nesta corrida aparecem como silhueta e se revelam com um clarão. Igual ao app (DexReveal). */}
+            <div key={`reveal-${pick}`} className={`h-full w-full${caught && dexOf(run).includes(pick) ? ' dex-reveal' : ''}`} style={caught ? undefined : black}><PokeIcon key={pick} id={pick} fill={0.85} className="h-full w-full" /></div>
           </div>
           <p className="w-full truncate text-center text-[2.2cqw]" data-testid="dex-name">{seen ? name(pick) : '???'}</p>
           <div className="flex h-[2.6cqw] items-center justify-center gap-1">{types.map((type) => <TypeBadge key={type} type={type} small />)}</div>
@@ -2827,7 +2862,7 @@ function PagedText({ className, children, onDone = null, onSpeaker = null }) {
       <div ref={win} className="paged-text relative overflow-hidden" style={{ height: view.line ? view.line * PAGE_LINES : undefined, clipPath: typing && view.line ? `polygon(0 0, ${a}% 0, ${a}% 50%, ${c}% 50%, ${c}% 100%, 0 100%)` : undefined }}>
         <div ref={body} style={{ transform: `translateY(${-view.page * view.line * PAGE_LINES}px)` }}>{children}</div>
       </div>
-      {more && !typing && <span className="absolute bottom-[4%] right-[1.5%] animate-bounce text-[1.6cqw] leading-none" data-testid="factory-text-more">▼</span>}
+      {more && !typing && <span className="text-more absolute bottom-[4%] right-[1.5%] text-[1.6cqw] leading-none" data-testid="factory-text-more">▼</span>}
     </div>
   )
 }
@@ -2905,7 +2940,9 @@ function PathCard({ children, sub, onClick, disabled = false, testid, kind, hidd
   return (
     <button type="button" onClick={(ev) => { uiClick(); onClick?.(ev) }} disabled={disabled} data-testid={testid} data-rarity={rarity ?? undefined}
       className={`path-card relative flex min-w-0${hidden ? ' card-wobble' : ''} max-w-[24%] flex-1 cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden rounded-xl border-4 border-white/90 p-1.5 text-center text-white shadow-[0_6px_0_rgba(0,0,0,0.35)] disabled:cursor-default disabled:opacity-50`}
-      style={{ animationDelay: hidden ? `${i * 90}ms, ${600 + i * 400}ms` : `${i * 90}ms`, background: hidden ? `repeating-linear-gradient(45deg, ${c1} 0 10px, ${c2} 10px 20px)` : `linear-gradient(160deg, ${c1}, ${c2})`, ...(tier ? { borderColor: tier.color, boxShadow: `0 6px 0 rgba(0,0,0,0.35), 0 0 ${tier.glow}px ${tier.color}` } : {}) }}>
+      style={{ animationDelay: hidden ? `${i * 90}ms, ${420 + i * 90}ms, ${600 + i * 400}ms` : `${i * 90}ms, ${420 + i * 90}ms`, background: hidden ? `repeating-linear-gradient(45deg, ${c1} 0 10px, ${c2} 10px 20px)` : `linear-gradient(160deg, ${c1}, ${c2})`, ...(tier ? { borderColor: tier.color, boxShadow: `0 6px 0 rgba(0,0,0,0.35), 0 0 ${tier.glow}px ${tier.color}` } : {}) }}>
+      {/* A carta chega de costas (a Poké Ball) e vira. Igual ao app (_CardIn). */}
+      <span aria-hidden="true" className="card-back pointer-events-none absolute inset-0 z-10" style={{ animationDelay: `${420 + i * 90}ms` }} />
       {/* As raras têm um brilho que passa por cima; a lendária, faíscas douradas. Igual ao app. */}
       {tier && rarity !== 'common' && <span aria-hidden="true" className="card-sheen pointer-events-none absolute inset-0" style={{ animationDelay: `${i * 300}ms` }} data-testid="card-sheen" />}
       {rarity === 'legendary' && [[18, 22], [78, 14], [70, 70], [22, 78]].map(([x, y], k) => <span key={k} aria-hidden="true" className="card-spark pointer-events-none absolute" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${k * 450}ms` }} data-testid="card-spark">✦</span>)}
@@ -3445,6 +3482,9 @@ export function FactoryScreen({ onBattle, onExit, busy = false }) {
       <section data-testid="factory-over">
         <BattleFrame
           field={<Field biome="over" fieldRef={fieldRef}>
+            {/* O troféu pulando e o confete caindo (o fim da corrida é uma festa). Igual ao app. */}
+            <Confetti />
+            {mvp && <div className="trophy-pop absolute right-[4%] top-[4%] text-4xl sm:text-6xl" data-testid="over-trophy" aria-hidden="true">🏆</div>}
             {!mvp ? <div className="absolute inset-0 flex items-center justify-center text-7xl">🏁</div> : <>
               {/* Os números da corrida à esquerda, o MVP no meio e o time embaixo. */}
               <div className="absolute left-[3%] top-[4%] flex max-w-[40%] flex-col items-start gap-0.5" data-testid="factory-over-summary">
@@ -4291,6 +4331,9 @@ export function FactoryScreen({ onBattle, onExit, busy = false }) {
     // O HUD do mapa: hora, clima, efeito do lugar, estação, o lendário que foge e o plano vilão.
     const hudProps = { run, data, scene: shownScene(run, town ? 'city' : route.biome, data), clock, monName: name }
     const hud = <MapHud {...hudProps} />
+    // A placa que desce ao chegar num lugar e as pegadas do caminho até o fim dele. Igual ao app.
+    const sign = placeSign({ inside: inside && t(inside.name), town, pos, dungeonPos: inside ? dungeonPos(run) : 0, routeLength: ROUTE_LENGTH, to, route: routeName ?? t(biome.label) })
+    const steps = inside ? footSteps(DUNGEON_LENGTH, dungeonPos(run)) : town ? footSteps(CITY_LENGTH, pos - ROUTE_LENGTH) : footSteps(ROUTE_LENGTH, pos)
     const floorTag = inside ? `${darkCave(run) ? `B${Math.min(DUNGEON_LENGTH, dungeonPos(run) + 1)}F · ` : ''}${Math.min(DUNGEON_LENGTH, dungeonPos(run) + 1)}/${DUNGEON_LENGTH}` : town ? `${Math.min(CITY_LENGTH, pos - ROUTE_LENGTH + 1)}/${CITY_LENGTH}` : `${pos + 1}/${ROUTE_LENGTH}`
     // Os caminhos viram cartas que deslizam por cima do campo (na rota); na cidade, os botões do menu de sempre.
     // Em todo lugar (rota, cidade, rival), os caminhos são cartas; só a conversa (meeting) fica nos botões. Igual ao app.
@@ -4355,7 +4398,7 @@ export function FactoryScreen({ onBattle, onExit, busy = false }) {
     ]
     field = (
       // O líder espera no ginásio da cidade; a Elite dos Quatro e o Campeão, na Liga (nunca no meio da rota).
-      <Field biome={shownScene(run, meetScene)} fieldRef={fieldRef} testid="factory-map" wipe={run.floor}>
+      <Field biome={shownScene(run, meetScene)} fieldRef={fieldRef} testid="factory-map" wipe={run.floor} zoom={Boolean(coach && (meeting || rival))}>
         {/* O nome do lugar e, logo abaixo, o HUD (hora, clima, efeito, estação, lendário que foge, plano vilão). */}
         <div className="absolute left-3 right-14 top-2 z-10 flex flex-col items-start gap-1">
           <div className="rounded-lg bg-white/85 px-2 py-0.5 text-xs font-black text-slate-900 sm:text-sm">
@@ -4366,7 +4409,19 @@ export function FactoryScreen({ onBattle, onExit, busy = false }) {
           <MapHud {...hudProps} inline />
         </div>
         {floorTag && <span className="absolute right-3 top-2 rounded bg-slate-900/70 px-1.5 text-[10px] font-black text-white sm:text-xs" data-testid="route-floor">{floorTag}</span>}
-        {coach && (meeting || rival) && <FarStand scene={meetScene}><TrainerSprite trainer={coach} height={farPerson(width)} /></FarStand>}
+        <div className="absolute right-3 top-7 z-10 flex items-center gap-[3px] sm:top-8" data-testid="route-steps" aria-hidden>
+          {steps.map((k, i) => <i key={i} className={`foot-step foot-${k}`} />)}
+          <span className="foot-flag" />
+        </div>
+        {sign && <div key={`sign-${run.floor}`} className="place-sign" data-testid="place-sign"><span data-no-translate>{sign}</span></div>}
+        {coach && (meeting || rival) && (
+          <FarStand scene={meetScene}>
+            <div className="relative">
+              <span key={`alert-${run.floor}`} className="boss-alert" data-testid="boss-alert">!</span>
+              <TrainerSprite trainer={coach} height={farPerson(width)} />
+            </div>
+          </FarStand>
+        )}
         {town && me && <div className="absolute bottom-[23%] left-[2%] flex"><TrainerSprite trainer={me} height={nearPerson(width) * FOLLOW_PERSON * follow.k} /></div>}
         {/* Quem vai na frente acompanha você na cidade (como o Pokémon que segue o treinador). */}
         {town && lead && <FieldMon mon={lead} byId={byId} follower scene={run.scene} followScale={follow.scale} life={`${pet}-${run.floor}`} {...petProps} />}

@@ -188,6 +188,19 @@ export function shadowAlpha(scene, weather = '', phase = dayPhase()) {
 export const isNight = (date = new Date()) => date.getHours() >= 19 || date.getHours() < 6
 /** A hora do dia no cenário (pelo relógio de quem joga): amanhecer (6h–8h), entardecer (17h–19h), noite ou dia. Igual ao app. */
 export const dayPhase = (date = new Date()) => (isNight(date) ? 'night' : date.getHours() < 8 ? 'dawn' : date.getHours() >= 17 ? 'dusk' : 'day')
+/**
+ * Quão forte está a luz da hora (0 a 1), mudando aos poucos pelos minutos: o entardecer começa fraco e vai alaranjando
+ * até a noite; a noite chega e vai embora mais clara; o amanhecer some aos poucos até o dia. Igual ao app (skyStrength).
+ */
+export function skyStrength(date = new Date()) {
+  const m = date.getHours() * 60 + date.getMinutes()
+  const ramp = (from, to, a, b) => a + ((m - from) / (to - from)) * (b - a)
+  if (m >= 17 * 60 && m < 19 * 60) return ramp(17 * 60, 19 * 60, 0.35, 1)
+  if (m >= 19 * 60 && m < 20 * 60) return ramp(19 * 60, 20 * 60, 0.6, 1)
+  if (m >= 5 * 60 && m < 6 * 60) return ramp(5 * 60, 6 * 60, 1, 0.6)
+  if (m >= 6 * 60 && m < 8 * 60) return ramp(6 * 60, 8 * 60, 1, 0.35)
+  return 1
+}
 /** O clima na imagem (o granizo usa a de neve). */
 const WEATHER_IMAGE = { sun: 'sun', rain: 'rain', sand: 'sand', hail: 'snow', snow: 'snow' }
 /** Batalha comum (sem lugar): um destes, sorteado pela semente. */
@@ -258,11 +271,11 @@ export function BattleBackground({ weather = '', scene = 'grass', layout = 'clas
           <img key={w} src={spriteUrl(`battle-weather/${scene}-${w}.webp`)} alt="" loading="lazy" className="pixelated absolute inset-0 h-full w-full object-fill transition-opacity duration-700" style={{ opacity: sky === w ? 1 : 0 }} />
         ))}
         {/* À noite (pelo relógio de quem joga), os lugares abertos ficam escuros e azulados. */}
-        {NIGHT_SCENES.includes(scene) && isNight() && <div className="night-tint absolute inset-0" data-testid="night-tint" />}
+        {NIGHT_SCENES.includes(scene) && isNight() && <div className="night-tint absolute inset-0" style={{ opacity: skyStrength() }} data-testid="night-tint" />}
         {/* E as estrelas no céu; no amanhecer e no entardecer, a luz rosada ou alaranjada. */}
         {NIGHT_SCENES.includes(scene) && isNight() && <div className="night-stars absolute inset-x-0 top-0 h-[45%]" data-testid="night-stars" />}
         {NIGHT_SCENES.includes(scene) && isNight() && <div className="night-moon" data-testid="night-moon" />}
-        {NIGHT_SCENES.includes(scene) && ['dawn', 'dusk'].includes(dayPhase()) && <div className={`${dayPhase()}-tint absolute inset-0`} data-testid={`${dayPhase()}-tint`} />}
+        {NIGHT_SCENES.includes(scene) && ['dawn', 'dusk'].includes(dayPhase()) && <div className={`${dayPhase()}-tint absolute inset-0`} style={{ opacity: skyStrength() }} data-testid={`${dayPhase()}-tint`} />}
         {/* Lá dentro, com janela para fora: a luz muda de leve (sem estrelas nem lua). */}
         {WINDOW_SCENES.includes(scene) && dayPhase() !== 'day' && <div className={`window-${dayPhase()} absolute inset-0`} data-testid={`${dayPhase()}-tint`} />}
       </>

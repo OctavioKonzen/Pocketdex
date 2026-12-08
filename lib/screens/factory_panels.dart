@@ -48,6 +48,7 @@ import '../widgets/bw_summary.dart';
 import '../widgets/ds_layout.dart';
 import 'region_maps.dart';
 import '../widgets/pokemon_sprite.dart';
+import '../widgets/map_fx.dart';
 import '../widgets/trainer_sprite.dart';
 import '../widgets/type_chip.dart';
 import 'turn_battle_screen.dart' show battleMonName;
@@ -3286,7 +3287,7 @@ class _FactoryScreenState extends State<FactoryScreen> {
   String _scene = 'grass';
 
   /// O campo da batalha, no mesmo tamanho (4:3, como no Black & White) e com o mesmo cenário dela, no lugar em que você está.
-  Widget _field(String biome, List<Widget> Function(double w, double h) children, {Key? key, Object? wipe}) => ClipRRect(
+  Widget _field(String biome, List<Widget> Function(double w, double h) children, {Key? key, Object? wipe, bool zoom = false}) => ClipRRect(
         key: key,
         borderRadius: BorderRadius.zero,
         child: SizedBox.expand(
@@ -3296,11 +3297,19 @@ class _FactoryScreenState extends State<FactoryScreen> {
               final w = box.maxWidth, h = box.maxHeight;
               _scene = battleScene(biome, 0);
               return Stack(children: [
-                Positioned.fill(child: SceneBleed(child: BattleBackdrop(scene: _scene))),
-                // O cenário vivo: nuvens, folhas, ondas, fumaça, neve e vagalumes (só o Pokélike). Igual ao site.
-                if (AppSettings.instance.battleAnims) Positioned.fill(child: MapAmbience(scene: _scene, season: FactoryRun.clockOf().season)),
-                if (AppSettings.instance.battleAnims) Positioned.fill(child: TownWalkers(scene: _scene)),
-                ...children(w, h),
+                // zoom: o chefe apareceu (o campo chega um pouco mais perto e volta). Sempre na árvore. Igual ao site.
+                Positioned.fill(
+                  child: FieldZoom(
+                    active: zoom,
+                    child: Stack(children: [
+                      Positioned.fill(child: SceneBleed(child: BattleBackdrop(scene: _scene))),
+                      // O cenário vivo: nuvens, folhas, ondas, fumaça, neve e vagalumes (só o Pokélike). Igual ao site.
+                      if (AppSettings.instance.battleAnims) Positioned.fill(child: MapAmbience(scene: _scene, season: FactoryRun.clockOf().season)),
+                      if (AppSettings.instance.battleAnims) Positioned.fill(child: TownWalkers(scene: _scene)),
+                      ...children(w, h),
+                    ]),
+                  ),
+                ),
                 // A passagem de um andar para o outro (só no mapa).
                 if (wipe != null && AppSettings.instance.battleAnims) Positioned.fill(child: FloorWipe(key: ValueKey(('wipe', wipe)))),
               ]);
@@ -3962,7 +3971,11 @@ class _FactoryScreenState extends State<FactoryScreen> {
           child: Container(
             margin: const EdgeInsets.symmetric(vertical: 4),
             decoration: BoxDecoration(gradient: const RadialGradient(colors: [Color(0xFF9FD8C8), Color(0xFF3F7F74)]), borderRadius: BorderRadius.circular(6)),
-            child: PokemonSprite(pick, key: ValueKey('dex-big-$pick-${caught ? 'c' : 's'}'), fill: 0.85, silhouette: caught ? null : const Color(0xFF0F172A)),
+            // Os capturados nesta corrida aparecem como silhueta e se revelam com um clarão. Igual ao site (.dex-reveal).
+            child: DexReveal(
+                key: ValueKey('dex-reveal-$pick'),
+                on: caught && FactoryRun.dexOf(run).contains(pick),
+                child: PokemonSprite(pick, key: ValueKey('dex-big-$pick-${caught ? 'c' : 's'}'), fill: 0.85, silhouette: caught ? null : const Color(0xFF0F172A))),
           ),
         ),
         Text(seen ? _name(pick) : '???', key: const ValueKey('dex-name'), maxLines: 1, overflow: TextOverflow.ellipsis, style: ink.copyWith(fontSize: 14)),
@@ -4986,7 +4999,10 @@ class _FactoryScreenState extends State<FactoryScreen> {
                       ])),
                   ]),
                 ),
+                // O troféu pulando e o confete caindo (o fim da corrida é uma festa). Igual ao site.
+                Positioned(right: w * 0.04, top: h * 0.04, child: TrophyPop(size: w * 0.07)),
               ],
+              const Positioned.fill(child: Confetti()),
             ]),
         text: [
           Text(tr('A corrida acabou')),
@@ -6745,6 +6761,14 @@ class _FactoryScreenState extends State<FactoryScreen> {
         : town
             ? '${min(FactoryRun.cityLength, pos - FactoryRun.routeLength + 1)}/${FactoryRun.cityLength}'
             : '${pos + 1}/${FactoryRun.routeLength}';
+    // A placa que desce ao chegar num lugar e as pegadas do caminho até o fim dele. Igual ao site.
+    final dPos = dungeon != null ? FactoryRun.dungeonPos(run) : 0;
+    final placeSign = MapFx.placeSign(inside: insideName, town: town, pos: pos, dungeonPos: dPos, routeLength: FactoryRun.routeLength, to: cities.to, route: routeName ?? tr(biome.$1));
+    final steps = dungeon != null
+        ? MapFx.footSteps(FactoryRun.dungeonLength, dPos)
+        : town
+            ? MapFx.footSteps(FactoryRun.cityLength, pos - FactoryRun.routeLength)
+            : MapFx.footSteps(FactoryRun.routeLength, pos);
     // O HUD do mapa: hora, clima, efeito do lugar, estação, o lendário que foge e o plano vilão.
     final hud = _mapHud(run, data, FactoryRun.shownScene(run, town ? 'city' : '${route['biome']}', data), clock);
     final scene = town
@@ -6990,7 +7014,7 @@ class _FactoryScreenState extends State<FactoryScreen> {
           ? _townMap(route, options, pos % FactoryRun.routeLength, cities.from, cities.to, '${boss['region']} · ${boss['game']}', me,
               widget.busy ? null : pick, (node) => (FactoryRun.isBattleNode(node) && down) || FactoryRun.nodeBlocked(run, node), placeName, hud)
           // O líder espera no ginásio da cidade; a Elite dos Quatro e o Campeão, na Liga (nunca no meio da rota).
-          : _field(FactoryRun.shownScene(run, scene, data), key: const ValueKey('factory-map'), wipe: run['floor'], (w, h) {
+          : _field(FactoryRun.shownScene(run, scene, data), key: const ValueKey('factory-map'), wipe: run['floor'], zoom: coach != null && (meeting || rival != null), (w, h) {
               return [
                 // O nome do lugar e, logo abaixo, o HUD (hora, clima, efeito, estação, lendário que foge, plano vilão).
                 Positioned(
@@ -7016,7 +7040,16 @@ class _FactoryScreenState extends State<FactoryScreen> {
                       child: Text(floorTag, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Colors.white)),
                     ),
                   ),
-                if (coach != null && (meeting || rival != null)) _far(TrainerSprite(coach, height: farPerson(w)), w, h),
+                Positioned(right: 8, top: 26, child: FootSteps(steps)),
+                if (placeSign != null) Positioned(left: 0, right: 0, top: 0, child: Center(child: PlaceSign(placeSign, key: ValueKey(('sign', run['floor']))))),
+                if (coach != null && (meeting || rival != null))
+                  _far(
+                      Stack(clipBehavior: Clip.none, alignment: Alignment.bottomCenter, children: [
+                        TrainerSprite(coach, height: farPerson(w)),
+                        Positioned(bottom: farPerson(w) + 2, child: BossAlert(key: ValueKey(('alert', run['floor'])))),
+                      ]),
+                      w,
+                      h),
                 if (town && me != null) Positioned(left: w * 0.02, bottom: h * 0.23, child: TrainerSprite(me, height: nearPerson(w) * followPerson * (follow?.k ?? 1))),
                 // Quem vai na frente acompanha você na cidade (como o Pokémon que segue o treinador). Igual ao site.
                 if (town && lead != null)
@@ -8895,7 +8928,7 @@ class _PagedTextState extends State<_PagedText> with SingleTickerProviderStateMi
             ),
           ),
           if (more && !_type.isAnimating)
-            Positioned(right: 0, bottom: 0, child: Text('▼', key: const ValueKey('factory-text-more'), style: TextStyle(fontSize: 12, color: widget.style.color))),
+            Positioned(right: 0, bottom: 0, child: MoreArrow(key: const ValueKey('factory-text-more'), color: widget.style.color ?? Colors.white)),
         ]),
       ),
     );
@@ -9698,23 +9731,78 @@ class _CardLifeState extends State<_CardLife> with SingleTickerProviderStateMixi
   }
 }
 
-/// A carta entrando: desliza de baixo, uma depois da outra. Igual ao site (path-card-in).
+/// A carta entrando: desliza de baixo, uma depois da outra, chega de costas (a Poké Ball) e vira.
+/// Igual ao site (path-card-in, path-card-flip e .card-back).
 class _CardIn extends StatelessWidget {
   const _CardIn({required this.index, required this.child});
   final int index;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0, end: 1),
-        duration: Duration(milliseconds: 420 + index * 90),
-        curve: Interval(index * 90 / (420 + index * 90), 1, curve: Curves.easeOutBack),
-        builder: (context, v, child) => Opacity(
+  Widget build(BuildContext context) {
+    final delay = index * 90, total = delay + 420 + 320;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: Duration(milliseconds: total),
+      builder: (context, t, child) {
+        final ms = t * total;
+        final v = Curves.easeOutBack.transform(((ms - delay) / 420).clamp(0.0, 1.0));
+        // A virada: fecha até a metade (de costas) e abre já de frente.
+        final f = ((ms - delay - 420) / 320).clamp(0.0, 1.0);
+        final back = t < 1 && f < 0.5;
+        final sx = t >= 1 ? 1.0 : (1 - 2 * Curves.easeInOut.transform(f)).abs();
+        return Opacity(
           opacity: v.clamp(0.0, 1.0),
-          child: Transform.translate(offset: Offset(0, (1 - v) * 60), child: Transform.rotate(angle: (1 - v) * -0.14, child: child)),
-        ),
-        child: child,
-      );
+          child: Transform.translate(
+            offset: Offset(0, (1 - v) * 60),
+            child: Transform.rotate(
+              angle: (1 - v) * -0.14,
+              child: Transform(
+                alignment: Alignment.center,
+                transform: Matrix4.diagonal3Values(sx, 1, 1),
+                child: Stack(fit: StackFit.passthrough, children: [
+                  child!,
+                  if (back)
+                    const Positioned.fill(
+                      child: IgnorePointer(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.all(Radius.circular(12)),
+                          child: CustomPaint(key: ValueKey('card-back'), painter: _CardBackPainter()),
+                        ),
+                      ),
+                    ),
+                ]),
+              ),
+            ),
+          ),
+        );
+      },
+      child: child,
+    );
+  }
+}
+
+/// As costas da carta: uma Poké Ball (vermelho em cima, branco embaixo, a faixa e o botão).
+class _CardBackPainter extends CustomPainter {
+  const _CardBackPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width, h = size.height;
+    canvas.drawRect(Rect.fromLTWH(0, 0, w, h * 0.46), Paint()..color = const Color(0xFFEF4444));
+    canvas.drawRect(Rect.fromLTWH(0, h * 0.54, w, h * 0.46), Paint()..color = const Color(0xFFF8FAFC));
+    canvas.drawRect(Rect.fromLTWH(0, h * 0.46, w, h * 0.08), Paint()..color = const Color(0xFF0F172A));
+    final r = min(w, h) * 0.15;
+    canvas.drawCircle(Offset(w / 2, h / 2), r, Paint()..color = const Color(0xFF0F172A));
+    canvas.drawCircle(Offset(w / 2, h / 2), r * 0.66, Paint()..color = const Color(0xFFF8FAFC));
+    canvas.drawRect(Offset.zero & size, Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..color = const Color(0xE6FFFFFF));
+  }
+
+  @override
+  bool shouldRepaint(_CardBackPainter oldDelegate) => false;
 }
 
 /// Uma linha que aparece deslizando, depois das anteriores (index × 220 ms), como os atributos do nível novo nos jogos.

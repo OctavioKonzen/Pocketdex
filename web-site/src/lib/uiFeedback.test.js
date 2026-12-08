@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { buzz, BUZZ_MS } from './uiFeedback'
 import { usePrefs } from './prefs'
-import { ambienceKinds, townWalkers } from '../components/BattleScene'
+import { ambienceKinds, skyStrength, townWalkers } from '../components/BattleScene'
 
 describe('vibração e sons da interface', () => {
   afterEach(() => {
@@ -46,5 +46,18 @@ describe('cenário vivo do mapa (igual ao app)', () => {
     expect(townWalkers('town-volcano').map((w) => w.x)).toEqual([0.18, 0.82])
     expect(ambienceKinds('cave', 12)).toEqual([])
     expect(ambienceKinds('gym', 22)).toEqual([])
+  })
+})
+
+describe('skyStrength', () => {
+  it('a luz da hora muda aos poucos (igual ao app)', () => {
+    const at = (h, m) => skyStrength(new Date(2026, 0, 1, h, m))
+    expect(at(12, 0)).toBe(1)
+    expect(at(17, 0)).toBeCloseTo(0.35)
+    expect(at(18, 0)).toBeCloseTo(0.675)
+    expect(at(19, 30)).toBeCloseTo(0.8)
+    expect(at(5, 30)).toBeCloseTo(0.8)
+    expect(at(7, 0)).toBeCloseTo(0.675)
+    expect(at(23, 0)).toBe(1)
   })
 })

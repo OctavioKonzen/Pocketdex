@@ -585,7 +585,12 @@ img:is([src*='/animated/'], [src*='/pokemon/']:not([src*='official-artwork']), [
 .party-hop { display: block; animation: party-hop 0.6s steps(1) infinite; }
 .party-hop-fast { animation-duration: 0.3s; }
 @keyframes party-hop { 50% { translate: 0 -8%; } }
-@media (prefers-reduced-motion: reduce) { .party-hop { animation: none; } }
+/* HP baixo: ofegante (devagar, encolhendo) com uma gota de suor. Igual ao app (PartyHop low). */
+.party-hop.party-pant { position: relative; transform-origin: 50% 100%; animation: party-pant 1s steps(1) infinite; }
+@keyframes party-pant { 50% { scale: 1.08 0.88; } }
+.party-pant::after { content: ''; position: absolute; right: -2px; top: 2px; width: 22%; max-width: 6px; aspect-ratio: 3 / 4; background: #7dd3fc; border: 1px solid #0369a1; border-radius: 50% 50% 50% 50% / 30% 30% 70% 70%; opacity: 0; animation: party-sweat 1s steps(1) infinite; }
+@keyframes party-sweat { 50% { opacity: 1; translate: 0 2px; } }
+@media (prefers-reduced-motion: reduce) { .party-hop, .party-pant::after { animation: none; } }
 /* Carregando: o Pikachu correndo na pista com poeira e "Carregando..." com os pontinhos. Igual ao app. */
 .pika-loader { display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: 90vw; }
 .pika-loader-track { position: relative; width: 100%; height: calc(var(--pika) + 10px); overflow: hidden; border-bottom: 3px solid rgb(100 116 139 / 0.55); }
@@ -991,7 +996,11 @@ h1, h2, .font-display {
 .trainer-enter-1 { animation: trainer-enter-1 420ms ease-out both; }
 @keyframes trainer-enter-1 { from { transform: translateX(140%); opacity: 0; } to { transform: none; opacity: 1; } }
 /* As cartas dos caminhos do Pokelike: entram deslizando de baixo, uma depois da outra, e sobem um pouco ao passar o dedo. */
-.path-card { animation: path-card-in 420ms cubic-bezier(.2,.9,.3,1.25) both; transition: transform 120ms; }
+.path-card { animation: path-card-in 420ms cubic-bezier(.2,.9,.3,1.25) both, path-card-flip 320ms ease-in-out both; transition: transform 120ms; }
+/* Depois de chegar, a carta vira: de costas (a Poké Ball) para a frente. Igual ao app (_CardIn). */
+@keyframes path-card-flip { 50% { scale: 0 1; } }
+.card-back { background: radial-gradient(circle at 50% 50%, #f8fafc 0 10%, #0f172a 10% 15%, transparent 15%), linear-gradient(#ef4444 0 46%, #0f172a 46% 54%, #f8fafc 54%); animation: card-back 320ms steps(1) both; }
+@keyframes card-back { 50%, 100% { opacity: 0; } }
 .path-card:not(:disabled):hover { transform: translateY(-6px); }
 @keyframes path-card-in { from { opacity: 0; transform: translateY(60%) rotate(-8deg) scale(.85); } }
 /* A faixa do Pokelike com BOLSA, TIME, MAPA e AJUDA só com os ícones; as cartas usam o campo todo sem o menu ao lado. */
@@ -1109,9 +1118,9 @@ h1, h2, .font-display {
 @keyframes card-sheen { 0% { background-position: 130% 0; } 45%, 100% { background-position: -130% 0; } }
 .card-spark { color: #fde68a; font-size: 12px; line-height: 1; text-shadow: 0 0 6px #fbbf24; animation: card-spark 1.6s ease-in-out infinite; }
 @keyframes card-spark { 0%, 100% { opacity: 0; transform: scale(0.4); } 50% { opacity: 1; transform: scale(1); } }
-.path-card.card-wobble { animation: path-card-in 420ms cubic-bezier(.2,.9,.3,1.25) both, card-wobble 2.6s ease-in-out infinite; }
+.path-card.card-wobble { animation: path-card-in 420ms cubic-bezier(.2,.9,.3,1.25) both, path-card-flip 320ms ease-in-out both, card-wobble 2.6s ease-in-out infinite; }
 @keyframes card-wobble { 0%, 80%, 100% { rotate: 0deg; } 84% { rotate: -3deg; } 88% { rotate: 3deg; } 92% { rotate: -2deg; } 96% { rotate: 1deg; } }
-@media (prefers-reduced-motion: reduce) { .card-sheen, .card-spark { display: none; } .path-card.card-wobble { animation: path-card-in 420ms both; } }
+@media (prefers-reduced-motion: reduce) { .card-sheen, .card-spark { display: none; } .path-card.card-wobble, .path-card { animation: path-card-in 420ms both; } .card-back { display: none; } }
 /* O Pokémon que segue você (Pokélike): pulinho a cada volta, olha para o lado e, parado, dorme respirando. Igual ao app (FollowerLife). */
 .follower-life { animation: follower-hop 9s linear infinite; }
 .follower-life.follower-look { animation: follower-hop 9s linear infinite, follower-look 9s step-end infinite; }
@@ -1133,3 +1142,36 @@ h1, h2, .font-display {
 @keyframes badge-rays-in { to { opacity: 0.8; } }
 @keyframes badge-rays-spin { to { rotate: 360deg; } }
 @media (prefers-reduced-motion: reduce) { .badge-rays { display: none; } }
+/* A placa do lugar descendo ao chegar (como nos jogos): desce, fica um pouco e sobe. Igual ao app (PlaceSign). */
+.place-sign { position: absolute; left: 50%; top: 0; z-index: 20; translate: -50% -110%; pointer-events: none; padding: 5px 14px 6px; max-width: 80%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: #f8fafc; color: #0f172a; font-weight: 900; font-size: 13px; border: 3px solid #334155; border-top: 0; border-radius: 0 0 6px 6px; box-shadow: inset 0 -3px 0 #cbd5e1, 0 3px 0 rgb(0 0 0 / 0.25);
+  animation: place-sign 2.6s ease-in-out 0.3s both; }
+@media (min-width: 640px) { .place-sign { font-size: 15px; } }
+@keyframes place-sign { 0% { translate: -50% -110%; } 14%, 82% { translate: -50% 0; } 100% { translate: -50% -110%; } }
+/* As pegadas do caminho: as andadas acesas, a de agora piscando e a bandeirinha no fim. Igual ao app (FootSteps). */
+.foot-step { display: block; width: 5px; height: 5px; background: rgb(15 23 42 / 0.45); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.35); }
+.foot-done { background: #fff; box-shadow: 0 0 0 1px rgb(15 23 42 / 0.5); }
+.foot-now { background: #fde047; box-shadow: 0 0 0 1px rgb(15 23 42 / 0.6); animation: foot-now 0.8s steps(1) infinite; }
+@keyframes foot-now { 50% { background: #fff; } }
+.foot-flag { display: block; width: 7px; height: 9px; margin-left: 1px; background: linear-gradient(#ef4444 0 55%, transparent 55%), linear-gradient(90deg, #1e293b 0 2px, transparent 2px); background-size: 100% 100%, 100% 100%; clip-path: polygon(0 0, 100% 25%, 30% 55%, 30% 100%, 0 100%); }
+/* O "!" sobre o chefe que apareceu (pula uma vez e fica), e o campo dá um zoom rápido. Igual ao app (BossAlert). */
+.boss-alert { position: absolute; left: 50%; bottom: 100%; z-index: 5; translate: -50% 0; display: grid; place-items: center; width: 22px; height: 24px; margin-bottom: 4px;
+  background: #fff; color: #dc2626; font-weight: 900; font-size: 17px; line-height: 1; border: 2px solid #0f172a; border-radius: 4px; animation: boss-alert 0.5s 0.35s ease-out both; }
+.boss-alert::after { content: ''; position: absolute; left: 50%; top: 100%; translate: -50% 0; border: 5px solid transparent; border-top-color: #0f172a; }
+@keyframes boss-alert { 0% { scale: 0; } 50% { scale: 1.25; translate: -50% -8px; } 100% { scale: 1; translate: -50% 0; } }
+.field-zoom { animation: field-zoom 0.6s 0.35s ease-in-out both; transform-origin: 70% 55%; }
+@keyframes field-zoom { 0%, 100% { scale: 1; } 45% { scale: 1.06; } }
+@media (prefers-reduced-motion: reduce) { .place-sign, .boss-alert, .field-zoom, .foot-now { animation: none; } .place-sign { display: none; } }
+/* A Pokédex revelando quem você capturou: a silhueta preta, um clarão e as cores. Igual ao app (DexReveal). */
+.dex-reveal { animation: dex-reveal 0.9s linear both; }
+@keyframes dex-reveal { 0%, 40% { filter: brightness(0); } 55% { filter: brightness(3); } 100% { filter: brightness(1); } }
+@media (prefers-reduced-motion: reduce) { .dex-reveal { animation: none; } }
+/* O troféu do fim da corrida: cai pulando e brilha de vez em quando. Igual ao app (_Trophy). */
+.trophy-pop { filter: drop-shadow(0 3px 0 rgb(0 0 0 / 0.35)); animation: trophy-pop 0.7s cubic-bezier(.2,.9,.3,1.4) both, trophy-shine 2.4s 0.7s steps(1) infinite; }
+@keyframes trophy-pop { from { translate: 0 -120%; scale: 0.6; opacity: 0; } }
+@keyframes trophy-shine { 0%, 85%, 100% { filter: drop-shadow(0 3px 0 rgb(0 0 0 / 0.35)); } 90% { filter: drop-shadow(0 3px 0 rgb(0 0 0 / 0.35)) brightness(1.6); } }
+@media (prefers-reduced-motion: reduce) { .trophy-pop { animation: none; } }
+/* A setinha ▼ da caixa de texto (tem mais): pisca e desce um pouquinho em dois quadros, como nos jogos. Igual ao app (MoreArrow). */
+.text-more { animation: text-more 0.7s steps(1) infinite; }
+@keyframes text-more { 50% { translate: 0 2px; opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .text-more { animation: none; } }

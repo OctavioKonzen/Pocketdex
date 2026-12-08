@@ -33,4 +33,14 @@ void main() {
     expect(TownWalkers.of('town-volcano').map((w) => w.x).toList(), [0.18, 0.82]);
     expect(TownWalkers.spotsOf.keys.toList(), ['town-village', 'town-port', 'town-metro', 'town-snow', 'town-mountain', 'town-island', 'town-old', 'town-forest', 'town-flower', 'town-desert', 'town-industrial', 'town-water', 'town-volcano', 'town-league']);
   });
+
+  test('a luz da hora muda aos poucos (igual ao site)', () {
+    expect(skyStrength(12, 0), 1);
+    expect(skyStrength(17, 0), closeTo(0.35, 1e-9));
+    expect(skyStrength(18, 0), closeTo(0.675, 1e-9));
+    expect(skyStrength(19, 30), closeTo(0.8, 1e-9));
+    expect(skyStrength(5, 30), closeTo(0.8, 1e-9));
+    expect(skyStrength(7, 0), closeTo(0.675, 1e-9));
+    expect(skyStrength(23, 0), 1);
+  });
 }

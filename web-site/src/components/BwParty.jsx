@@ -73,8 +73,9 @@ export default function BwParty({ team, title, onPick, onMove, disabled = () => 
         onClick={() => { if (!moved.current) onPick(i) }} onPointerDown={down(i)}
         className={`party-box flex min-h-0 min-w-0 cursor-pointer text-left disabled:cursor-default disabled:opacity-45 ${big ? 'flex-col items-center justify-center gap-[1cqw] px-[2cqw]' : 'items-center gap-[1.2cqw] px-[1.2cqw]'} ${selected === i ? 'selected' : active === i || leads?.includes(i) ? 'lead' : ''} ${dim(i) ? 'opacity-60' : ''} ${isOver ? 'over' : ''} ${drag?.from === i ? 'opacity-40' : ''}`}
         style={{ touchAction: onMove ? 'none' : undefined }}>
-        {/* Como nos jogos: o ícone pula sem parar (o escolhido, mais rápido); desmaiado fica parado. Igual ao app (PartyHop). */}
-        <span className={`shrink-0 ${hp > 0 ? (selected === i ? 'party-hop party-hop-fast' : 'party-hop') : ''}`} data-testid={hp > 0 ? `${testid}-hop-${i}` : undefined}>
+        {/* Como nos jogos: o ícone pula sem parar (o escolhido, mais rápido); desmaiado fica parado.
+            Com o HP baixo (até 1/4), ofegante: devagar, se encolhendo e suando. Igual ao app (PartyHop). */}
+        <span className={`shrink-0 ${hp > 0 ? (hp <= 0.25 ? 'party-hop party-pant' : selected === i ? 'party-hop party-hop-fast' : 'party-hop') : ''}`} data-testid={hp > 0 ? `${testid}-hop-${i}` : undefined} data-low={hp > 0 && hp <= 0.25 ? '' : undefined}>
           <PokeIcon id={m.id} shiny={Boolean(m.shiny)} lite={!big} className={`shrink-0 ${big ? 'h-[11cqw] w-[11cqw]' : 'h-[5.5cqw] w-[5.5cqw]'} ${hp > 0 ? '' : 'grayscale'}`} />
         </span>
         <span className={`min-w-0 ${big ? 'w-full' : 'flex-1'}`}>

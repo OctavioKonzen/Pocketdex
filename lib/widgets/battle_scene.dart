@@ -209,6 +209,18 @@ double shadowAlpha(String scene, [String weather = '', int? hour]) {
   return 0.36;
 }
 
+/// Quão forte está a luz da hora (0 a 1), mudando aos poucos pelos minutos: o entardecer começa fraco e vai alaranjando
+/// até a noite; a noite chega e vai embora mais clara; o amanhecer some aos poucos até o dia. Igual ao site (skyStrength).
+double skyStrength(int hour, int minute) {
+  final m = hour * 60 + minute;
+  double ramp(int from, int to, double a, double b) => a + (m - from) / (to - from) * (b - a);
+  if (m >= 17 * 60 && m < 19 * 60) return ramp(17 * 60, 19 * 60, 0.35, 1);
+  if (m >= 19 * 60 && m < 20 * 60) return ramp(19 * 60, 20 * 60, 0.6, 1);
+  if (m >= 5 * 60 && m < 6 * 60) return ramp(5 * 60, 6 * 60, 1, 0.6);
+  if (m >= 6 * 60 && m < 8 * 60) return ramp(6 * 60, 8 * 60, 1, 0.35);
+  return 1;
+}
+
 class BattleBackdrop extends StatelessWidget {
   const BattleBackdrop({super.key, required this.scene, this.weather = '', this.hour});
   final String scene, weather;
@@ -227,13 +239,17 @@ class BattleBackdrop extends StatelessWidget {
         errorBuilder: (_, __, ___) => CustomPaint(painter: BattleScenePainter(scene: scene, weather: weather, bw: true), size: Size.infinite));
     // À noite (pelo relógio de quem joga), os lugares abertos ficam escuros e azulados.
     final now = hour ?? DateTime.now().hour;
+    // A força da luz da hora muda aos poucos pelos minutos (com a hora dos testes, na hora cheia).
+    final light = skyStrength(now, hour == null ? DateTime.now().minute : 0);
     if (_nightScenes.contains(scene) && (now >= 19 || now < 6)) {
       return Stack(fit: StackFit.expand, children: [
         _withWeather(base, sky),
-        const IgnorePointer(
-            child: DecoratedBox(
-                key: ValueKey('night-tint'),
-                decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x9E080E34), Color(0x6B101848)])))),
+        IgnorePointer(
+            child: Opacity(
+                opacity: light,
+                child: const DecoratedBox(
+                    key: ValueKey('night-tint'),
+                    decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x9E080E34), Color(0x6B101848)]))))),
         // E as estrelas no céu (piscando) e a lua. Igual ao site.
         const IgnorePointer(child: FractionallySizedBox(alignment: Alignment.topCenter, heightFactor: 0.45, child: _NightStars(key: ValueKey('night-stars')))),
         IgnorePointer(
@@ -273,13 +289,15 @@ class BattleBackdrop extends StatelessWidget {
       return Stack(fit: StackFit.expand, children: [
         _withWeather(base, sky),
         IgnorePointer(
-            child: DecoratedBox(
-                key: ValueKey(now < 8 ? 'dawn-tint' : 'dusk-tint'),
-                decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: now < 8 ? const [Color(0x66FFA0BE), Color(0x26FFC8AA)] : const [Color(0x73FF6E28), Color(0x4D963C6E)])))),
+            child: Opacity(
+                opacity: light,
+                child: DecoratedBox(
+                    key: ValueKey(now < 8 ? 'dawn-tint' : 'dusk-tint'),
+                    decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: now < 8 ? const [Color(0x66FFA0BE), Color(0x26FFC8AA)] : const [Color(0x73FF6E28), Color(0x4D963C6E)]))))),
       ]);
     }
     return _withWeather(base, sky);

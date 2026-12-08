@@ -91,9 +91,10 @@ class _PortPartyState extends State<PortParty> {
     final icon = Opacity(
         opacity: hp > 0 ? 1 : 0.5,
         child: PartyHop(
-            key: ValueKey('${widget.testKey}-hop-$i-${widget.selected == i}'),
+            key: ValueKey('${widget.testKey}-hop-$i-${widget.selected == i}-${hp <= 0.25}'),
             on: hp > 0,
             fast: widget.selected == i,
+            low: hp <= 0.25,
             child: SizedBox(width: big ? w * 0.11 : w * 0.055, height: big ? w * 0.11 : w * 0.055, child: PokemonSprite(m.id, shiny: m.shiny, fill: 0.95, lite: !big))));
     final info = Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
       Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -297,18 +298,18 @@ class _PortPartyState extends State<PortParty> {
 }
 
 /// Como nos jogos: o ícone do time pula sem parar em dois quadros (o escolhido, mais rápido); desmaiado fica parado.
-/// Igual ao site (.party-hop).
+/// Com o HP baixo (low, até 1/4): ofegante, devagar, se encolhendo e com uma gota de suor. Igual ao site (.party-hop, .party-pant).
 class PartyHop extends StatefulWidget {
-  const PartyHop({super.key, required this.child, this.on = true, this.fast = false});
+  const PartyHop({super.key, required this.child, this.on = true, this.fast = false, this.low = false});
   final Widget child;
-  final bool on, fast;
+  final bool on, fast, low;
 
   @override
   State<PartyHop> createState() => _PartyHopState();
 }
 
 class _PartyHopState extends State<PartyHop> with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(vsync: this, duration: Duration(milliseconds: widget.fast ? 300 : 600));
+  late final _c = AnimationController(vsync: this, duration: Duration(milliseconds: widget.low ? 1000 : widget.fast ? 300 : 600));
 
   @override
   void initState() {
@@ -328,6 +329,22 @@ class _PartyHopState extends State<PartyHop> with SingleTickerProviderStateMixin
       : AnimatedBuilder(
           animation: _c,
           child: widget.child,
-          builder: (context, child) => FractionalTranslation(translation: Offset(0, _c.value >= 0.5 ? -0.08 : 0), child: child),
+          builder: (context, child) {
+            final up = _c.value >= 0.5;
+            if (!widget.low) return FractionalTranslation(translation: Offset(0, up ? -0.08 : 0), child: child);
+            return Stack(clipBehavior: Clip.none, children: [
+              Transform(alignment: Alignment.bottomCenter, transform: Matrix4.diagonal3Values(up ? 1.08 : 1, up ? 0.88 : 1, 1), child: child),
+              if (up)
+                const Positioned(
+                  right: -2,
+                  top: 4,
+                  child: DecoratedBox(
+                    key: ValueKey('party-sweat'),
+                    decoration: BoxDecoration(color: Color(0xFF7DD3FC), borderRadius: BorderRadius.vertical(top: Radius.circular(3), bottom: Radius.circular(4)), border: Border.fromBorderSide(BorderSide(color: Color(0xFF0369A1)))),
+                    child: SizedBox(width: 5, height: 7),
+                  ),
+                ),
+            ]);
+          },
         );
 }

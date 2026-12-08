@@ -2951,7 +2951,7 @@ function BattleDialog({ text, onSkip, boxRef, narrow = false }) {
       className={`bw-message absolute left-[1.25%] ${narrow ? 'right-[37.3%]' : 'right-[1.25%]'} bottom-[8.5%] z-30 h-[14.5%] cursor-pointer overflow-hidden px-[2.2%] py-[0.8%] text-left text-[2.3cqw] leading-snug font-bold`}
       data-testid="battle-text">
       {shown}
-      {more && <span className="absolute right-2 bottom-1 animate-pulse text-xs" data-testid="battle-text-more">▼</span>}
+      {more && <span className="text-more absolute right-2 bottom-1 text-xs" data-testid="battle-text-more">▼</span>}
     </button>
   )
 }
@@ -3366,7 +3366,7 @@ export default function TurnBattlePage() {
         <>
           {factoryError && <p className="text-sm font-bold text-red-500">{t(factoryError)}</p>}
           {game.takenOver && <p className="rounded-xl bg-amber-500/15 px-3 py-2 text-sm font-bold text-amber-700 dark:text-amber-300" data-testid="run-takeover">{t('Corrida continuada em outro aparelho. Ela segue de onde parou lá.')}</p>}
-          <div key={`factory-${game.key}`} className="screen-fade"><FactoryScreen key={game.key} onBattle={factoryFloor} onExit={() => setGame(null)} busy={factoryBusy} /></div>
+          <div key={`factory-${game.key}`} className="screen-fade max-w-3xl max-lg:mx-auto" data-testid="factory-wrap"><FactoryScreen key={game.key} onBattle={factoryFloor} onExit={() => setGame(null)} busy={factoryBusy} /></div>
         </>
       ) : !game || !hit ? (
         <Setup duel={state?.duel ?? null} onFactory={setFactoryMode} onFactoryRun={openFactory} onStart={(battle, foeName, foeTrainer = null, challenge = null) => setGame({ battle, foeName, foeTrainer, challenge, key: 1 })} />
