@@ -1496,7 +1496,6 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
   int _impactKey = 0;
 
   /// O corte do golpe crítico e os números de dano (onde o último golpe acertou). Igual ao site.
-  (Point<double>, int)? _critCut;
   final List<(Point<double>, int, int)> _pops = [];
   Point<double>? _lastAt;
   Color? _lastHit;
@@ -2196,13 +2195,7 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
         case 'text':
           // Golpe crítico: o clarão e a tela tremendo.
           if (e.key == 'crit') {
-            setState(() {
-              _flash++;
-              if (AppSettings.instance.battleAnims) _critCut = (_lastAt ?? const Point(70.0, 38.0), ++_impactKey);
-            });
-            // O corte some sozinho depois da animação (nunca fica parado na tela). Igual ao site.
-            final cut = _critCut;
-            if (cut != null) _wait(450).then((_) => mounted && _critCut == cut ? setState(() => _critCut = null) : null);
+            setState(() => _flash++);
             _shake.forward(from: 0);
             UiFeedback.buzz();
           }
@@ -3190,15 +3183,6 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
                           child: _Impact(color: _impact!.$2),
                         ),
                       if (_flash > 0) _Flash(key: ValueKey(('flash', _flash))),
-                      if (_critCut != null)
-                        Positioned(
-                          key: ValueKey(('crit-cut', _critCut!.$2)),
-                          left: _critCut!.$1.x / 100 * w - w * 0.17,
-                          top: _critCut!.$1.y / 100 * h - w * 0.17,
-                          width: w * 0.34,
-                          height: w * 0.34,
-                          child: const IgnorePointer(child: _CritCut()),
-                        ),
                       for (final p in _pops)
                         Positioned(
                           key: ValueKey(('dmg-pop', p.$3)),
@@ -4308,41 +4292,6 @@ class _OnRiseState extends State<_OnRise> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(animation: _c, builder: (context, _) => widget.builder(_c.value));
-}
-
-/// Golpe crítico: o corte branco em diagonal onde o golpe acertou. Igual ao site (.crit-cut).
-class _CritCut extends StatelessWidget {
-  const _CritCut();
-
-  @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0, end: 1),
-        duration: const Duration(milliseconds: 380),
-        builder: (context, t, _) => CustomPaint(painter: _CritCutPainter(t), size: Size.infinite),
-      );
-}
-
-class _CritCutPainter extends CustomPainter {
-  const _CritCutPainter(this.t);
-  final double t;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final len = size.width;
-    final grow = (t / 0.4).clamp(0.0, 1.0);
-    final fade = t < 0.4 ? 1.0 : 1 - (t - 0.4) / 0.6;
-    final thick = size.width * 0.12 * (t < 0.4 ? 1 : 0.1 + 0.9 * fade);
-    canvas.save();
-    canvas.translate(size.width / 2, size.height / 2);
-    canvas.rotate(-28 * pi / 180);
-    final rect = Rect.fromLTWH(-len / 2, -thick / 2, len * grow, thick);
-    canvas.drawRect(rect.inflate(thick * 0.4), Paint()..color = const Color(0xFFFDE68A).withValues(alpha: 0.5 * fade)..maskFilter = MaskFilter.blur(BlurStyle.normal, thick * 0.6));
-    canvas.drawRect(rect, Paint()..color = Colors.white.withValues(alpha: fade.clamp(0.0, 1.0)));
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(_CritCutPainter old) => old.t != t;
 }
 
 /// O número do dano subindo do Pokémon (em verde quando cura). Igual ao site (.dmg-pop).

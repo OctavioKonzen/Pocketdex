@@ -972,14 +972,11 @@ h1, h2, .font-display {
 .lv-up { display: inline-block; animation: lv-up 0.9s ease-out; }
 @keyframes lv-up { 0%, 100% { transform: scale(1); color: inherit; } 20%, 60% { transform: scale(1.35); color: #fde047; } 40%, 80% { transform: scale(1.1); color: #fff; } }
 /* Golpe crítico: o corte branco em diagonal onde o golpe acertou. */
-.crit-cut { width: 34%; height: 4%; transform: translate(-50%, -50%) rotate(-28deg); }
-.crit-cut::before { content: ''; position: absolute; inset: 0; background: #fff; box-shadow: 0 0 6px #fff, 0 0 14px #fde68a; transform-origin: 0 50%; animation: crit-cut 380ms ease-out forwards; }
-@keyframes crit-cut { 0% { transform: scaleX(0) scaleY(1); opacity: 1; } 40% { transform: scaleX(1) scaleY(1); opacity: 1; } 100% { transform: scaleX(1) scaleY(0.1); opacity: 0; } }
 /* O número do dano subindo do Pokémon (em verde quando cura). */
 .dmg-pop { transform: translate(-50%, -50%); font: 900 clamp(12px, 3.4cqw, 22px) ui-monospace, monospace; color: #fff; text-shadow: 2px 0 #111, -2px 0 #111, 0 2px #111, 0 -2px #111; animation: dmg-pop 1s ease-out forwards; }
 .dmg-pop-heal { color: #4ade80; }
 @keyframes dmg-pop { 0% { transform: translate(-50%, -30%) scale(0.6); opacity: 0; } 15% { transform: translate(-50%, -70%) scale(1.2); opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(-50%, -180%) scale(1); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .exp-shine, .lv-up, .crit-cut, .dmg-pop, .catch-star, .pokeball-shake3-1 { animation-duration: 1ms; } }
+@media (prefers-reduced-motion: reduce) { .exp-shine, .lv-up, .dmg-pop, .catch-star, .pokeball-shake3-1 { animation-duration: 1ms; } }
 .port-exp u { display: block; height: 100%; background: linear-gradient(180deg, #7dd3fc 0 40%, #0ea5e9 40% 100%); text-decoration: none; transition: width 0.7s ease-out; }
 /* O menu do port: botões pequenos de cantos cortados; os golpes um pouco maiores, com o tipo e o PP embaixo. */
 .port-controls .dlg-box { gap: 4%; }
