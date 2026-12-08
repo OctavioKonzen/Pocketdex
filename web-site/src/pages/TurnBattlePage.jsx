@@ -1593,7 +1593,12 @@ function SingleBattle({ battle, foeName, foeTrainer = null, hit, onExit, onAgain
         // Golpe crítico: o clarão e a tela tremendo (igual ao app).
         if (e.key === 'crit') {
           setFlash((n) => n + 1)
-          if (canPlayFx()) setCritCut({ ...(lastAt.current ?? { x: 70, y: 38 }), n: Date.now() })
+          if (canPlayFx()) {
+            // O corte some sozinho depois da animação (nunca fica parado na tela). Igual ao app.
+            const cut = { ...(lastAt.current ?? { x: 70, y: 38 }), n: Date.now() }
+            setCritCut(cut)
+            setTimeout(() => live.current && setCritCut((c) => (c?.n === cut.n ? null : c)), 450)
+          }
           pulse(field.current, 'battle-shake', 650)
           buzz()
         }

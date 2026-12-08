@@ -2200,6 +2200,9 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
               _flash++;
               if (AppSettings.instance.battleAnims) _critCut = (_lastAt ?? const Point(70.0, 38.0), ++_impactKey);
             });
+            // O corte some sozinho depois da animação (nunca fica parado na tela). Igual ao site.
+            final cut = _critCut;
+            if (cut != null) _wait(450).then((_) => mounted && _critCut == cut ? setState(() => _critCut = null) : null);
             _shake.forward(from: 0);
             UiFeedback.buzz();
           }
