@@ -3371,7 +3371,10 @@ export default function TurnBattlePage() {
         <>
           {factoryError && <p className="text-sm font-bold text-red-500">{t(factoryError)}</p>}
           {game.takenOver && <p className="rounded-xl bg-amber-500/15 px-3 py-2 text-sm font-bold text-amber-700 dark:text-amber-300" data-testid="run-takeover">{t('Corrida continuada em outro aparelho. Ela segue de onde parou lá.')}</p>}
-          <div key={`factory-${game.key}`} className="screen-fade max-w-3xl max-lg:mx-auto" data-testid="factory-wrap"><FactoryScreen key={game.key} onBattle={factoryFloor} onExit={() => setGame(null)} busy={factoryBusy} /></div>
+          {/* No PC, a mesma coluna da batalha (o lugar do registro fica vazio): as duas caixas com a mesma largura. */}
+          <div key={`factory-${game.key}`} className="screen-fade max-lg:mx-auto max-lg:max-w-3xl lg:grid lg:grid-cols-[minmax(0,48rem)_minmax(16rem,1fr)] lg:gap-5" data-testid="factory-wrap">
+            <div><FactoryScreen key={game.key} onBattle={factoryFloor} onExit={() => setGame(null)} busy={factoryBusy} /></div>
+          </div>
         </>
       ) : !game || !hit ? (
         <Setup duel={state?.duel ?? null} onFactory={setFactoryMode} onFactoryRun={openFactory} onStart={(battle, foeName, foeTrainer = null, challenge = null) => setGame({ battle, foeName, foeTrainer, challenge, key: 1 })} />
