@@ -1,4 +1,5 @@
 // lib/main.dart
+import 'widgets/achievement_toast.dart';
 import 'services/trainers.dart';
 import 'services/push_service.dart';
 import 'services/battle_sounds.dart';
@@ -191,7 +192,7 @@ class MyApp extends StatelessWidget {
           final scale = AppSettings.instance.textScale;
           return MediaQuery(
             data: scale == 1 ? media : media.copyWith(textScaler: _ScaledText(media.textScaler, scale)),
-            child: ChatBubbleLayer(child: WebFrame(child: child!)),
+            child: AchievementToastLayer(child: ChatBubbleLayer(child: WebFrame(child: child!))),
           );
         },
       ),

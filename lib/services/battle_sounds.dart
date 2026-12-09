@@ -159,6 +159,7 @@ class BattleSounds {
       final player = _music = ja.AudioPlayer(handleInterruptions: false, handleAudioSessionActivation: false);
       await player.setLoopMode(ja.LoopMode.one);
       await player.setVolume(0);
+      if (speed != 1) await player.setSpeed(speed);
       // OGG (emenda o loop sem o buraco do MP3), baixado do site e guardado no celular (music_cache.dart):
       // mudar uma música não precisa de app novo. Sem internet e sem cópia guardada, fica sem música.
       final path = await MusicCache.pathFor(track);
@@ -192,8 +193,19 @@ class BattleSounds {
     } catch (_) {}
   }
 
+  /// A velocidade da música (1 normal; o último Pokémon do chefe acelera). Vale também para a faixa seguinte (a Mega). Igual ao site.
+  static double speed = 1;
+  static Future<void> musicSpeed(double rate) async {
+    speed = rate;
+    if (_off) return;
+    try {
+      await _music?.setSpeed(rate);
+    } catch (_) {}
+  }
+
   static Future<void> stopMusic([Object? owner]) async {
     if (owner != null && !identical(owner, _owner)) return;
+    speed = 1;
     _wanted = false;
     if (_off) return;
     // Saindo: a música vai abaixando até parar (a próxima entra num tocador novo).

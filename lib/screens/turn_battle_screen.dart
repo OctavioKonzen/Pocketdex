@@ -28,6 +28,7 @@ import '../services/league.dart';
 import '../services/team_battle.dart';
 import '../models/move.dart';
 import '../services/local_database.dart';
+import '../widgets/battle_juice.dart';
 import '../widgets/map_fx.dart' show MoreArrow;
 import '../widgets/fade_through.dart';
 import '../widgets/type_chip.dart';
@@ -673,12 +674,14 @@ class _TurnBattleScreenState extends State<TurnBattleScreen> {
               ])
             : battle != null && _hit != null
             ? ListView(
-                padding: const EdgeInsets.all(12),
+                // Deitado: sem margem, a batalha ocupa a tela inteira (o celular fica em tela cheia).
+                padding: lying ? EdgeInsets.zero : const EdgeInsets.all(12),
                 // Deitado, a tela da batalha fica travada (cabe inteira); no fim, solta para chegar aos botões do resultado.
                 physics: lying && battle.winner == null ? const NeverScrollableScrollPhysics() : null,
                 children: [
                   BattleView(
                     key: ValueKey(_key),
+                    edge: lying,
                     battle: battle,
                     hit: _hit!,
                     typeEff: _typeEff!,
@@ -1362,6 +1365,9 @@ class BattleView extends StatefulWidget {
 
   /// Na história do Pokelike: o que o chefe diz quando manda o último Pokémon (a fala daquele momento da trama).
   final List<String> taunt;
+
+  /// Deitado no celular: sem margem em volta (a batalha ocupa a tela inteira).
+  final bool edge;
   const BattleView(
       {super.key,
       required this.battle,
@@ -1382,7 +1388,8 @@ class BattleView extends StatefulWidget {
       this.wild = false,
       this.vs,
       this.keepMine = false,
-      this.taunt = const []});
+      this.taunt = const [],
+      this.edge = false});
 
   @override
   State<BattleView> createState() => BattleViewState();
@@ -1490,6 +1497,21 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
 
   /// O treinador ao lado do Pokémon dele quando fala no meio da batalha: 'in' entrando/falando, 'out' saindo.
   String? _talker;
+
+  /// O treinador adversário reagindo no canto (bravo quando perde um Pokémon, contente no supereficaz): o humor, a
+  /// chave e se está saindo. Igual ao site.
+  (String, int, bool)? _react;
+
+  /// O último Pokémon do chefe: a música acelera e a borda do campo fica vermelha (como no Black & White 2). Igual ao site.
+  bool _lastStand = false;
+
+  void _showReact(String? mood) {
+    if (mood == null || !AppSettings.instance.battleAnims) return;
+    final key = ++_impactKey;
+    setState(() => _react = (mood, key, false));
+    _wait(reactMs - 380).then((_) => mounted && _react?.$2 == key ? setState(() => _react = (mood, key, true)) : null);
+    _wait(reactMs).then((_) => mounted && _react?.$2 == key ? setState(() => _react = null) : null);
+  }
 
   /// O impacto do golpe (onde, a cor do tipo, contador) e a cor do último golpe que acertou.
   (Point<double>, Color, int)? _impact;
@@ -1602,8 +1624,8 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
     // Contra o computador: depois de derrubar o Pokémon dele, pergunta se quer trocar (estilo "Troca";
     // nas Configurações dá para escolher o "Fixo", sem a pergunta).
     if (widget.online == null) _b.shift = AppSettings.instance.battleStyle != 'set' && !_b.noShift;
-    // No celular a batalha pode deitar (com o registro ao lado).
-    PhoneOrientation.any();
+    // No celular a batalha é sempre deitada e em tela cheia (como no port de Black & White). Igual ao site.
+    PhoneOrientation.landscape();
     // A música da batalha (para quando sai da tela).
     if (_b.winner == null) BattleSounds.startMusic(widget.music ?? GymChallenge.musicOf(null, foe: _b.active(1).id, seed: _b.seed ?? 0), this);
     LocalDatabase.instance.moveAnims().then((t) => _anims = t).catchError((_) => <String, dynamic>{});
@@ -1842,8 +1864,9 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
     _idleCam.dispose();
     _fxCtl.dispose();
     BattleSounds.routes.unsubscribe(this);
+    BattleSounds.musicSpeed(1);
     BattleSounds.stopMusic(this);
-    if (_b.mode == 'singles') PhoneOrientation.portrait();
+    if (_b.mode == 'singles') PhoneOrientation.leaveLandscape();
     super.dispose();
   }
 
@@ -2134,6 +2157,7 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
         _punch.forward(from: 0);
         UiFeedback.buzz();
       }
+      if (e.t == 'hp') _showReact(trainerMood('hp', e.side, lastEffect, coach: _coach != null, talking: _talker != null));
       if (e.t == 'hp') lastEffect = null;
       switch (e.t) {
         case 'attack':
@@ -2191,8 +2215,18 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
           });
           await _wait(500);
         case 'miss':
+          // Errou: quem ataca dá o passo à toa, o alvo pula de lado e sobe um "Errou!" pequeno (o pop com 0). Igual ao site.
+          _sprites[e.side].currentState?.lunge();
           _sprites[1 - e.side].currentState?.dodge();
-          await _wait(300);
+          if (AppSettings.instance.battleAnims) {
+            final pop = (_centerOf(1 - e.side), 0, ++_impactKey);
+            setState(() {
+              if (_pops.length > 3) _pops.removeAt(0);
+              _pops.add(pop);
+            });
+            _wait(1000).then((_) => mounted ? setState(() => _pops.remove(pop)) : null);
+          }
+          await _wait(420);
         case 'text':
           // Golpe crítico: o clarão e a tela tremendo.
           if (e.key == 'crit') {
@@ -2290,12 +2324,19 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
           await _playScene('faint', e.side);
           if (!mounted) return;
           setState(() => _fainted[e.side] = true);
+          final foeLeft = [for (var k = 0; k < _hp[1].length; k++) if (k != _active[1] && _hp[1][k] > 0) k].length;
+          _showReact(trainerMood('faint', e.side, null, coach: _coach != null, foeLeft: foeLeft));
         case 'switch':
           // Personagem importante (chefe com tela VS): fala no meio da batalha, como nos jogos,
           // quando manda o último Pokémon.
-          if (e.side == 1 && widget.vs != null && !_lastWords && _b.teams[1].length > 1 &&
-              [for (var k = 0; k < _b.teams[1].length; k++) if (k != e.value && _hp[1][k] > 0) k].isEmpty) {
+          if (e.side == 1 && !_lastWords &&
+              isLastStand(boss: widget.vs != null, teamSize: _b.teams[1].length, othersAlive: [for (var k = 0; k < _b.teams[1].length; k++) if (k != e.value && _hp[1][k] > 0) k].length)) {
             _lastWords = true;
+            setState(() {
+              _react = null;
+              _lastStand = true;
+            });
+            BattleSounds.musicSpeed(lastStandSpeed);
             final name = '${widget.vs!['name'] ?? widget.foeName}';
             // Na história do Pokelike, a fala daquele momento da trama; fora dela, uma das falas comuns. Igual ao site.
             final words = widget.taunt.isNotEmpty ? widget.taunt : ['$name: ${tr(_lastLines[(name.length + _b.teams[1].length) % _lastLines.length])}'];
@@ -2913,6 +2954,7 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
                   : null;
     return DsLayout(
       single: true,
+      gap: widget.edge ? 0 : 32,
       // Como no port: tudo numa tela só (o registro abre pelo botão 📜 da barra de dicas).
       side: null,
       top: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -3093,6 +3135,23 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
                             child: Align(alignment: Alignment.bottomCenter, child: TrainerSprite(_coach!, height: farPerson(w) * 1.25)),
                           ),
                         ),
+                      // Reagindo no canto: bravo (treme) ou contente (pula), com o balão de emoção em pixel. Igual ao site.
+                      if (_react != null && _coach != null && _talker == null && !_introOn)
+                        Positioned(
+                          right: w * 0.01,
+                          bottom: h * (1 - 335 / 540) - h * 0.02,
+                          width: w * 0.24,
+                          height: w * 0.3,
+                          child: _TrainerSlide(
+                            key: ValueKey(('foe-react', _react!.$2)),
+                            gone: _react!.$3,
+                            child: Stack(clipBehavior: Clip.none, children: [
+                              Positioned.fill(child: _Jiggle(mood: _react!.$1, child: Align(alignment: Alignment.bottomCenter, child: TrainerSprite(_coach!, height: farPerson(w) * 1.25)))),
+                              // Em cima da cabeça: os pés ficam embaixo da caixa e um adulto tem essa altura. Igual ao site.
+                              Positioned(bottom: farPerson(w) * 1.25 * 0.92, right: w * 0.024, child: Emote(mood: _react!.$1, size: min(34.0, w * 0.065))),
+                            ]),
+                          ),
+                        ),
                       if (_introOn && _myTrainer != null && !widget.keepMine)
                         Positioned(
                           left: w * 0.02,
@@ -3190,6 +3249,9 @@ class BattleViewState extends State<BattleView> with TickerProviderStateMixin, R
                           child: _Impact(color: _impact!.$2),
                         ),
                       if (_flash > 0) _Flash(key: ValueKey(('flash', _flash))),
+                      // O último Pokémon do chefe: a borda pisca em vermelho (nos testes, fixa).
+                      if (_lastStand && _b.winner == null)
+                        Positioned.fill(child: LastStandBorder(width: max(2.0, w * 0.004), blink: AppSettings.instance.battleAnims && !Platform.environment.containsKey('FLUTTER_TEST'))),
                       if (_critStamp != null)
                         Positioned(
                           key: ValueKey(('crit-stamp', _critStamp!.$2)),
@@ -4371,8 +4433,10 @@ class _DmgPop extends StatelessWidget {
             opacity: opacity.clamp(0.0, 1.0),
             child: Transform.scale(
               scale: scale,
-              child: m.Text(value > 0 ? '+$value' : '$value',
-                  style: TextStyle(fontFamily: 'PixelifySans', fontSize: (w * 0.034).clamp(12.0, 22.0), fontWeight: FontWeight.w900, color: value > 0 ? const Color(0xFF4ADE80) : Colors.white, shadows: [
+              // 0: o golpe errou ("Errou!", menor).
+              child: m.Text(value == 0 ? tr('Golpe errou!') : value > 0 ? '+$value' : '$value',
+                  key: value == 0 ? const ValueKey('miss-pop') : null,
+                  style: TextStyle(fontFamily: 'PixelifySans', fontSize: value == 0 ? (w * 0.026).clamp(10.0, 16.0) : (w * 0.034).clamp(12.0, 22.0), fontWeight: FontWeight.w900, color: value == 0 ? const Color(0xFFE2E8F0) : value > 0 ? const Color(0xFF4ADE80) : Colors.white, shadows: [
                     for (final o in [Offset(out, 0), Offset(-out, 0), Offset(0, out), Offset(0, -out)]) Shadow(color: const Color(0xFF111111), offset: o),
                   ])),
             ),
@@ -4436,13 +4500,15 @@ class _PortHp extends StatelessWidget {
           decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(2)),
           child: m.Text(text, style: font.copyWith(fontSize: w * 0.011, fontWeight: FontWeight.w700, shadows: const [])),
         );
-    Widget bar(double value, List<Color> fill, Color track, double height) => Container(
+    Widget bar(double value, List<Color> fill, Color track, double height, {bool steps = false}) => Container(
           height: height,
           decoration: BoxDecoration(color: track, border: Border.all(color: const Color(0xFF15171B), width: w * 0.0015)),
           child: Align(
             alignment: Alignment.centerLeft,
+            // A de HP desce em degraus (pixels), como nos jogos; a de EXP enche lisa. Igual ao site.
             child: AnimatedFractionallySizedBox(
-              duration: const Duration(milliseconds: 700),
+              duration: Duration(milliseconds: steps ? 800 : 700),
+              curve: steps ? const StepCurve(16) : Curves.linear,
               widthFactor: value,
               heightFactor: 1,
               child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [fill[0], fill[0], fill[1], fill[1]], stops: const [0, 0.38, 0.38, 1]))),
@@ -4505,7 +4571,7 @@ class _PortHp extends StatelessWidget {
                 clipper: _CutCorner(w * 0.005, left: true, full: true),
                 child: Container(color: const Color(0xFF1C1E23), padding: EdgeInsets.fromLTRB(w * 0.005, w * 0.0015, w * 0.006, w * 0.0015), child: m.Text('HP', style: label)),
               ),
-              Expanded(child: bar(pct, _fill(pct), const Color(0xFF2A2F38), w * 0.0085)),
+              Expanded(child: bar(pct, _fill(pct), const Color(0xFF2A2F38), w * 0.0085, steps: true)),
             ]),
             if (mine)
               Align(
@@ -4581,6 +4647,25 @@ class _CutCorner extends CustomClipper<Path> {
 }
 
 /// O treinador entrando pela direita e saindo para a direita ([gone]), como no site (trainer-enter-1 / trainer-leave-1).
+/// O treinador reagindo: bravo treme de lado, contente pula (em degraus, como pixel). Igual ao site.
+class _Jiggle extends StatelessWidget {
+  const _Jiggle({required this.mood, required this.child});
+  final String mood;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: 1),
+        duration: const Duration(milliseconds: 900),
+        builder: (context, t, child) {
+          final angry = mood == 'angry';
+          final on = (t * (angry ? 6 : 4)).floor().isOdd && t < 1;
+          return FractionalTranslation(translation: on ? (angry ? const Offset(0.04, 0) : const Offset(0, -0.06)) : Offset.zero, child: child);
+        },
+        child: child,
+      );
+}
+
 class _TrainerSlide extends StatelessWidget {
   const _TrainerSlide({super.key, required this.gone, required this.child});
   final bool gone;
@@ -4773,7 +4858,7 @@ class _Sprite extends StatefulWidget {
 class _SpriteState extends State<_Sprite> with TickerProviderStateMixin {
   late final _lunge = AnimationController(vsync: this, duration: const Duration(milliseconds: 450));
   late final _hurt = AnimationController(vsync: this, duration: const Duration(milliseconds: 520));
-  late final _dodge = AnimationController(vsync: this, duration: const Duration(milliseconds: 420));
+  late final _dodge = AnimationController(vsync: this, duration: const Duration(milliseconds: 520));
 
   /// Terastal: o reflexo de cristal passando pelo corpo e o brilho pulsando.
   late final _shine = AnimationController(vsync: this, duration: const Duration(milliseconds: 2400));
@@ -4807,7 +4892,7 @@ class _SpriteState extends State<_Sprite> with TickerProviderStateMixin {
   /// Levou o golpe: pisca e treme.
   void hurt() => _hurt.forward(from: 0);
 
-  /// O golpe errou: pula para o lado.
+  /// O golpe errou: pula para o lado (para trás, longe de quem ataca) em dois passos e volta.
   void dodge() => _dodge.forward(from: 0);
 
   @override
@@ -4836,7 +4921,7 @@ class _SpriteState extends State<_Sprite> with TickerProviderStateMixin {
             final shaking = h > 0 && h < 1;
             return FractionalTranslation(
               translation: Offset(
-                dir * 0.14 * push + (shaking ? sin(h * pi * 6) * 0.05 : 0) + sin(d * pi) * 0.22,
+                dir * 0.14 * push + (shaking ? sin(h * pi * 6) * 0.05 : 0) - dir * dodgeShift(d) * 0.24,
                 -dir * (_dash ? 0.11 : 0.10) * push,
               ),
               child: Opacity(opacity: shaking && (h * 5).floor().isEven ? 0.15 : 1, child: child),
@@ -5281,6 +5366,8 @@ class _Morph extends StatelessWidget {
           duration: const Duration(milliseconds: 1350),
           builder: (context, t, _) => Stack(fit: StackFit.expand, children: [
             CustomPaint(painter: _MorphPainter(kind, t, kind == 'tera' ? getColorForType(type.isEmpty ? 'normal' : type) : null)),
+            // Mega: o casulo de luz em pixel; Tera: os cristais se fechando e o brilho de cristal. Igual ao site.
+            if (kind == 'mega' || kind == 'tera') CustomPaint(painter: MorphPixelsPainter(kind, t, getColorForType(type.isEmpty ? 'normal' : type))),
             // Na Mega, o símbolo (a Key Stone) aparece no meio do arco-íris, como nos jogos. Igual ao site.
             if (kind == 'mega')
               Align(

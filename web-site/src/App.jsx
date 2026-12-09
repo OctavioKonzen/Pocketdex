@@ -1,3 +1,4 @@
+import AchievementToast from './components/AchievementToast'
 import { AnimatePresence, m } from 'framer-motion'
 import { createContext, Suspense, useContext, useEffect, useState } from 'react'
 import { HashRouter, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
@@ -637,6 +638,7 @@ export default function App() {
           </main>
           </div>
           <ChatBubble />
+          <AchievementToast />
         </SearchContext.Provider>
       </HashRouter>
     </AuthGate>

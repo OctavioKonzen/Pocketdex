@@ -1,3 +1,4 @@
+import { enterLandscape, leaveLandscape } from '../lib/phoneLandscape.js'
 import {simulatorDispose} from '../lib/battleSimulator'
 // Batalha por turnos (como nos jogos de GBA), igual ao app
 // (turn_battle_screen.dart): seu time contra o time de um amigo (ou um time
@@ -41,7 +42,8 @@ import { TrainerBack, TrainerSprite } from '../components/Trainer'
 import { genericTrainer, isPairTrainer, pairTrainer, randomTrainer, trainerPersona, useMyTrainer, useTrainers } from '../lib/trainers'
 import { battleRecord } from '../lib/battleLog'
 import { battleAnalysis } from '../lib/battleAnalysis'
-import { isPlaying, lowHpAlarm, playCry, playSound, soundOf, startMusic, stopMusic, syncedStart } from '../lib/battleSound'
+import { isPlaying, lowHpAlarm, musicSpeed, playCry, playSound, soundOf, startMusic, stopMusic, syncedStart } from '../lib/battleSound'
+import { emotePixels, EMOTES, isLastStand, LAST_STAND_SPEED, morphPixels, REACT_MS, trainerMood } from '../lib/battleJuice.js'
 import { buzz } from '../lib/uiFeedback'
 import {simulatorRecommend, simulatorTargets, simulatorTurn} from '../lib/battleSimulator'
 import {newPartyBattle, playPartyTurn, describeEvents} from '../lib/partyBattle'
@@ -1157,6 +1159,18 @@ function VsSplash({ me, coach, vs, myName, foeMon = null, onSkip }) {
   )
 }
 
+/** O balão de emoção em pixel em cima do treinador (a veia de bravo, a nota de contente). Igual ao app. */
+function Emote({ mood, above }) {
+  return (
+    <span className="trainer-emote absolute" style={{ bottom: above }} data-testid="trainer-emote" aria-hidden="true">
+      <svg viewBox="-2 -2 12 12" shapeRendering="crispEdges">
+        <path d="M-1 -2h10v1h1v10h-1v1h-10v-1h-1v-10h1z" fill="#fff" stroke="#1f2937" strokeWidth="0.6" />
+        {emotePixels(mood).map(([x, y]) => <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={EMOTES[mood].color} />)}
+      </svg>
+    </span>
+  )
+}
+
 function SingleBattle({ battle, foeName, foeTrainer = null, hit, onExit, onAgain, onRematch = null, onFinish, online = null, music = null, endNote = '', next = null, wild = false, vs = null, keepMine = false, taunt = [], fromBall = false }) {
   const byId = usePokemonIndex()
   // Os treinadores: o seu (de costas, lançando a Poké Ball) e o do adversário.
@@ -1181,6 +1195,17 @@ function SingleBattle({ battle, foeName, foeTrainer = null, hit, onExit, onAgain
   const vsInfo = vs?.name ? vs : wild
     ? { kind: 'wild', name: active(battle, 1).name }
     : { kind: online ? 'online' : 'trainer', name: foeName || coach?.name || t('Treinador') }
+  // No celular a batalha é deitada e em tela cheia (o navegador só deixa depois de um toque: tenta de novo no primeiro).
+  useEffect(() => {
+    let locked = false
+    const retry = () => { if (!locked) enterLandscape().then((ok) => { locked = ok }); leaveLandscape() }
+    enterLandscape().then((ok) => { locked = ok })
+    window.addEventListener('pointerdown', retry)
+    return () => {
+      window.removeEventListener('pointerdown', retry)
+      leaveLandscape()
+    }
+  }, [])
   // Online (sem a abertura): a tela VS some sozinha (ou com um toque).
   useEffect(() => {
     if (!vsOn || !online) return
@@ -1329,6 +1354,10 @@ function SingleBattle({ battle, foeName, foeTrainer = null, hit, onExit, onAgain
   const [focusMove, setFocusMove] = useState(0)
   // O treinador ao lado do Pokémon dele quando fala no meio da batalha: 'in' entrando/falando, 'out' saindo.
   const [talker, setTalker] = useState(null)
+  // O treinador adversário reagindo no canto (bravo quando perde um Pokémon, contente no supereficaz). Igual ao app.
+  const [react, setReact] = useState(null)
+  // O último Pokémon do chefe: a música acelera e a borda do campo fica vermelha (como no Black & White 2). Igual ao app.
+  const [lastStand, setLastStand] = useState(false)
   const world = useRef(null)
   const fxCanvas = useRef(null)
   const live = useRef(true)
@@ -1339,7 +1368,7 @@ function SingleBattle({ battle, foeName, foeTrainer = null, hit, onExit, onAgain
   // A música da batalha (para quando sai da tela).
   useEffect(() => {
     if (battle.winner == null) startMusic(music ?? musicOf(null, battle.sides[1].team[battle.sides[1].active].id, battle.seed ?? 0))
-    return () => { stopMusic(); lowHpAlarm(false) }
+    return () => { musicSpeed(1); stopMusic(); lowHpAlarm(false) }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [battle])
   useEffect(() => {
@@ -1367,6 +1396,13 @@ function SingleBattle({ battle, foeName, foeTrainer = null, hit, onExit, onAgain
   }
   shownRef.current = shown
   const coachRef = useRef(coach)
+  const showReact = (mood) => {
+    if (!mood || !canPlayFx()) return
+    const r = { mood, n: Date.now() + Math.random() }
+    setReact(r)
+    setTimeout(() => live.current && setReact((c) => (c?.n === r.n ? { ...c, out: true } : c)), REACT_MS - 380)
+    setTimeout(() => live.current && setReact((c) => (c?.n === r.n ? null : c)), REACT_MS)
+  }
   coachRef.current = coach
   const finished = useRef(false)
 
@@ -1519,6 +1555,7 @@ function SingleBattle({ battle, foeName, foeTrainer = null, hit, onExit, onAgain
         field.current?.animate?.([{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: 280, easing: 'ease-out' })
         buzz()
       }
+      if (e.t === 'hp') showReact(trainerMood(e, lastEffect, { coach: coachRef.current, talking: talker != null }))
       if (e.t === 'hp') lastEffect = null
       if (e.t === 'attack') lastAttacker.current = { side: e.side, index: shownRef.current.active[e.side] }
       if (e.t === 'faint' && lastAttacker.current && lastAttacker.current.side !== e.side) statOf(lastAttacker.current.side, lastAttacker.current.index).kos++
@@ -1575,8 +1612,15 @@ function SingleBattle({ battle, foeName, foeTrainer = null, hit, onExit, onAgain
         }))
         await wait(500)
       } else if (e.t === 'miss') {
-        pulse(sprites[1 - e.side].current, 'battle-dodge', 420)
-        await wait(300)
+        // Errou: quem ataca dá o passo à toa, o alvo pula de lado e sobe um "Errou!" pequeno. Igual ao app.
+        pulse(sprites[e.side].current, `battle-lunge-${e.side}`, 450)
+        pulse(sprites[1 - e.side].current, `battle-dodge-${1 - e.side}`, 520)
+        if (canPlayFx()) {
+          const pop = { ...centerOf(1 - e.side), miss: true, n: Date.now() + Math.random() }
+          setPops((list) => [...list.slice(-3), pop])
+          setTimeout(() => live.current && setPops((list) => list.filter((x) => x.n !== pop.n)), 1000)
+        }
+        await wait(420)
       } else if (e.t === 'text') {
         // Estágio do atributo na caixa de HP, junto com o texto (o fim do turno confere com o motor).
         const by = BOOST_TEXT[e.key]
@@ -1665,12 +1709,17 @@ function SingleBattle({ battle, foeName, foeTrainer = null, hit, onExit, onAgain
         await playScene('faint', e.side)
         if (!live.current) return
         setShown((s) => ({ ...s, fainted: s.fainted.map((f, i) => (i === e.side ? true : f)) }))
+        const foeLeft = shownRef.current.hp[1].filter((h, k) => k !== shownRef.current.active[1] && h > 0).length
+        showReact(trainerMood(e, null, { coach: coachRef.current, foeLeft }))
       } else if (e.t === 'switch') {
         // Personagem importante (chefe com tela VS): fala no meio da batalha, como nos jogos, quando manda o último Pokémon.
         // Na história do Pokelike, a fala daquele momento da trama (taunt); fora dela, uma das falas comuns.
-        if (e.side === 1 && vs?.name && !lastWords.current && battle.sides[1].team.length > 1
-          && !battle.sides[1].team.some((_, k) => k !== e.index && shownRef.current.hp[1][k] > 0)) {
+        if (e.side === 1 && !lastWords.current
+          && isLastStand({ boss: vs?.name, teamSize: battle.sides[1].team.length, othersAlive: battle.sides[1].team.filter((_, k) => k !== e.index && shownRef.current.hp[1][k] > 0).length })) {
           lastWords.current = true
+          setReact(null)
+          setLastStand(true)
+          musicSpeed(LAST_STAND_SPEED)
           // O treinador aparece ao lado do Pokémon dele enquanto fala (como nos jogos) e depois sai.
           if (coachRef.current) {
             setTalker('in')
@@ -2063,13 +2112,18 @@ waiting && !locked && (menu === 'fight' || menu === 'rotate') ? <MenuButton onCl
     <BattleWithLog log={log} summary={!busy && battle.winner != null ? <BattleSummary battle={battle} stats={stats.current} turns={turnNo.current - 1} kos={kos.current} /> : null}>
     <MoveInfo info={moveInfo} onClose={() => setMoveInfo(null)} />
     {/* Vindo da Poké Ball, ela já revela a batalha: sem outro efeito por cima. */}
-    <div className={`${fromBall ? '' : 'screen-fade '}max-w-3xl select-none max-lg:mx-auto`}>
+    {/* No celular: deitado e em tela cheia (.battle-full); em pé, o aviso para girar. Igual ao app. */}
+    <div className="rotate-hint fixed inset-0 z-[45] flex-col items-center justify-center gap-3 bg-[#05070d] text-center text-white" data-testid="rotate-hint">
+      <span className="rotate-phone text-5xl" aria-hidden="true">📱</span>
+      <span className="font-display text-lg font-semibold">{t('Gire o celular para batalhar')}</span>
+    </div>
+    <div className={`${fromBall ? '' : 'screen-fade '}battle-full max-w-3xl select-none max-lg:mx-auto`} data-testid="battle-full">
       {/* Campo */}
       <div
         ref={field}
         // Tocar em qualquer lugar do campo passa o texto (como tocar na caixa); sem texto passando, o toque segue normal.
         onClickCapture={(e) => { if (skip.current) { e.stopPropagation(); skip.current() } }}
-        className="battle-field port-field relative aspect-video overflow-clip rounded-2xl border-4 hud-edge"
+        className={`battle-field port-field relative aspect-video overflow-clip rounded-2xl border-4 hud-edge${lastStand && battle.winner == null ? ' last-stand' : ''}`}
         style={{ background: '#9fdcff' }}
         data-layout="bw"
       >
@@ -2133,6 +2187,13 @@ waiting && !locked && (menu === 'fight' || menu === 'rotate') ? <MenuButton onCl
             <TrainerSprite trainer={coach} height={farPerson(fieldWidth(field)) * 1.25} />
           </div>
         )}
+        {react && coach && !talker && !intro && (
+          <div className={`absolute z-[12] flex justify-center ${react.out ? 'trainer-leave-1' : 'trainer-enter-1'}`} style={{ right: '1%', width: '22%', bottom: `${(1 - FX_SCALE.farFeet.y / 540) * 100 - 2}%` }} data-testid="foe-react" data-mood={react.mood}>
+            <div className={`trainer-${react.mood}`}><TrainerSprite trainer={coach} height={farPerson(fieldWidth(field)) * 1.25} /></div>
+            {/* Em cima da cabeça: os pés ficam embaixo da caixa e um adulto tem essa altura. */}
+            <Emote mood={react.mood} above={farPerson(fieldWidth(field)) * 1.25 * 0.92} />
+          </div>
+        )}
         {talker && coach && (
           <div className={`absolute z-[12] flex justify-center ${talker === 'out' ? 'trainer-leave-1' : 'trainer-enter-1'}`} style={{ right: '1%', width: '22%', bottom: `${(1 - FX_SCALE.farFeet.y / 540) * 100 - 2}%` }} data-testid="foe-talker">
             <TrainerSprite trainer={coach} height={farPerson(fieldWidth(field)) * 1.25} />
@@ -2169,7 +2230,9 @@ waiting && !locked && (menu === 'fight' || menu === 'rotate') ? <MenuButton onCl
         {impact && <span key={impact.n} className="move-impact pointer-events-none absolute z-20" style={{ left: `${impact.x}%`, top: `${impact.y}%`, '--c': impact.color }} data-testid="move-impact" />}
         {flash > 0 && <div key={`flash-${flash}`} className="battle-flash pointer-events-none absolute inset-0 bg-white" />}
         {critStamp && <span key={critStamp.n} className="crit-stamp pointer-events-none absolute z-30" style={{ left: `${Math.min(82, Math.max(18, critStamp.x))}%`, top: `${Math.max(12, critStamp.y - 20)}%` }} data-testid="crit-stamp">{t('CRÍTICO!')}</span>}
-        {pops.map((p) => <span key={p.n} className={`dmg-pop pointer-events-none absolute z-20 ${p.v > 0 ? 'dmg-pop-heal' : ''}`} style={{ left: `${p.x}%`, top: `${p.y}%` }} data-testid="dmg-pop" data-no-translate>{p.v > 0 ? `+${p.v}` : p.v}</span>)}
+        {pops.map((p) => p.miss
+          ? <span key={p.n} className="dmg-pop miss-pop pointer-events-none absolute z-20" style={{ left: `${p.x}%`, top: `${p.y}%` }} data-testid="miss-pop">{t('Golpe errou!')}</span>
+          : <span key={p.n} className={`dmg-pop pointer-events-none absolute z-20 ${p.v > 0 ? 'dmg-pop-heal' : ''}`} style={{ left: `${p.x}%`, top: `${p.y}%` }} data-testid="dmg-pop" data-no-translate>{p.v > 0 ? `+${p.v}` : p.v}</span>)}
         <div className={`absolute z-20 right-[1.25%] bottom-[24%] w-[31.5%] transition-[opacity,translate] duration-300 ${intro && poke[0] === 'hidden' ? 'opacity-0' : ''} ${shown.fainted[0] ? 'translate-x-[110%] opacity-0' : ''}`} data-fx-hud>
           <button type="button" className="block w-full cursor-pointer text-left" onClick={() => setInspect(0)} aria-label={t('Ver detalhes do seu Pokémon')} data-testid="inspect-me">
             <PortHp mon={me} hp={shown.hp[0][shown.active[0]]} status={shown.status[0][shown.active[0]]} dmax={shown.dmax[0]} mine hpTestId={online ? "online-hp-" + online.side : undefined}
@@ -2435,7 +2498,30 @@ function Morph({ kind, type }) {
       <span className="morph-ring" /><span className="morph-ring r2" /><span className="morph-ring r3" />
       {/* Na Mega, o símbolo (a Key Stone) aparece no meio do arco-íris, como nos jogos. */}
       {kind === 'mega' && <img src={spriteUrl('items/key-stone.png')} alt="" className="morph-symbol pixelated" draggable={false} />}
+      {(kind === 'mega' || kind === 'tera') && <MorphPixels kind={kind} color={kind === 'tera' ? typeColor(type) : '#fff'} />}
     </div>
+  )
+}
+
+/** Mega: o casulo de luz em pixel; Tera: os cristais se fechando e o brilho de cristal (lib/battleJuice.js). Igual ao app. */
+function MorphPixels({ kind, color }) {
+  const [t, setT] = useState(0)
+  useEffect(() => {
+    if (!canPlayFx()) return
+    let id = 0
+    const start = performance.now()
+    const tick = (now) => {
+      const v = Math.min(1, (now - start) / 1350)
+      setT(v)
+      if (v < 1) id = requestAnimationFrame(tick)
+    }
+    id = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(id)
+  }, [])
+  return (
+    <svg className="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" shapeRendering="crispEdges" data-testid="morph-pixels" data-kind={kind}>
+      {morphPixels(kind, t).map(([x, y, size, c, a], k) => <rect key={k} x={x} y={y} width={size} height={size} fill={c === 'w' ? '#fff' : c === 'k' ? color : c} opacity={a} />)}
+    </svg>
   )
 }
 

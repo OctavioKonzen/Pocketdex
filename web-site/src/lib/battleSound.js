@@ -76,6 +76,7 @@ let source = null // { node, fade }: a faixa tocando e o volume só dela (para a
 /** A troca de uma música para outra: a de antes vai abaixando enquanto a nova sobe (em segundos). Igual ao app. */
 export const FADE = 0.8
 let current = null // a faixa pedida agora (mesmo carregando)
+let speed = 1 // a velocidade da música (o último Pokémon do chefe acelera)
 let wanted = false
 const buffers = new Map()
 
@@ -166,6 +167,7 @@ export function startMusic(track) {
         const node = c.createBufferSource()
         node.buffer = buffer
         node.loop = true
+        node.playbackRate.value = speed
         // O volume só desta faixa: começa em 0 e sobe (FADE), enquanto a de antes abaixa.
         const fade = c.createGain()
         fade.gain.setValueAtTime(0, c.currentTime)
@@ -182,9 +184,23 @@ export function startMusic(track) {
   }
 }
 
+/** A velocidade da música (1 normal; o último Pokémon do chefe acelera). Vale também para a faixa seguinte (a Mega). Igual ao app. */
+export function musicSpeed(rate) {
+  speed = rate
+  try {
+    if (source) source.node.playbackRate.setTargetValueAtTime(rate, ctx.currentTime, 0.3)
+  } catch {
+    // Sem som.
+  }
+}
+
+/** A velocidade da música agora. */
+export const currentMusicSpeed = () => speed
+
 /** Para a música; com [track], só se for ela que está tocando (o mapa saindo não para a da batalha que entrou). */
 export function stopMusic(track) {
   if (track && current !== track) return
+  speed = 1
   wanted = false
   current = null
   stopSource()
