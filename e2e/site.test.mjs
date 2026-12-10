@@ -456,9 +456,18 @@ try {
   await page.getByTestId('factory-hub').waitFor({ timeout: 30000 })
   await page.getByTestId('starter-4').click({ timeout: 30000 })
   await page.getByTestId('factory-start').click()
-  // O mapa: escolhe o caminho do 1º andar (no começo, sempre uma batalha).
+  // O mapa: escolhe um caminho até cair numa batalha (os caminhos do andar são sorteados: pode ser um evento antes).
   await page.getByTestId('factory-map').waitFor({ timeout: 30000 })
-  await page.getByTestId('map-node-0').click()
+  for (let tries = 0; tries < 8; tries++) {
+    const node = page.locator('[data-testid^="map-node-"]:not([disabled])').first()
+    const next = page.locator('[data-testid="factory-continue"], [data-testid="learn-no"]').first()
+    const battle = page.getByTestId('battle-text')
+    await Promise.race([node.waitFor({ timeout: 30000 }), next.waitFor({ timeout: 30000 }), battle.waitFor({ timeout: 30000 })]).catch(() => {})
+    if (await battle.isVisible().catch(() => false)) break
+    if (await next.isVisible().catch(() => false)) await next.click()
+    else if (await node.isVisible().catch(() => false)) await node.click()
+    await page.waitForTimeout(800)
+  }
   await page.getByTestId('battle-text').waitFor({ timeout: 60000 })
   // Sozinho (sem outro aparelho), a batalha não fecha com o aviso (o eco da conta vem com as chaves em outra ordem).
   await page.waitForTimeout(4000)
